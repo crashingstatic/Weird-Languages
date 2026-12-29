@@ -2,6 +2,26 @@
 set -euo pipefail  # Exit on error, undefined vars, and pipeline failures
 IFS=$'\n\t'       # Stricter word splitting
 
+# Fail closed. The allowlist needs network access to build, so the DROP policies
+# only go in near the end. If anything stops the script before it finishes,
+# block everything except loopback rather than leave the container wide open.
+FIREWALL_READY=0
+lock_down_unless_ready() {
+    [ "$FIREWALL_READY" -eq 1 ] && return
+    set +e
+    iptables -P INPUT DROP
+    iptables -P FORWARD DROP
+    iptables -P OUTPUT DROP
+    iptables -F INPUT
+    iptables -F FORWARD
+    iptables -F OUTPUT
+    iptables -A INPUT -i lo -j ACCEPT
+    iptables -A OUTPUT -o lo -j ACCEPT
+    echo "ERROR: Firewall setup did not finish. All network access is blocked." >&2
+    echo "       Fix the error above, then restart the container to retry." >&2
+}
+trap lock_down_unless_ready EXIT
+
 # 1. Extract Docker DNS info BEFORE any flushing
 DOCKER_DNS_RULES=$(iptables-save -t nat | grep "127\.0\.0\.11" || true)
 
@@ -60,7 +80,7 @@ while read -r cidr; do
         exit 1
     fi
     echo "Adding GitHub range $cidr"
-    ipset add allowed-domains "$cidr"
+    ipset add -exist allowed-domains "$cidr"
 done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 
 # Resolve and add other allowed domains
@@ -89,7 +109,8 @@ for domain in \
             exit 1
         fi
         echo "Adding $ip for $domain"
-        ipset add allowed-domains "$ip"
+        # -exist: domains behind the same CDN often resolve to the same IP
+        ipset add -exist allowed-domains "$ip"
     done < <(echo "$ips")
 done
 
@@ -138,3 +159,5 @@ if ! curl --connect-timeout 5 https://api.github.com/zen >/dev/null 2>&1; then
 else
     echo "Firewall verification passed - able to reach https://api.github.com as expected"
 fi
+
+FIREWALL_READY=1

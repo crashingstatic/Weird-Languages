@@ -89,12 +89,9 @@ RUN chmod +x /usr/local/bin/init-firewall.sh && \
   chmod 0440 /etc/sudoers.d/node-firewall
 USER node
 
-# APT should be passwordless
-USER root
-RUN echo "node ALL=(root) NOPASSWD: /usr/bin/apt-get, /usr/bin/apt" > /etc/sudoers.d/node-apt && \
-  chmod 0440 /etc/sudoers.d/node-apt
-USER node
-
+# System packages are installed here, at build time. Do not give `node` sudo on
+# apt: its hook options (e.g. APT::Update::Pre-Invoke) run any command as root,
+# and root plus NET_ADMIN can switch off the firewall above.
 USER root
 # --- Clojure tooling ---
 # JDK (OpenJDK 17 from Debian repos) + rlwrap

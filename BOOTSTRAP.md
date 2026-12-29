@@ -60,6 +60,10 @@ in). If your devcontainer doesn't have `apt`/`brew`/`curl` available or
 you've locked it down, fix that first or the agents will get stuck on Task 2
 of Phase 1.
 
+This repo's own `.devcontainer/` already has the Clojure tooling baked in, and
+agents have no `sudo apt` there: it would let them become root and turn off the
+firewall. To add a system package, edit `.devcontainer/Dockerfile` and rebuild.
+
 You said agents can fuck up the devcontainer — confirmed. No DinD needed.
 Agents install directly. If they break cross-language compatibility later,
 reset the devcontainer between v1 and v2.
