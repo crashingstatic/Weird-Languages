@@ -1,6 +1,9 @@
 (ns clojure-course.macros-and-code-as-data.ex-04-when-not-from-scratch-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.macros-and-code-as-data.ex-04-when-not-from-scratch :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest returns-body-when-falsy-test
   (testing "returns body value when condition is false"

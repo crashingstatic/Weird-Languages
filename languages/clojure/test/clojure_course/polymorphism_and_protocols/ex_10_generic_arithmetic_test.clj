@@ -1,6 +1,9 @@
 (ns clojure-course.polymorphism-and-protocols.ex-10-generic-arithmetic-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.polymorphism-and-protocols.ex-10-generic-arithmetic :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest constructors-test
   (testing "constructors and accessors"

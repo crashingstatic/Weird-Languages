@@ -1,6 +1,9 @@
 (ns clojure-course.higher-order-seqs.ex-07-pipeline-with-comp-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.higher-order-seqs.ex-07-pipeline-with-comp :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (def ^:private customers
   [{:name "Alice"  :region "west"  :active true  :orders [{:total 120} {:total 80}]}

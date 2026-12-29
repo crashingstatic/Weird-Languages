@@ -1,6 +1,9 @@
 (ns clojure-course.state-identity-concurrency.ex-06-bank-transfer-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.state-identity-concurrency.ex-06-bank-transfer :as sut]))
+
+(use-fixtures :each (timeout-after 30000))
 
 (defn- totals-during
   "Run each thunk on its own thread. Until they all finish, keep asking for the

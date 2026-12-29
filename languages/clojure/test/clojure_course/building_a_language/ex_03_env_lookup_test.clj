@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-03-env-lookup-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-03-env-lookup :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest lookup-single-frame-test
   (testing "finds variable in a single frame"

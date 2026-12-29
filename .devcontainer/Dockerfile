@@ -108,9 +108,9 @@ RUN curl -fsSL "https://download.clojure.org/install/linux-install-${CLOJURE_VER
   && /tmp/clojure-install.sh \
   && rm /tmp/clojure-install.sh
 
-# clj-kondo linter
+# clj-kondo linter. Its release files say "aarch64" where dpkg says "arm64".
 ARG CLJ_KONDO_VERSION=2024.11.14
-RUN ARCH=$(dpkg --print-architecture) \
+RUN ARCH=$(dpkg --print-architecture | sed 's/^arm64$/aarch64/') \
   && curl -fsSL "https://github.com/clj-kondo/clj-kondo/releases/download/v${CLJ_KONDO_VERSION}/clj-kondo-${CLJ_KONDO_VERSION}-linux-${ARCH}.zip" \
      -o /tmp/clj-kondo.zip \
   && unzip -o /tmp/clj-kondo.zip -d /usr/local/bin \

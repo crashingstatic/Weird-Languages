@@ -1,6 +1,9 @@
 (ns clojure-course.state-identity-concurrency.ex-08-thread-safe-queue-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.state-identity-concurrency.ex-08-thread-safe-queue :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest basic-operations-test
   (testing "new queue is empty"

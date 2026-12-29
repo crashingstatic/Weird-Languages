@@ -1,7 +1,10 @@
 (ns datalog.m6-rules-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [datalog.test-timeout :refer [timeout-after]]
             [datalog.facts :as facts]
             [datalog.rules :as r]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (defn family-fb []
   (facts/fact-base

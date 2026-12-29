@@ -1,6 +1,9 @@
 (ns clojure-course.recursion-and-recur.ex-04-my-reverse-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.recursion-and-recur.ex-04-my-reverse :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest my-reverse-test
   (testing "empty sequence"

@@ -26,7 +26,9 @@ RUN curl -fsSL "https://download.clojure.org/install/linux-install-${CLOJURE_VER
     rm /tmp/clojure-install.sh
 
 # --- clj-kondo (static linter) ---
-RUN curl -fsSL "https://github.com/clj-kondo/clj-kondo/releases/download/v${CLJ_KONDO_VERSION}/clj-kondo-${CLJ_KONDO_VERSION}-linux-amd64.zip" \
+# Its release files say "aarch64" where dpkg says "arm64" (e.g. Apple Silicon).
+RUN ARCH=$(dpkg --print-architecture | sed 's/^arm64$/aarch64/') && \
+    curl -fsSL "https://github.com/clj-kondo/clj-kondo/releases/download/v${CLJ_KONDO_VERSION}/clj-kondo-${CLJ_KONDO_VERSION}-linux-${ARCH}.zip" \
         -o /tmp/clj-kondo.zip && \
     unzip -o /tmp/clj-kondo.zip -d /usr/local/bin && \
     rm /tmp/clj-kondo.zip

@@ -1,6 +1,9 @@
 (ns clojure-course.functional-foundations.ex-10-count-change-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.functional-foundations.ex-10-count-change :as sut]))
+
+(use-fixtures :each (timeout-after 30000))
 
 (defn- within [ms f & args]
   (let [fut (future (apply f args))

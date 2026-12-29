@@ -1,6 +1,9 @@
 (ns clojure-course.functional-foundations.ex-01-hello-values-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.functional-foundations.ex-01-hello-values :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest pi-test
   (testing "pi is bound to 3.14159"

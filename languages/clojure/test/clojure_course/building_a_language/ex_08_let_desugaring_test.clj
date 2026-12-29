@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-08-let-desugaring-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-08-let-desugaring :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest desugar-let-structure-test
   (testing "desugars to lambda application"

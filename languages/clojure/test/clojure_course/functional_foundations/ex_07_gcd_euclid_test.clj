@@ -1,6 +1,9 @@
 (ns clojure-course.functional-foundations.ex-07-gcd-euclid-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.functional-foundations.ex-07-gcd-euclid :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest gcd-test
   (testing "basic cases"

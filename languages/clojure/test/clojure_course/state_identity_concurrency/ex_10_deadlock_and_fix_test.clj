@@ -1,6 +1,9 @@
 (ns clojure-course.state-identity-concurrency.ex-10-deadlock-and-fix-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.state-identity-concurrency.ex-10-deadlock-and-fix :as sut]))
+
+(use-fixtures :each (timeout-after 30000))
 
 (defn- finishes-within?
   "Run each thunk on its own thread, all released together. True if they all

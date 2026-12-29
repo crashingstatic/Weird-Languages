@@ -1,10 +1,11 @@
 (ns datalog.m8-syntax-test
   (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [datalog.test-timeout :refer [timeout-after]]
             [datalog.facts :as facts]
             [datalog.rules :as r]
             [datalog.syntax :as s :refer [defrule ?-]]))
 
-(use-fixtures :each (fn [t] (s/reset-rules!) (t)))
+(use-fixtures :each (fn [t] (s/reset-rules!) (t)) (timeout-after 10000))
 
 (defn family-fb []
   (facts/fact-base

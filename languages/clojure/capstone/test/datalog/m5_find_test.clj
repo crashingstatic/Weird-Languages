@@ -1,7 +1,10 @@
 (ns datalog.m5-find-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [datalog.test-timeout :refer [timeout-after]]
             [datalog.facts :as facts]
             [datalog.query :as q]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (defn people-fb []
   (facts/fact-base

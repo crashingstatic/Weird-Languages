@@ -1,6 +1,9 @@
 (ns clojure-course.recursion-and-recur.ex-06-my-nth-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.recursion-and-recur.ex-06-my-nth :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest my-nth-test
   (testing "first element"

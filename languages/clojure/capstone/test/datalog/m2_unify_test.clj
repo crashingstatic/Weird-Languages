@@ -1,6 +1,9 @@
 (ns datalog.m2-unify-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [datalog.test-timeout :refer [timeout-after]]
             [datalog.unify :as u]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest lvar-recognition
   (is (u/lvar? '?x))

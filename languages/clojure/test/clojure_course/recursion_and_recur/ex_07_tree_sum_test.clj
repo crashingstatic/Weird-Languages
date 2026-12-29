@@ -1,6 +1,9 @@
 (ns clojure-course.recursion-and-recur.ex-07-tree-sum-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.recursion-and-recur.ex-07-tree-sum :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest tree-sum-test
   (testing "empty tree"

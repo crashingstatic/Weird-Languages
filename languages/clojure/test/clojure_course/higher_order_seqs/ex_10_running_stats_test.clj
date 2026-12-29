@@ -1,6 +1,9 @@
 (ns clojure-course.higher-order-seqs.ex-10-running-stats-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.higher-order-seqs.ex-10-running-stats :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (defn- close? [a b]
   (< (Math/abs (- (double a) (double b))) 1e-6))

@@ -1,6 +1,9 @@
 (ns clojure-course.higher-order-seqs.ex-01-map-double-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.higher-order-seqs.ex-01-map-double :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest double-all-test
   (testing "empty collection"

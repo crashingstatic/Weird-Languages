@@ -1,6 +1,9 @@
 (ns clojure-course.macros-and-code-as-data.ex-01-quote-and-unquote-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.macros-and-code-as-data.ex-01-quote-and-unquote :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest quoted-symbol-test
   (testing "returns the symbol hello"

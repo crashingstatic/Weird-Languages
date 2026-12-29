@@ -1,6 +1,9 @@
 (ns clojure-course.higher-order-seqs.ex-06-my-reduce-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.higher-order-seqs.ex-06-my-reduce :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest my-reduce-three-arity-test
   (testing "sum with init"

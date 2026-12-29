@@ -1,6 +1,9 @@
 (ns clojure-course.macros-and-code-as-data.ex-08-log-context-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.macros-and-code-as-data.ex-08-log-context :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest empty-context-test
   (testing "default context is empty"

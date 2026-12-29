@@ -1,6 +1,9 @@
 (ns clojure-course.polymorphism-and-protocols.ex-05-animal-multimethods-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.polymorphism-and-protocols.ex-05-animal-multimethods :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest sound-test
   (testing "each species has a specific sound"

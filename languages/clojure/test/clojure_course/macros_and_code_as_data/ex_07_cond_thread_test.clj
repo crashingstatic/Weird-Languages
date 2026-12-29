@@ -1,6 +1,9 @@
 (ns clojure-course.macros-and-code-as-data.ex-07-cond-thread-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.macros-and-code-as-data.ex-07-cond-thread :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest basic-threading-test
   (testing "threads through truthy conditions"

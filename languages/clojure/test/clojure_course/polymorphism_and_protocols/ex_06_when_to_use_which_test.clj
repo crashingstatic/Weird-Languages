@@ -1,6 +1,9 @@
 (ns clojure-course.polymorphism-and-protocols.ex-06-when-to-use-which-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.polymorphism-and-protocols.ex-06-when-to-use-which :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest text-render-test
   (testing "text renders as paragraph"

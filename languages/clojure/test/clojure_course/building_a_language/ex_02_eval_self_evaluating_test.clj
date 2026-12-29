@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-02-eval-self-evaluating-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-02-eval-self-evaluating :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest eval-numbers-test
   (testing "integers evaluate to themselves"

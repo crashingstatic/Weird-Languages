@@ -1,6 +1,9 @@
 (ns clojure-course.macros-and-code-as-data.ex-10-when-not-to-write-a-macro-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.macros-and-code-as-data.ex-10-when-not-to-write-a-macro :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest apply-transforms-basic-test
   (testing "applies a sequence of functions to a value"

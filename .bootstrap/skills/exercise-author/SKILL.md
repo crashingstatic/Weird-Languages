@@ -90,20 +90,22 @@ Write a behavioral test that exercises the public API of the exercise. Use
   effects.
 - NEVER parse the source file, NEVER use `slurp`/`read-string` on the
   starter, NEVER assert on the presence of specific syntax.
-- Have timeouts for any test that calls a function that could plausibly
-  loop forever. The `clojure-testing` skill has the idioms.
+- Have a timeout, so a student's infinite loop fails one test instead of hanging
+  the run. The `clojure-testing` skill has the fixture every test file uses.
 - Include enough cases to catch trivial cheats (e.g., a `square` function
   that hard-codes `4` for input `2` should fail at least one test case).
 
 ### Step 5: Run the test against the SOLUTION. Confirm PASS.
 
-Use the file-swap mechanic from the spec:
+Use the file-swap mechanic from the spec. Run it from `languages/clojure/`,
+where `deps.edn` is:
 
 ```bash
-cd <exercise-dir>
-cp starter.clj /tmp/starter.bak.clj
-cp .solutions/solution.clj starter.clj
-clojure -M:test --focus '<test-namespace>'
+STARTER=src/clojure_course/<aspect>/ex_NN_<slug>.clj
+SOLUTION=NN-<aspect>/exercises/NN-<slug>/.solutions/solution.clj
+cp "$STARTER" /tmp/starter.bak.clj
+cp "$SOLUTION" "$STARTER"
+clojure -M:test -n '<test-namespace>'
 ```
 
 The test must pass cleanly. Capture the actual output:
@@ -118,8 +120,8 @@ Save this output to your working notes for this exercise.
 ### Step 6: Run the test against the unmodified STARTER. Confirm FAIL.
 
 ```bash
-cp /tmp/starter.bak.clj starter.clj
-clojure -M:test --focus '<test-namespace>'
+cp /tmp/starter.bak.clj "$STARTER"
+clojure -M:test -n '<test-namespace>'
 ```
 
 The test MUST fail. If the test passes against the starter, the test is
@@ -211,7 +213,7 @@ Aspect NN: <title> — DONE
 - 10/10 starter gates:  FAIL (as expected)
 
 Test command for the human to re-verify:
-  clj -M:test --focus 'clojure-course.<aspect>.*'
+  clojure -M:test -r 'clojure-course\.<aspect>\..*'
 ```
 
 The human will run the verification checklist independently to confirm.

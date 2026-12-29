@@ -1,6 +1,9 @@
 (ns clojure-course.data-and-abstraction.ex-06-deck-of-cards-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.data-and-abstraction.ex-06-deck-of-cards :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest make-deck-test
   (testing "52 cards"

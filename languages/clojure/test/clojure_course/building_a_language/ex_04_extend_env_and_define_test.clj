@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-04-extend-env-and-define-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-04-extend-env-and-define :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest extend-env-test
   (testing "creates a new frame with bindings"

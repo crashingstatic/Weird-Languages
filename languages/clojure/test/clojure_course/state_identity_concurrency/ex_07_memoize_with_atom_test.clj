@@ -1,6 +1,9 @@
 (ns clojure-course.state-identity-concurrency.ex-07-memoize-with-atom-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.state-identity-concurrency.ex-07-memoize-with-atom :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest basic-memoize-test
   (testing "returns correct results"

@@ -1,6 +1,9 @@
 (ns clojure-course.data-and-abstraction.ex-02-assoc-update-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.data-and-abstraction.ex-02-assoc-update :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (def ^:private alice {:name "Alice" :age 30 :email "alice@example.com"})
 

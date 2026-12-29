@@ -1,6 +1,9 @@
 (ns clojure-course.functional-foundations.ex-06-power-recursive-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.functional-foundations.ex-06-power-recursive :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest power-test
   (testing "anything to the zero is 1"

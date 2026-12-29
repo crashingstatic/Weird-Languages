@@ -1,6 +1,9 @@
 (ns clojure-course.recursion-and-recur.ex-03-accumulator-pattern-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.recursion-and-recur.ex-03-accumulator-pattern :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest sum-to-n-test
   (testing "zero"

@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-10-tiny-repl-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-10-tiny-repl :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest simple-expression-test
   (testing "evaluates a simple expression"

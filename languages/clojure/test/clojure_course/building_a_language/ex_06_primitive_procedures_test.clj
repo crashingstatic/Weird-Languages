@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-06-primitive-procedures-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-06-primitive-procedures :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest arithmetic-test
   (testing "addition"

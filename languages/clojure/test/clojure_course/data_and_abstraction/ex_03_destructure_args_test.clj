@@ -1,6 +1,9 @@
 (ns clojure-course.data-and-abstraction.ex-03-destructure-args-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.data-and-abstraction.ex-03-destructure-args :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest full-name-test
   (testing "basic name"

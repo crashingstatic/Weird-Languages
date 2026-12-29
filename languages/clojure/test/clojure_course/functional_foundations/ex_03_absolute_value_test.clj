@@ -1,6 +1,9 @@
 (ns clojure-course.functional-foundations.ex-03-absolute-value-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.functional-foundations.ex-03-absolute-value :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest my-abs-test
   (testing "positive stays positive"

@@ -1,6 +1,9 @@
 (ns clojure-course.data-and-abstraction.ex-07-nested-update-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.data-and-abstraction.ex-07-nested-update :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (def ^:private data
   {:red  {:alice {:goals 3 :assists 5}

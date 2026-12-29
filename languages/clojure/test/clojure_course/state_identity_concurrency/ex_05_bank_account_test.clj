@@ -1,6 +1,9 @@
 (ns clojure-course.state-identity-concurrency.ex-05-bank-account-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.state-identity-concurrency.ex-05-bank-account :as sut]))
+
+(use-fixtures :each (timeout-after 30000))
 
 (deftest basic-operations-test
   (testing "initial balance"

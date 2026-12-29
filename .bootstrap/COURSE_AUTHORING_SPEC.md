@@ -222,8 +222,11 @@ and assert on results.
 
 ```clojure
 (ns clojure-course.functional-foundations.ex-05-newton-sqrt-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.functional-foundations.ex-05-newton-sqrt :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest sqrt-test
   (testing "exact squares"
@@ -233,8 +236,8 @@ and assert on results.
     (is (< (Math/abs (- (sut/sqrt 2) 1.41421356)) 1e-6))))
 ```
 
-Tests must time out cleanly on infinite loops. The `clojure-testing` skill
-covers idioms.
+Tests must time out cleanly on infinite loops. Every Clojure test file does this
+with the shared `timeout-after` fixture; the `clojure-testing` skill covers it.
 
 ### `.solutions/solution.clj`
 
@@ -309,15 +312,14 @@ In Clojure, the starter file is in `src/` (not the exercise directory), so
 adjust the paths accordingly. The test runner flag is `-n` (not `--focus`).
 
 ```bash
-# Generic (languages where starter.clj lives in the exercise directory):
-cp .solutions/solution.clj /tmp/sol.clj
-cp starter.clj /tmp/starter.bak.clj
-cp /tmp/sol.clj starter.clj
-clojure -M:test --focus '<test-namespace>'   # → must PASS
-cp /tmp/starter.bak.clj starter.clj
-clojure -M:test --focus '<test-namespace>'   # → must FAIL
+# Generic (languages where the starter lives in the exercise directory):
+cp starter.<ext> /tmp/starter.bak
+cp .solutions/solution.<ext> starter.<ext>
+<run this exercise's test>                   # → must PASS
+cp /tmp/starter.bak starter.<ext>
+<run this exercise's test>                   # → must FAIL
 
-# Clojure (starter lives in src/ tree):
+# Clojure (starter lives in src/ tree). Run from languages/clojure/:
 STARTER=src/clojure_course/<aspect>/ex_NN_<slug>.clj
 SOLUTION=NN-<aspect>/exercises/NN-<slug>/.solutions/solution.clj
 cp "$STARTER" /tmp/starter.bak.clj

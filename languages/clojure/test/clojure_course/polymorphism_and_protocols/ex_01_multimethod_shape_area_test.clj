@@ -1,6 +1,9 @@
 (ns clojure-course.polymorphism-and-protocols.ex-01-multimethod-shape-area-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.polymorphism-and-protocols.ex-01-multimethod-shape-area :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest circle-area-test
   (testing "circle area uses pi*r^2"

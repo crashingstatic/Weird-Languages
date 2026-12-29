@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-01-parse-atom-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-01-parse-atom :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest parse-atom-integers-test
   (testing "parses positive integers"

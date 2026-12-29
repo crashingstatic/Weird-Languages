@@ -1,6 +1,9 @@
 (ns clojure-course.state-identity-concurrency.ex-09-agent-counter-ring-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.state-identity-concurrency.ex-09-agent-counter-ring :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest basic-ring-test
   (testing "token visits each agent and increments counter"

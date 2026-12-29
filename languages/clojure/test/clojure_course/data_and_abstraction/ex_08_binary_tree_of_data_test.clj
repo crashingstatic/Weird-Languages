@@ -1,6 +1,9 @@
 (ns clojure-course.data-and-abstraction.ex-08-binary-tree-of-data-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.data-and-abstraction.ex-08-binary-tree-of-data :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest bst-insert-test
   (testing "insert into empty tree"

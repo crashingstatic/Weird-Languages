@@ -1,6 +1,9 @@
 (ns clojure-course.building-a-language.ex-09-closures-and-lexical-scope-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-09-closures-and-lexical-scope :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest basic-closure-test
   (testing "closure captures variable from defining scope"

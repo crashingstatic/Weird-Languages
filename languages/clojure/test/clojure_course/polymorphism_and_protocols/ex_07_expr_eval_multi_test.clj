@@ -1,6 +1,9 @@
 (ns clojure-course.polymorphism-and-protocols.ex-07-expr-eval-multi-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.polymorphism-and-protocols.ex-07-expr-eval-multi :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (def five {:op :number :value 5})
 (def three {:op :number :value 3})

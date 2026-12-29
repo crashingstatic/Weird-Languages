@@ -1,6 +1,9 @@
 (ns datalog.m1-facts-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [datalog.test-timeout :refer [timeout-after]]
             [datalog.facts :as facts]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest empty-fact-base
   (is (empty? (facts/all-facts (facts/fact-base)))))
