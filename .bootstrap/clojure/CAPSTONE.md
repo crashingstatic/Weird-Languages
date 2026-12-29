@@ -123,7 +123,8 @@ clause is a rule invocation, expand it by substituting the bound arguments into 
 rule body and recursively querying the body.
 
 Tests cover a simple non-recursive rule (e.g., `(grandparent ?g ?c)` defined in terms
-of two `parent` clauses).
+of two `parent` clauses), and a rule with a constant in its head (e.g.,
+`(role ?p :parent)`), which must appear in the derived tuple.
 
 ### Milestone 7 — Recursive rules
 

@@ -6,6 +6,10 @@
    clauses. Clauses are either data patterns (vectors) or rule
    invocations (lists) — your `match-clause` dispatches on shape.
 
+   Head arguments can also be constants, and the body can be empty:
+     [(role ?p :parent) [?p :parent ?c]]   ; derives e.g. [:alice :parent]
+     [(role :dave :child)]                 ; always derives [:dave :child]
+
    For M7, recursion is the hard part. The reference uses bottom-up
    saturation: iterate the rules over the data + already-derived rule
    tuples until no rule produces a new tuple. Because the deductive

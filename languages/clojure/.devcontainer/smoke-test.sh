@@ -127,35 +127,22 @@ elif [ ! -f "$SOLUTION" ]; then
 elif [ ! -f "$TARGET" ]; then
   echo "  SKIP  target starter file not found at $TARGET"
 else
-  # Back up the student's current file to a temp location and register a
-  # trap so we restore it no matter what — including on Ctrl-C or if the
-  # test runner crashes. This works whether or not git is available inside
-  # the container (the student devcontainer mounts only languages/clojure/,
-  # so .git/ isn't visible).
-  BACKUP=$(mktemp)
-  cp "$TARGET" "$BACKUP"
-  restore_target() {
-    if [ -f "$BACKUP" ]; then
-      cp "$BACKUP" "$TARGET"
-      rm -f "$BACKUP"
-    fi
+  # Run in a throwaway copy, so the student's own work is never touched, even if
+  # a step here fails or the script is killed. -L copies what links point to, so
+  # nothing in the copy leads back to the original files.
+  run_exercise_01() {
+    cp -RL deps.edn src test "$WORK/" &&
+      cp "$SOLUTION" "$WORK/$TARGET" &&
+      cd "$WORK" &&
+      # cognitect.test-runner uses -n (--namespace), not --focus.
+      clojure -M:test -n clojure-course.functional-foundations.ex-01-hello-values-test
   }
-  trap restore_target EXIT INT TERM
-
-  test_rc=0
-  cp "$SOLUTION" "$TARGET"
-  # cognitect.test-runner uses -n (--namespace), not --focus.
-  test_output=$(clojure -M:test -n clojure-course.functional-foundations.ex-01-hello-values-test 2>&1) || test_rc=$?
-
-  restore_target
-  trap - EXIT INT TERM
-
-  if [ "$test_rc" -eq 0 ] && printf '%s' "$test_output" | grep -qE '0 failures,? 0 errors'; then
-    echo "  PASS  exercise 01 tests pass against solution"
-    PASS=$((PASS + 1))
+  if WORK=$(mktemp -d); then
+    trap 'rm -rf "$WORK"' EXIT
+    check_output_contains "exercise 01 tests pass against solution" \
+      "0 failures, 0 errors" run_exercise_01
   else
-    echo "  FAIL  exercise 01 tests did not pass (exit $test_rc)"
-    print_output_block "$test_output"
+    echo "  FAIL  could not create a temporary directory for the test"
     FAIL=$((FAIL + 1))
   fi
 fi

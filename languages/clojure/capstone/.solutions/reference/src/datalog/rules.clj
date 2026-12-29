@@ -50,13 +50,17 @@
 
 (defn- derive-from-rule
   "Apply one rule against the current state. Returns the set of
-   argument-tuples derivable for the rule's head."
+   argument-tuples derivable for the rule's head.
+
+   A derived tuple is the head with its variables filled in, which is
+   what `substitute` from milestone 2 does. It leaves constants alone,
+   so `(role ?p :parent)` works as a head too."
   [fb derived rule]
   (let [head         (first rule)
         body         (rest rule)
         args         (head-args head)
         bindings-seq (query-where fb derived body)]
-    (into #{} (map (fn [b] (mapv b args))) bindings-seq)))
+    (into #{} (map #(u/substitute % args)) bindings-seq)))
 
 (defn- step
   "One bottom-up iteration: apply every rule once, accumulating new

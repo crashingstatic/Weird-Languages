@@ -29,6 +29,22 @@
                   '{:find  [?g]
                     :where [(grandparent ?g :carol)]}))))
 
+(def role-rules
+  '[[(role ?p :parent) [?p :parent ?c]]
+    [(role :dave :child)]])
+
+(deftest constant-in-rule-head
+  (testing "constants in the head are part of the derived tuple"
+    (is (= #{[:alice :parent] [:bob :parent] [:carol :parent] [:dave :child]}
+           (r/query (family-fb) role-rules
+                    '{:find  [?p ?r]
+                      :where [(role ?p ?r)]}))))
+  (testing "and can be matched by the query"
+    (is (= #{[:dave]}
+           (r/query (family-fb) role-rules
+                    '{:find  [?p]
+                      :where [(role ?p :child)]})))))
+
 (deftest rule-joined-with-data-clause
   (let [fb (facts/add-facts (family-fb)
                             [[:alice :name "Alice"]

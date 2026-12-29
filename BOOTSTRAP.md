@@ -64,6 +64,9 @@ This repo's own `.devcontainer/` already has the Clojure tooling baked in, and
 agents have no `sudo apt` there: it would let them become root and turn off the
 firewall. To add a system package, edit `.devcontainer/Dockerfile` and rebuild.
 
+The firewall allows only the sites listed in `.devcontainer/init-firewall.sh`. SSH
+works to GitHub but not to other Git hosts, and IPv6 is blocked completely.
+
 You said agents can fuck up the devcontainer — confirmed. No DinD needed.
 Agents install directly. If they break cross-language compatibility later,
 reset the devcontainer between v1 and v2.
