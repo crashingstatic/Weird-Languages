@@ -2,6 +2,19 @@
   (:require [clojure.test :refer [deftest is testing]]
             [clojure-course.state-identity-concurrency.ex-10-deadlock-and-fix :as sut]))
 
+(defn- finishes-within?
+  "Run each thunk on its own thread, all released together. True if they all
+   finish within `ms`, false if any is still stuck (e.g. deadlocked)."
+  [ms thunks]
+  (let [start    (promise)
+        futures  (mapv (fn [thunk] (future @start (thunk))) thunks)
+        deadline (+ (System/currentTimeMillis) ms)]
+    (deliver start true)
+    (every? (fn [f]
+              (let [left (max 0 (- deadline (System/currentTimeMillis)))]
+                (not= ::timeout (deref f left ::timeout))))
+            futures)))
+
 (deftest basic-transfer-test
   (testing "successful transfer"
     (let [a (sut/make-account 100)
@@ -21,14 +34,10 @@
     (let [a (sut/make-account 1000)
           b (sut/make-account 1000)
           initial-total (+ (sut/get-balance a) (sut/get-balance b))
-          futures (doall
-                    (concat
-                      (for [_ (range 100)]
-                        (future (sut/transfer a b 1)))
-                      (for [_ (range 100)]
-                        (future (sut/transfer b a 1)))))]
-      ;; If this deadlocks, the test will time out
-      (doseq [f futures] (deref f 5000 :timeout))
+          a->b #(dotimes [_ 20000] (sut/transfer a b 1))
+          b->a #(dotimes [_ 20000] (sut/transfer b a 1))]
+      (is (true? (finishes-within? 10000 [a->b b->a a->b b->a]))
+          "transfers never finished: deadlock")
       (is (= initial-total
              (+ (sut/get-balance a) (sut/get-balance b)))))))
 
@@ -36,11 +45,10 @@
   (testing "many concurrent opposing transfers preserve total"
     (let [accounts (mapv sut/make-account [500 500 500])
           initial-total (reduce + (map sut/get-balance accounts))
-          futures (doall
-                    (for [_ (range 200)]
-                      (future
-                        (let [i (rand-int 3)
-                              j (mod (inc i) 3)]
-                          (sut/transfer (nth accounts i) (nth accounts j) 1)))))]
-      (doseq [f futures] (deref f 5000 :timeout))
+          thunks (for [i (range 6)]
+                   (let [from (nth accounts (mod i 3))
+                         to   (nth accounts (mod (inc i) 3))]
+                     #(dotimes [_ 10000] (sut/transfer from to 1))))]
+      (is (true? (finishes-within? 10000 thunks))
+          "transfers never finished: deadlock")
       (is (= initial-total (reduce + (map sut/get-balance accounts)))))))

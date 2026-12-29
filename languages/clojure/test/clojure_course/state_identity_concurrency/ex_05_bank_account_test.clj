@@ -32,4 +32,25 @@
             successes (count (filter true? (map deref futures)))]
         ;; exactly 100 withdrawals should succeed (1000 / 10)
         (is (= 100 successes))
-        (is (= 0 balance))))))
+        (is (= 0 balance)))))
+  (testing "two withdrawals never spend the same money"
+    ;; The account holds enough for one withdrawal at a time, and four threads
+    ;; fight over it. Whoever withdraws the 1 must see a balance of 0 until
+    ;; they put it back. If the balance check and the update are separate
+    ;; steps, two threads get through together.
+    (let [acct    (sut/make-account 1)
+          start   (promise)
+          lowest  (atom 0)
+          futures (doall
+                    (for [_ (range 4)]
+                      (future
+                        @start
+                        (dotimes [_ 100000]
+                          (when (sut/withdraw acct 1)
+                            (swap! lowest min (sut/get-balance acct))
+                            (sut/deposit acct 1))))))]
+      (deliver start true)
+      (is (true? (every? #(not= ::timeout (deref % 10000 ::timeout)) futures))
+          "withdrawals never finished")
+      (is (= 0 @lowest) "balance went negative")
+      (is (= 1 (sut/get-balance acct)) "money was created or lost"))))

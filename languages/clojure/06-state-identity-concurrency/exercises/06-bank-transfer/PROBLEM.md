@@ -16,8 +16,9 @@ Implement:
   `true` on success, `false` if insufficient funds
 - `total-balance` — sums all account balances (also in a transaction)
 
-The test spawns concurrent opposing transfers and asserts that total money is
-invariant.
+The test runs concurrent opposing transfers and reads `total-balance` while
+they are in flight. Every reading must equal the starting total, not just the
+last one.
 
 ## Run the tests
 
