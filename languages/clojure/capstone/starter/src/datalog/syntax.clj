@@ -8,7 +8,9 @@
    a macro body, it should be a function instead.
 
    Implementation note: keep `*rules*` as the registry your `defrule`
-   updates. `?-` reads from it when expanding."
+   updates. `?-` must read it when the query runs, not when the macro
+   expands, so deref it inside the syntax quote. At expansion time the
+   `defrule` calls may not have run yet, and the registry is empty."
   (:require [datalog.rules :as r]))
 
 (def ^:dynamic *rules*

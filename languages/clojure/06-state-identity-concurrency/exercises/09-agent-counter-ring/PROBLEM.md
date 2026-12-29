@@ -18,8 +18,14 @@ Build a ring of N agents:
 ## Hints
 
 - `send` dispatches a function to an agent asynchronously.
-- `await` blocks until all queued actions on the given agents complete.
 - The token carries the remaining hop count.
+- `await` is not enough here. It only waits for actions sent before you called
+  it, and the later hops are sent by the agents themselves.
+- Use a promise instead: `start-token` creates one with `(promise)`, the last hop
+  calls `(deliver p true)`, and `@p` blocks until that happens. With 0 hops
+  nothing would ever deliver it, so return right away.
+- If the test hangs, an action probably threw. Agents don't print exceptions;
+  look for one with `(agent-error a)`.
 
 ## Run the tests
 

@@ -1,4 +1,5 @@
-(ns clojure-course.polymorphism-and-protocols.ex-10-generic-arithmetic)
+(ns clojure-course.polymorphism-and-protocols.ex-10-generic-arithmetic
+  (:refer-clojure :exclude [zero?]))
 
 ;; SICP 2.5.1 — Generic arithmetic package.
 ;;
@@ -12,6 +13,9 @@
 ;; - Generic operations: add, mul, equ?, zero?
 ;;
 ;; The dispatch should handle mixed types by coercing to the "higher" type.
+;;
+;; Your `zero?` replaces Clojure's in this file. To test a plain number, call
+;; `clojure.core/zero?`. A bare `zero?` inside your own calls itself forever.
 
 (defn make-integer [n]
   (throw (ex-info "not implemented" {})))

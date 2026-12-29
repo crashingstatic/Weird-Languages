@@ -1,4 +1,5 @@
-(ns clojure-course.polymorphism-and-protocols.ex-10-generic-arithmetic)
+(ns clojure-course.polymorphism-and-protocols.ex-10-generic-arithmetic
+  (:refer-clojure :exclude [zero?]))
 
 (defn make-integer [n]
   {:type :integer :value n})

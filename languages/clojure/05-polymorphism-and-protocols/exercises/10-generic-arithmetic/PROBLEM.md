@@ -21,6 +21,9 @@ Implement:
 Rationals should be reduced to lowest terms. Integers are stored as plain
 numbers; rationals as `[numerator denominator]`; reals as doubles.
 
+Your `zero?` has the same name as Clojure's, so the starter excludes the built-in
+one. To test a plain number, call `clojure.core/zero?`.
+
 ## The interface
 
 ```clojure

@@ -48,7 +48,8 @@ and Abstraction). Aspect 05 helpful but not required.
 | `agent` | Asynchronous reference; updated with `send` / `send-off` |
 | `send` | Dispatches a function to an agent (CPU-bound pool) |
 | `send-off` | Dispatches to an agent (I/O-bound pool) |
-| `await` | Blocks until all dispatched actions on agents complete |
+| `await` | Blocks until the actions sent so far from this thread complete |
+| `promise` / `deliver` | A one-time value another thread fills in; `@p` blocks until it arrives |
 | `deref` / `@` | Reads the current value of any reference type |
 
 ## Exercises
