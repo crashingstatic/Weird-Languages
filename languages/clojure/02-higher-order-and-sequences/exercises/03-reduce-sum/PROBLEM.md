@@ -34,4 +34,4 @@ From `languages/clojure/`:
 clojure -M:test -n clojure-course.higher-order-seqs.ex-03-reduce-sum-test
 ```
 
-Your starter file: `src/clojure_course/higher_order_seqs/ex_03_reduce_sum.clj`
+**Your working file:** [starter.clj](starter.clj) in this folder — a symlink to `src/clojure_course/higher_order_seqs/ex_03_reduce_sum.clj`.

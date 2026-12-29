@@ -80,7 +80,7 @@ From this directory (`languages/clojure/`):
 clojure -M:test
 
 # Run a single exercise's test
-clojure -M:test --focus 'clojure-course.functional-foundations.ex-01-hello-values-test'
+clojure -M:test -n clojure-course.functional-foundations.ex-01-hello-values-test
 ```
 
 Each exercise's `PROBLEM.md` includes the exact command to run its tests.

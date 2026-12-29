@@ -19,6 +19,10 @@ in O(log n) multiplications. The algorithm:
 The test includes a case with `n = 1000000` that will time out if you use
 the naive O(n) approach.
 
+`2^1000000` is far too big for a 64-bit integer. Clojure's `*` throws an
+`ArithmeticException` on overflow instead of switching to big integers, so
+multiply with `*'`, which switches automatically.
+
 ## The interface
 
 ```clojure

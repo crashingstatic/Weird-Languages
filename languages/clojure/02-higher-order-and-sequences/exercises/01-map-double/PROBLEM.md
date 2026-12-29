@@ -36,4 +36,4 @@ From `languages/clojure/`:
 clojure -M:test -n clojure-course.higher-order-seqs.ex-01-map-double-test
 ```
 
-Your starter file: `src/clojure_course/higher_order_seqs/ex_01_map_double.clj`
+**Your working file:** [starter.clj](starter.clj) in this folder — a symlink to `src/clojure_course/higher_order_seqs/ex_01_map_double.clj`.

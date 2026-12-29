@@ -34,4 +34,4 @@ From `languages/clojure/`:
 clojure -M:test -n clojure-course.higher-order-seqs.ex-02-filter-evens-test
 ```
 
-Your starter file: `src/clojure_course/higher_order_seqs/ex_02_filter_evens.clj`
+**Your working file:** [starter.clj](starter.clj) in this folder — a symlink to `src/clojure_course/higher_order_seqs/ex_02_filter_evens.clj`.

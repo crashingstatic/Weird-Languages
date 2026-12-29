@@ -47,4 +47,4 @@ From `languages/clojure/`:
 clojure -M:test -n clojure-course.higher-order-seqs.ex-06-my-reduce-test
 ```
 
-Your starter file: `src/clojure_course/higher_order_seqs/ex_06_my_reduce.clj`
+**Your working file:** [starter.clj](starter.clj) in this folder — a symlink to `src/clojure_course/higher_order_seqs/ex_06_my_reduce.clj`.

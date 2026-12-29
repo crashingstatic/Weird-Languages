@@ -33,4 +33,4 @@ From `languages/clojure/`:
 clojure -M:test -n clojure-course.higher-order-seqs.ex-09-compose-many-test
 ```
 
-Your starter file: `src/clojure_course/higher_order_seqs/ex_09_compose_many.clj`
+**Your working file:** [starter.clj](starter.clj) in this folder — a symlink to `src/clojure_course/higher_order_seqs/ex_09_compose_many.clj`.

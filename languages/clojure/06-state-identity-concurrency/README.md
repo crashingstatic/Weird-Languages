@@ -85,7 +85,7 @@ You should be able to:
 ## Run all tests for this aspect
 
 ```bash
-clojure -M:test -d clojure-course.state-identity-concurrency
+clojure -M:test -r 'clojure-course\.state-identity-concurrency\..*'
 ```
 
 Or run a single exercise:

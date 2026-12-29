@@ -1,0 +1,1 @@
+../../../test/clojure_course/higher_order_seqs/ex_02_filter_evens_test.clj

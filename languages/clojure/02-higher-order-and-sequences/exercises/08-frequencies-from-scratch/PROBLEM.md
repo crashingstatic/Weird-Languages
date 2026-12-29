@@ -32,4 +32,4 @@ From `languages/clojure/`:
 clojure -M:test -n clojure-course.higher-order-seqs.ex-08-frequencies-from-scratch-test
 ```
 
-Your starter file: `src/clojure_course/higher_order_seqs/ex_08_frequencies_from_scratch.clj`
+**Your working file:** [starter.clj](starter.clj) in this folder — a symlink to `src/clojure_course/higher_order_seqs/ex_08_frequencies_from_scratch.clj`.

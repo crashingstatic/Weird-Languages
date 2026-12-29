@@ -70,7 +70,7 @@ You should be able to:
 ## Run all tests for this aspect
 
 ```bash
-clojure -M:test -d clojure-course.macros-and-code-as-data
+clojure -M:test -r 'clojure-course\.macros-and-code-as-data\..*'
 ```
 
 Or run a single exercise:

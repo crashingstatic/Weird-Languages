@@ -40,4 +40,4 @@ From `languages/clojure/`:
 clojure -M:test -n clojure-course.higher-order-seqs.ex-04-my-map-test
 ```
 
-Your starter file: `src/clojure_course/higher_order_seqs/ex_04_my_map.clj`
+**Your working file:** [starter.clj](starter.clj) in this folder — a symlink to `src/clojure_course/higher_order_seqs/ex_04_my_map.clj`.
