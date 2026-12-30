@@ -33,11 +33,14 @@ that led there, and the other paths should go on.
 
 ```
 $ ./check --ghci 07/10
+ghci> :add A06.Ex10ParsePrograms
 ghci> import A03.Ex09TreeOfChoices
-ghci> import A06.Ex10ParsePrograms
+ghci> import A07.Ex10EveryPathMachine
 ghci> Just p = parseProgram "input n; i = 0; while (i < n) { i = i + 1; } assert(i != 3);"
 ghci> take 1 [path | path <- bfs (paths p), crashed path /= Nothing]
 ```
+
+(`:add` loads the parser too. After it, you have to import the other modules by name.)
 
 This gives the first crash it can *imagine*: the loop doesn't run, and the assert fails.
 It can't happen, because then `i` is 0. The machine forgot the values, so it can't know. The

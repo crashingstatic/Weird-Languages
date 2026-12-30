@@ -1,13 +1,14 @@
 -- | For tests about what GHC accepts and rejects. You don't need to read it.
 module CompileKit (compiles, isRejected) where
 
-import Data.List (isInfixOf)
+import Data.List (isInfixOf, isPrefixOf)
 import System.Environment (getEnv)
 import System.Exit (ExitCode (..))
 import System.Process (readProcessWithExitCode)
 import Test.Hspec (Expectation, expectationFailure)
 
--- | GHC must accept these lines as a module.
+-- | GHC must accept these lines as a module. Lines at the top that start with "{-#" turn on
+-- extensions.
 compiles :: [String] -> Expectation
 compiles source = do
   result <- ghc source
@@ -36,6 +37,7 @@ ghc source = do
   folder <- getEnv "COURSE_TEMP"
   let file = folder ++ "/Snippet.hs"
       flags = ["-v0", "-fno-code", "-XGHC2021", "-fdefer-typed-holes", "-w", "-i" ++ path]
-  writeFile file (unlines ("module Snippet where" : source))
+      (extensions, code) = span ("{-#" `isPrefixOf`) source
+  writeFile file (unlines (extensions ++ "module Snippet where" : code))
   (status, _, message) <- readProcessWithExitCode "ghc-9.10.3" (flags ++ [file]) ""
   pure (if status == ExitSuccess then Nothing else Just message)

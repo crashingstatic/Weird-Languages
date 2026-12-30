@@ -1,7 +1,7 @@
 -- | The small test helper that every exercise uses. You don't need to read it.
 module TestKit (exercise, it, shouldBe, Expectation, expectationFailure) where
 
-import Control.Exception (AsyncException (StackOverflow), SomeException, TypeError (..), fromException)
+import Control.Exception (AsyncException (StackOverflow), BlockedIndefinitelyOnMVar (..), BlockedIndefinitelyOnSTM (..), SomeException, TypeError (..), fromException)
 import Control.Monad (foldM_, forM_)
 import Data.List (intercalate)
 import Data.Maybe (isJust)
@@ -68,5 +68,9 @@ reason (Error _ problem) = explain problem
 explain :: SomeException -> String
 explain problem
   | Just StackOverflow <- fromException problem = "ran out of stack. Either this recursion never reaches its end, or too much unfinished work piled up"
+  | Just BlockedIndefinitelyOnSTM <- fromException problem = deadlock
+  | Just BlockedIndefinitelyOnMVar <- fromException problem = deadlock
   | Just (TypeError message) <- fromException problem = message
   | otherwise = formatException problem
+  where
+    deadlock = "deadlock: this waits for something that can't happen anymore"
