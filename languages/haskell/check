@@ -9,6 +9,7 @@ usage() {
 Usage:
   ./check 01/03                   test exercise 03 of aspect 01
   ./check 01                      test every exercise in aspect 01 (summary only)
+  ./check --ghci 01/03            open GHCi with exercise 03 of aspect 01 loaded
 
 You can also give an exercise's folder, so tab completion works:
   ./check 01-programs-as-equations/exercises/03-walk-a-list
@@ -24,6 +25,7 @@ EOF
 stop() { echo "$1" >&2; exit 2; }
 
 use_solutions=no
+ghci=no
 setup=no
 from=
 target=
@@ -31,6 +33,7 @@ while [ $# -gt 0 ]; do
   case $1 in
     -h | --help) usage; exit 0 ;;
     --use-solutions) use_solutions=yes ;;
+    --ghci) ghci=yes ;;
     --setup) setup=yes ;;
     --from)
       [ $# -gt 1 ] || stop "--from needs a folder."
@@ -51,10 +54,11 @@ fi
 aspect=$(printf '%02d' "$((10#${BASH_REMATCH[2]}))")
 number=${BASH_REMATCH[7]}
 [ -z "$number" ] || number=$(printf '%02d' "$((10#$number))")
+[ $ghci = no ] || [ -n "$number" ] || stop "--ghci needs one exercise, such as 01/03."
 
 cd "$(dirname "$0")" || exit 2
 
-for tool in cabal "ghc-$GHC" "runghc-$GHC"; do
+for tool in cabal "ghc-$GHC" "ghci-$GHC" "runghc-$GHC"; do
   command -v "$tool" >/dev/null 2>&1 ||
     stop "'$tool' isn't installed, or isn't on your PATH. See \"Setting up\" in README.md."
 done
@@ -93,31 +97,39 @@ collect_solutions() {
   done
 }
 
-# Run one test file: $1 is the aspect, $2 the exercise, $3 the file.
-run_test() {
-  local path=src:test
+# Start GHC on one file: $1 is the aspect, $2 the exercise, $3 the file, and the rest is the
+# command.
+with_ghc() {
+  local aspect=$1 number=$2 file=$3 path=src:test
+  shift 3
   if [ $use_solutions = yes ]; then
-    collect_solutions "$1" "$2"
+    collect_solutions "$aspect" "$number"
     path=$work/earlier:$path
   fi
   [ -z "$from" ] || path=$from:$path
   # -K64m turns runaway recursion into one failed test. Without it, the test can use
   # gigabytes of memory before it fails.
-  cabal exec -v0 --builddir="$build" -- env GHCRTS=-K64m COURSE_PATH="$path" COURSE_TEMP="$work" "runghc-$GHC" \
-    --ghc-arg=-XGHC2021 \
-    --ghc-arg=-fdefer-typed-holes \
-    --ghc-arg=-Wno-typed-holes \
-    --ghc-arg=-fno-show-provenance-of-hole-fits \
-    --ghc-arg=-fno-show-type-app-of-hole-fits \
-    --ghc-arg=-Wincomplete-patterns \
-    --ghc-arg="-i$path" \
-    "$3"
+  cabal exec -v0 --builddir="$build" -- env GHCRTS=-K64m COURSE_PATH="$path" COURSE_TEMP="$work" "$@" \
+    -XGHC2021 \
+    -fdefer-typed-holes \
+    -Wno-typed-holes \
+    -fno-show-provenance-of-hole-fits \
+    -fno-show-type-app-of-hole-fits \
+    -Wincomplete-patterns \
+    "-i$path" \
+    "$file"
 }
+
+run_test() { with_ghc "$1" "$2" "$3" "runghc-$GHC"; }
 
 if [ -n "$number" ]; then
   for file in "test/A$aspect/Ex$number"*Spec.hs; do
     [ -f "$file" ] || stop "There is no exercise $aspect/$number yet."
-    run_test "$aspect" "$number" "$file"
+    if [ $ghci = yes ]; then
+      with_ghc "$aspect" "$number" "src/A$aspect/$(basename "$file" Spec.hs).hs" "ghci-$GHC" -v1
+    else
+      run_test "$aspect" "$number" "$file"
+    fi
     exit
   done
 fi

@@ -52,6 +52,7 @@ written anything yet.
 ./check 01/03                   # one exercise
 ./check 01                      # a whole aspect, summary only
 ./check --use-solutions 01/06   # with the reference version of every earlier exercise
+./check --ghci 01/03            # open GHCi with the exercise loaded
 ```
 
 Use `--use-solutions` when an exercise builds on an earlier one of yours that isn't
@@ -64,7 +65,7 @@ Each test stops after 10 seconds, so an endless loop can't hang your terminal.
 GHCi is Haskell's interactive prompt. Load an exercise and call its functions:
 
 ```
-$ ghci-9.10.3 -isrc -fdefer-typed-holes src/A01/Ex03WalkAList.hs
+$ ./check --ghci 01/03
 ghci> countWhere even [1, 2, 4]
 2
 ghci> :type countWhere

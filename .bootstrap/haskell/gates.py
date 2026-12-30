@@ -69,7 +69,7 @@ def warnings(module, code, solutions):
         path = Path(folder) / module
         path.parent.mkdir()
         path.write_text(code)
-        command = ["ghc-9.10.3", "-v0", "-fno-code", "-XGHC2021", "-Wall", "-Wno-orphans", f"-i{folder}:{solutions}", str(path)]
+        command = ["cabal", "exec", "-v0", "--", "ghc-9.10.3", "-v0", "-fno-code", "-XGHC2021", "-Wall", "-Wno-orphans", f"-i{folder}:{solutions}", str(path)]
         run = subprocess.run(command, cwd=COURSE, capture_output=True, text=True)
         return run.stdout + run.stderr
 
