@@ -1,0 +1,1 @@
+../../../src/A04/Ex03InstancesFromInstances.hs

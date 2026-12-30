@@ -111,9 +111,11 @@ def main():
         if not own:
             jobs.append((folder.name, "has at least one mistake listed", lambda: (False, "")))
         for mistake in own:
-            if solution.count(mistake["old"]) != 1:
-                sys.exit(f"{target}: 'old' must occur exactly once in the solution: {mistake['why']}")
-            code = solution.replace(mistake["old"], mistake["new"])
+            code = solution
+            for old, new in [(mistake["old"], mistake["new"]), *mistake.get("also", [])]:
+                if solution.count(old) != 1:
+                    sys.exit(f"{target}: this must occur exactly once in the solution ({mistake['why']}): {old}")
+                code = code.replace(old, new)
 
             def mistake_gate(target=target, module=module, code=code, expected=mistake.get("compiles", True)):
                 # One failure is enough, and an endless loop costs 10 seconds per test.
