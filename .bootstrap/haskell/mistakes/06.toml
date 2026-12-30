@@ -1,0 +1,239 @@
+# Wrong answers that the tests for aspect 06 must reject. See 01.toml.
+
+[[mistake]]
+exercise = "01"
+why = "picks every action"
+old = "name `elem` names"
+new = "name `elem` names || True"
+
+[[mistake]]
+exercise = "01"
+why = "does them from last to first"
+old = "foldr (>>) (pure ())"
+new = "foldr (flip (>>)) (pure ())"
+
+[[mistake]]
+exercise = "01"
+why = "does it once too often"
+old = "replicate n action"
+new = "replicate (n + 1) action"
+
+[[mistake]]
+exercise = "02"
+why = "Either loses the problem it had"
+old = "andThenEither (Left problem) _ = Left problem\nandThenEither (Right a) next = next a"
+new = "andThenEither (Left problem) next = case next undefined of { Left _ -> Left problem; r -> r }\nandThenEither (Right a) next = next a"
+
+[[mistake]]
+exercise = "02"
+why = "list goes on with the first item only"
+old = "concatMap next items"
+new = "concatMap next (take 1 items)"
+
+[[mistake]]
+exercise = "02"
+why = "divides the wrong way round"
+old = "safeDiv count size"
+new = "safeDiv size count"
+
+[[mistake]]
+exercise = "03"
+why = "evaluates the left side twice"
+old = "y <- evaluate store b"
+new = "y <- evaluate store a"
+also = [["(Arith op a b) = do", "(Arith op a _) = do"]]
+
+[[mistake]]
+exercise = "03"
+why = "swaps the sides"
+old = "pure (rel op x y)"
+new = "pure (rel op y x)"
+
+[[mistake]]
+exercise = "03"
+why = "looks at the right side first"
+old = "  x <- evaluate store a\n  y <- evaluate store b\n"
+new = "  y <- evaluate store b\n  x <- evaluate store a\n"
+
+[[mistake]]
+exercise = "04"
+why = "forgets what the first step did to the state"
+old = "runState (next a) between\n        where\n          (a, between) = step before"
+new = "runState (next a) before\n        where\n          (a, _) = step before"
+
+[[mistake]]
+exercise = "04"
+why = "forgets what the last step did to the state"
+old = "go before = runState (next a) between"
+new = "go before = (fst (runState (next a) between), between)"
+
+[[mistake]]
+exercise = "04"
+why = "put does nothing"
+old = "put new = State (const ((), new))"
+new = "put _ = State (\\s -> ((), s))"
+
+[[mistake]]
+exercise = "04"
+why = "numbers the right side first"
+old = "  left' <- numbered left\n  right' <- numbered right\n"
+new = "  right' <- numbered right\n  left' <- numbered left\n"
+
+[[mistake]]
+exercise = "05"
+why = "visits the right side first"
+old = "Fork <$> traverse f left <*> traverse f right"
+new = "flip Fork <$> traverse f right <*> traverse f left"
+
+[[mistake]]
+exercise = "05"
+why = "drops the bad ports"
+old = "allPorts = traverse makePort"
+new = "allPorts = Just . concatMap (maybe [] (: []) . makePort)"
+
+[[mistake]]
+exercise = "05"
+why = "gives every item the same number"
+old = "put (n + 1)"
+new = "put n"
+
+[[mistake]]
+exercise = "05"
+why = "counts files, not characters"
+old = "sum (map length texts)"
+new = "length texts"
+
+[[mistake]]
+exercise = "06"
+why = "lets two people share a floor"
+old = "s <- floors `without` [b, c, f, m]"
+new = "s <- floors `without` [b, c, f]"
+
+[[mistake]]
+exercise = "06"
+why = "forgets one of the rules"
+old = "  guard (not (smith home `nextTo` fletcher home))\n"
+new = ""
+
+[[mistake]]
+exercise = "06"
+why = "reads 'next to' in one direction only"
+old = "a `nextTo` b = abs (a - b) == 1"
+new = "a `nextTo` b = a - b == 1"
+
+[[mistake]]
+exercise = "07"
+why = "goes on from the left side only"
+old = "Fork (left >>= next) (right >>= next)"
+new = "Fork (left >>= next) Dead"
+
+[[mistake]]
+exercise = "07"
+why = "swaps the sides of a choice"
+old = "a <|> b = Fork a b"
+new = "a <|> b = Fork b a"
+
+[[mistake]]
+exercise = "07"
+why = "gives each triple twice"
+old = "  b <- from a\n"
+new = "  b <- from 1\n"
+
+[[mistake]]
+exercise = "07"
+why = "stops at 20"
+old = "from n = pure n <|> from (n + 1)"
+new = "from n = if n > 20 then Dead else pure n <|> from (n + 1)"
+
+[[mistake]]
+exercise = "08"
+why = "goes on with the whole text, not the rest"
+old = "Just (a, rest) -> runParser (next a) rest"
+new = "Just (a, _) -> runParser (next a) text"
+
+[[mistake]]
+exercise = "08"
+why = "prefers the second parser"
+old = "case first text of\n        Nothing -> second text\n        found -> found"
+new = "case second text of\n        Nothing -> first text\n        found -> found"
+
+[[mistake]]
+exercise = "08"
+why = "skips the spaces before a token"
+old = "token parser = parser <* many (satisfy isSpace)"
+new = "token parser = many (satisfy isSpace) *> parser"
+
+[[mistake]]
+exercise = "08"
+why = "keyword takes the start of a longer word"
+old = "keyword wanted = do\n  found <- word\n  guard (found == wanted)"
+new = "keyword wanted = do\n  _ <- symbol wanted\n  pure ()"
+
+[[mistake]]
+exercise = "08"
+why = "name accepts keywords"
+old = "  found <- word\n  guard (found `notElem` reserved)\n  pure found"
+new = "  word"
+also = [["name = do\n", "name =\n"]]
+
+[[mistake]]
+exercise = "08"
+why = "words can start with a digit"
+old = "(:) <$> satisfy isAlpha <*> many"
+new = "(:) <$> satisfy isAlphaNum <*> many"
+
+[[mistake]]
+exercise = "09"
+why = "groups from the right"
+old = "chainLeft item operator = do\n  first <- item\n  others <- many ((,) <$> operator <*> item)\n  pure (foldl (\\left (op, right) -> op left right) first others)"
+new = "chainLeft item operator = do\n  first <- item\n  (operator >>= \\op -> op first <$> chainLeft item operator) <|> pure first"
+
+[[mistake]]
+exercise = "09"
+why = "gives all operators the same precedence"
+old = "expression = chainLeft term (Arith Add <$ symbol \"+\" <|> Arith Sub <$ symbol \"-\")"
+new = "expression = chainLeft atom (Arith Mul <$ symbol \"*\" <|> Arith Add <$ symbol \"+\" <|> Arith Sub <$ symbol \"-\")"
+also = [["term :: Parser Expr\nterm = chainLeft atom (Arith Mul <$ symbol \"*\")\n", ""]]
+
+[[mistake]]
+exercise = "09"
+why = "tries < before <="
+old = "Le <$ symbol \"<=\"\n        <|> Lt <$ symbol \"<\""
+new = "Lt <$ symbol \"<\"\n        <|> Le <$ symbol \"<=\""
+
+[[mistake]]
+exercise = "09"
+why = "reads (-3) as 3"
+old = "Lit . negate <$>"
+new = "Lit <$>"
+
+[[mistake]]
+exercise = "10"
+why = "needs an else"
+old = "(keyword \"else\" *> block <|> pure [])"
+new = "(keyword \"else\" *> block)"
+
+[[mistake]]
+exercise = "10"
+why = "swaps the two blocks of an if"
+old = "branch = If <$>"
+new = "branch = (\\c yes no -> if null no then If c yes no else If c no yes) <$>"
+
+[[mistake]]
+exercise = "10"
+why = "ignores what's left at the end"
+old = "Just (found, \"\") -> Just found"
+new = "Just (found, _) -> Just found"
+
+[[mistake]]
+exercise = "10"
+why = "needs an input line"
+old = "(inputLine <|> pure [])"
+new = "inputLine"
+
+[[mistake]]
+exercise = "10"
+why = "doesn't allow spaces at the start"
+old = "(token (pure ()) *> program)"
+new = "program"
+also = [["symbol, token)", "symbol)"]]

@@ -1,0 +1,1 @@
+../../../test/A06/Ex08ParserCoreSpec.hs

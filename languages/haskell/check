@@ -97,10 +97,10 @@ collect_solutions() {
   done
 }
 
-# Start GHC on one file: $1 is the aspect, $2 the exercise, $3 the file, and the rest is the
-# command.
+# Start GHC on one file or module: $1 is the aspect, $2 the exercise, $3 the file or module,
+# and the rest is the command.
 with_ghc() {
-  local aspect=$1 number=$2 file=$3 path=src:test
+  local aspect=$1 number=$2 start=$3 path=src:test
   shift 3
   if [ $use_solutions = yes ]; then
     collect_solutions "$aspect" "$number"
@@ -117,7 +117,7 @@ with_ghc() {
     -fno-show-type-app-of-hole-fits \
     -Wincomplete-patterns \
     "-i$path" \
-    "$file"
+    "$start"
 }
 
 run_test() { with_ghc "$1" "$2" "$3" "runghc-$GHC"; }
@@ -126,7 +126,7 @@ if [ -n "$number" ]; then
   for file in "test/A$aspect/Ex$number"*Spec.hs; do
     [ -f "$file" ] || stop "There is no exercise $aspect/$number yet."
     if [ $ghci = yes ]; then
-      with_ghc "$aspect" "$number" "src/A$aspect/$(basename "$file" Spec.hs).hs" "ghci-$GHC" -v1
+      with_ghc "$aspect" "$number" "A$aspect.$(basename "$file" Spec.hs)" "ghci-$GHC" -v1
     else
       run_test "$aspect" "$number" "$file"
     fi

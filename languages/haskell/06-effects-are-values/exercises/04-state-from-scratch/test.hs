@@ -1,0 +1,1 @@
+../../../test/A06/Ex04StateFromScratchSpec.hs
