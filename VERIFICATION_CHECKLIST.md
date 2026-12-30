@@ -61,6 +61,14 @@ cp "$EX"/.solutions/*.clj "$WORK/$SRC"
 (cd "$WORK" && clojure -M:test -n "$NS")     # mistake  → must FAIL
 ```
 
+For Haskell, one command runs all three checks for a whole aspect. Then look at what a
+student sees when a test fails:
+
+```bash
+python3 .bootstrap/haskell/gates.py 01
+(cd languages/haskell && ./check 01/05)
+```
+
 ### Difficulty curve
 
 - [ ] Exercise 01 is a fill-in-the-blank with detailed hints

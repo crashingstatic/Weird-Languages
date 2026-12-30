@@ -1,6 +1,7 @@
 # Haskell Aspects
 
-**Status: draft, waiting for approval. No exercises have been written yet.**
+**Status: design approved. Aspect 01 is written and waiting for the human's check. Aspects
+02–08 and the capstone aren't written yet.**
 
 This is the brief for the Haskell module: what it teaches, why Haskell, and the 80
 exercises in order. The capstone has its own brief in `CAPSTONE.md`. The modules that
@@ -31,7 +32,7 @@ make about them.** Three ideas carry it, and each depends on the others:
 |------|---------------|------------------------|
 | **Purity** | Calling a function with the same arguments always gives the same result, and does nothing else. | You can swap a call for its result, run things in any order or in parallel, and test without mocks. |
 | **Laziness** | Nothing is computed until something needs it. This is only workable because of purity: if order could be observed, you couldn't leave it to the runtime. | You can describe an infinite set of possibilities in one place and decide how much to explore in another. |
-| **Types as claims** | Types describe what's possible, including which effects can happen. | Mistakes become compile errors, and the compiler picks behaviour from the type you ask for. |
+| **Types as claims** | Types describe what's possible, including which effects can happen. | Mistakes become compile errors, and the compiler picks behavior from the type you ask for. |
 
 Clojure's version of functional programming is *data first*: open maps, a few general
 functions, and trust in the programmer. Haskell's is *types first*. The two modules are
@@ -83,13 +84,13 @@ topic, this one goes somewhere different.
 
 - **SICP.** The Clojure module covers most of chapters 1 to 4.1. It skips streams (3.5),
   lazy evaluation (4.2) and nondeterministic programs (4.3). Those three are where
-  Haskell is strongest, so they become the centre of this module.
+  Haskell is strongest, so they become the center of this module.
 - **Shared topics.** Both modules cover Newton's method, interval arithmetic and
   transactions. Each returns here with a different point: separating the loop from its
   stopping rule, running a program on ranges, and waiting inside a transaction.
 - **Capstones.** Clojure builds a Datalog engine, the idea behind CodeQL. Haskell builds
   a symbolic executor, the idea behind KLEE and angr. Together they cover two major ways
-  to find bugs by analysing code.
+  to find bugs by analyzing code.
 
 ---
 
@@ -169,7 +170,7 @@ application, `(.)`, `map`, `filter`, `foldr`, type variables, `Maybe`, typed hol
    *Uses 03, 05.*
 7. **[T2] one-possible-answer [payoff]** — Implement six functions given only their
    types, such as `(a -> b -> c) -> b -> a -> c`. Each type allows just one sensible
-   definition. Lesson: a general type is a strong promise about behaviour.
+   definition. Lesson: a general type is a strong promise about behavior.
 8. **[T3] run-length** — `encode` and `decode`, where `decode (encode xs) == xs`.
    *Uses 06. Tested as a law in 05/01.*
 9. **[T3] maybe-instead-of-null** — `safeHead`, `safeDiv`, `firstMatch`, and one function
@@ -244,11 +245,11 @@ strictness, `foldl'`, bang patterns.
 
 ---
 
-## Aspect 04 — Behaviour Chosen by Type
+## Aspect 04 — Behavior Chosen by Type
 
 **SICP:** 2.4–2.5
-**Big idea:** A type class connects a type to its behaviour, and the compiler works out
-which behaviour you need, even from the type of the *result*.
+**Big idea:** A type class connects a type to its behavior, and the compiler works out
+which behavior you need, even from the type of the *result*.
 **Why it matters:** An object carries its methods, so there must be an object first. A
 type class doesn't need one. That lets one piece of code mean different things depending
 on the type you ask it for.
@@ -401,7 +402,7 @@ steps*, which is where many vulnerabilities live.
 **Vocabulary:** phantom types, `DataKinds`, `GADTs`, `runST`, `STM`, `TVar`, `retry`,
 `orElse`.
 
-1. **[T1] units** — Fill in types so that adding metres to feet doesn't compile.
+1. **[T1] units** — Fill in types so that adding meters to feet doesn't compile.
 2. **[T1] tainted-input** — Fill in the types that force user input through an escaping
    function before it can reach a query.
 3. **[T1] door-states** — Fill in signatures so only an open door can be closed.
@@ -436,9 +437,15 @@ base language is `GHC2021`; only aspects 07 and 08 turn on extensions.
 Starters live in `src/`, tests in `test/`, and each exercise directory has `PROBLEM.md`,
 `.solutions/` and links to its starter and test.
 
-**Running one exercise.** A short script, `./check 03/09`, wraps `runghc`. It loads only
-that exercise and what it imports, so a type error elsewhere doesn't get in the way. ✔ A
-small test starts and finishes in under a second. ✔
+**Running one exercise.** `./check 03/09` wraps `runghc`. It loads only that exercise and
+what it imports, so a type error elsewhere doesn't get in the way. ✔ Keep the script
+working on bash 3.2, which is what macOS ships.
+
+**Test files.** Start from an existing one. Import `TestKit`, which supplies hspec, the
+timeout and shorter failure reports. Its `shouldBe` cuts off long output, so a wrong
+answer that is an endless list still gives a report. ✔ For T3, add the
+`-fdefer-out-of-scope-variables` line that 01/08's test has. Then functions the student
+hasn't written yet fail one test at a time, instead of stopping the whole file. ✔
 
 **Blanks.** Use `_`, not `___`. With `-fdefer-typed-holes`, a starter with blanks still
 compiles, GHC prints each blank's type, and the test fails when it reaches one. ✔
@@ -457,10 +464,12 @@ limit (`-M`), because reaching it ends the whole run. ✔
 so a catch-all handler swallows it and the test carries on. ✔ Catch the specific type.
 
 **Prove that tests catch bugs.** Passing the solution and failing the starter isn't
-enough. For each exercise, also write the mistake it warns about and check that the test
-rejects it. The prototype's checks missed two of seven planted bugs at first. One needed
-a law for `opposite` plus exhaustive testing over small inputs, and the other needed the
-counting loops now described in 05/09.
+enough. For each exercise, also write the mistakes it warns about in
+`mistakes/<aspect>.toml`, then run `python3 .bootstrap/haskell/gates.py <aspect>`. It
+checks the solution, the starter and every mistake. A mistake must compile and then fail,
+because a typo would also "fail". The prototype's checks missed two of seven planted bugs
+at first. One needed a law for `opposite` plus exhaustive testing over small inputs, and
+the other needed the counting loops now described in 05/09.
 
 **Instances in other modules.** Some instances are written in a later aspect than their
 type, such as `Monad Tree`. GHC warns about these "orphans". Turn the warning off, and

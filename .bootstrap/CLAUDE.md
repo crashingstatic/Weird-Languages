@@ -26,6 +26,8 @@ agents: the spec, a brief for each language, skills and prompts.
 ├── haskell/
 │   ├── ASPECTS.md                      # goals, all 8 aspects, Haskell authoring rules
 │   ├── CAPSTONE.md                     # mini symbolic executor spec (8 milestones)
+│   ├── gates.py                        # checks each exercise's solution, starter and mistakes
+│   ├── mistakes/                       # wrong answers the tests must reject
 │   └── prototype/                      # working code that shows the design fits together
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md

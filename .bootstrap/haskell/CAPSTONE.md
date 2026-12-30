@@ -1,6 +1,6 @@
 # Haskell Capstone — Crash Finder
 
-**Status: draft, waiting for approval.**
+**Status: design approved. Not written yet.**
 
 A small symbolic executor. Give it a program and it works out, without being told any
 inputs, which inputs make the program crash. Then it runs the program on those inputs to

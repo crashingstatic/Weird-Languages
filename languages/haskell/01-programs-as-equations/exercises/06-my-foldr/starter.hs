@@ -1,0 +1,1 @@
+../../../src/A01/Ex06MyFoldr.hs

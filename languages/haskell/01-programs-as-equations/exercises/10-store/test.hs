@@ -1,0 +1,1 @@
+../../../test/A01/Ex10StoreSpec.hs

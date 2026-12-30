@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Run the tests for one exercise, or for a whole aspect. Try: ./check --help
+set -u
+
+GHC=9.10.3
+
+usage() {
+  cat <<'EOF'
+Usage:
+  ./check 01/03                   test exercise 03 of aspect 01
+  ./check 01                      test every exercise in aspect 01 (summary only)
+
+You can also give an exercise's folder, so tab completion works:
+  ./check 01-programs-as-equations/exercises/03-walk-a-list
+
+Options:
+  --use-solutions   use the reference solution of every EARLIER exercise. Use it when
+                    an exercise builds on one of yours that isn't working yet.
+  --from DIR        look for exercise files in DIR before src/ (for course authors)
+EOF
+}
+
+stop() { echo "$1" >&2; exit 2; }
+
+use_solutions=no
+from=
+target=
+while [ $# -gt 0 ]; do
+  case $1 in
+    -h | --help) usage; exit 0 ;;
+    --use-solutions) use_solutions=yes ;;
+    --from)
+      [ $# -gt 1 ] || stop "--from needs a folder."
+      from=$(cd "$2" 2>/dev/null && pwd) || stop "There is no folder called $2."
+      shift ;;
+    -*) usage >&2; exit 2 ;;
+    *) [ -z "$target" ] || stop "Give one exercise or aspect at a time."; target=$1 ;;
+  esac
+  shift
+done
+if [[ ! $target =~ ^(\./)?([0-9]{1,2})(-[^/]*)?(/(exercises/)?(([0-9]{1,2})(-[^/]*)?)?)?(/.*)?$ ]]; then
+  usage >&2
+  exit 2
+fi
+aspect=$(printf '%02d' "$((10#${BASH_REMATCH[2]}))")
+number=${BASH_REMATCH[7]}
+[ -z "$number" ] || number=$(printf '%02d' "$((10#$number))")
+
+cd "$(dirname "$0")" || exit 2
+
+for tool in cabal "ghc-$GHC" "runghc-$GHC"; do
+  command -v "$tool" >/dev/null 2>&1 ||
+    stop "'$tool' isn't installed, or isn't on your PATH. See \"Setting up\" in README.md."
+done
+
+# The libraries are built once, and again only if the project files change.
+ready=dist-newstyle/.libraries-ready
+if [ ! -f $ready ] || [ haskell-course.cabal -nt $ready ] || [ cabal.project -nt $ready ]; then
+  echo "Building the test libraries. This happens once and can take a few minutes."
+  cabal update || echo "Couldn't update the package list. Trying with what's already here."
+  cabal build -v1 || stop "The test libraries didn't build. The reason is above."
+  touch $ready
+  echo
+fi
+
+work=$(mktemp -d) || exit 2
+trap 'rm -rf "$work"' EXIT
+
+# Copy the reference solution of every exercise before $1/$2 into $work/earlier.
+collect_solutions() {
+  local solution a n file
+  rm -rf "$work/earlier"
+  for solution in [0-9][0-9]-*/exercises/[0-9][0-9]-*/.solutions/solution.hs; do
+    [ -f "$solution" ] || continue
+    a=${solution:0:2}
+    n=${solution#*/exercises/}
+    n=${n:0:2}
+    [ "$((10#$a$n))" -lt "$((10#$1$2))" ] || continue
+    for file in "src/A$a/Ex$n"*.hs; do
+      mkdir -p "$work/earlier/A$a"
+      cp "$solution" "$work/earlier/A$a/$(basename "$file")"
+    done
+  done
+}
+
+# Run one test file: $1 is the aspect, $2 the exercise, $3 the file.
+run_test() {
+  local path=src:test
+  if [ $use_solutions = yes ]; then
+    collect_solutions "$1" "$2"
+    path=$work/earlier:$path
+  fi
+  [ -z "$from" ] || path=$from:$path
+  # -K64m turns runaway recursion into one failed test. Without it, the test can use
+  # gigabytes of memory before it fails.
+  cabal exec -v0 -- env GHCRTS=-K64m "runghc-$GHC" \
+    --ghc-arg=-XGHC2021 \
+    --ghc-arg=-fdefer-typed-holes \
+    --ghc-arg=-Wno-typed-holes \
+    --ghc-arg=-fno-show-provenance-of-hole-fits \
+    --ghc-arg=-fno-show-type-app-of-hole-fits \
+    --ghc-arg=-Wincomplete-patterns \
+    --ghc-arg="-i$path" \
+    "$3"
+}
+
+if [ -n "$number" ]; then
+  for file in "test/A$aspect/Ex$number"*Spec.hs; do
+    [ -f "$file" ] || stop "There is no exercise $aspect/$number yet."
+    run_test "$aspect" "$number" "$file"
+    exit
+  done
+fi
+
+passed=0
+total=0
+for file in "test/A$aspect"/Ex*Spec.hs; do
+  [ -f "$file" ] || stop "Aspect $aspect has no exercises yet."
+  number=$(basename "$file")
+  number=${number:2:2}
+  folder=$(echo "$aspect"-*/exercises/"$number"-*)
+  total=$((total + 1))
+  if run_test "$aspect" "$number" "$file" >/dev/null 2>&1; then
+    passed=$((passed + 1))
+    echo "  pass  $(basename "$folder")"
+  else
+    echo "  FAIL  $(basename "$folder")"
+  fi
+done
+echo
+echo "$passed of $total exercises pass."
+[ "$passed" -eq "$total" ] || { echo "To see why one fails: ./check $aspect/<number>"; exit 1; }

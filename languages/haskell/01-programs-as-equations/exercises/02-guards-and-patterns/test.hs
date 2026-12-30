@@ -1,0 +1,1 @@
+../../../test/A01/Ex02GuardsAndPatternsSpec.hs

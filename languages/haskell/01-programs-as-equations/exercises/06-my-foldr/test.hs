@@ -1,0 +1,1 @@
+../../../test/A01/Ex06MyFoldrSpec.hs

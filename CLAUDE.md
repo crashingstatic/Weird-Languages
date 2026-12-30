@@ -34,10 +34,17 @@ clojure -M:test -n <test-namespace>   # one exercise
 
 cd languages/clojure/capstone/.solutions/reference
 clojure -M:test                       # capstone reference; everything passes
+
+cd languages/haskell                  # setup: "Setting up" in its README.md
+./check 01/03                         # one exercise
+./check 01                            # one aspect; starters are unsolved, so all fail
+
+python3 .bootstrap/haskell/gates.py 01   # from the repo root: the three checks below
 ```
 
-`VERIFICATION_CHECKLIST.md` has the commands that test an exercise's starter, solution
-and mistakes without touching the real files.
+For Clojure, `VERIFICATION_CHECKLIST.md` has the commands that test an exercise's
+starter, solution and mistakes without touching the real files. For Haskell, `gates.py`
+does the same.
 
 ## Rules
 
