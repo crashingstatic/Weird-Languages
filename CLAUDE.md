@@ -1,76 +1,57 @@
-# Paradigms Course
+# Paradigms Course: guide for agents
 
-A hands-on programming course that teaches new programming paradigms through
-SICP-inspired exercises. Each language module walks you through the paradigm
-shift that language embodies, building from first principles to a capstone
-project.
+This repo is a hands-on course that teaches programming paradigms through
+SICP-inspired exercises. The students are working engineers with a CS degree and about
+three years of C-family experience. `README.md` explains the course to them. This file
+is for agents working on the repo.
 
-## Who this is for
+## Status
 
-You have an undergraduate CS degree (or equivalent) and roughly three years of
-professional experience in C-family languages (C, C++, Java, Python, Go, Rust,
-etc.). You know what closures, recursion, hash tables, and unit tests are. You
-have used a debugger. You are not a beginner.
+| Module | State |
+|--------|-------|
+| Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
+| Haskell, `languages/haskell/` | Being built, one aspect at a time. Design: `.bootstrap/haskell/`. |
 
-This course does not teach you to program. It teaches you to program
-*differently* — to see problems through the lens of a paradigm your current
-toolkit doesn't give you.
+## Read before you work
 
-## Language modules
+| Task | Read |
+|------|------|
+| Anything under `languages/` | `.bootstrap/COURSE_AUTHORING_SPEC.md` |
+| Add or change an exercise | Also `.bootstrap/skills/exercise-author/SKILL.md` |
+| Write Clojure tests | Also `.bootstrap/skills/clojure-testing/SKILL.md` |
+| Anything in Haskell | Also `.bootstrap/haskell/ASPECTS.md`. Its section "Rules for writing the exercises" replaces the Clojure-specific parts of the spec. |
+| Work on a capstone | Also `.bootstrap/<language>/CAPSTONE.md` |
+| Start a new module | `.bootstrap/CLAUDE.md` |
 
-| Module | Paradigm focus | Status |
-|--------|---------------|--------|
-| [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | In progress |
-| Haskell | Type-driven design, purity, lazy evaluation | Design drafted |
-| Others | TBD | TBD |
+The files in `.bootstrap/skills/` don't load by themselves. Open them from those paths.
 
-Each module is self-contained. You can do them in any order, though Clojure
-is recommended first — its syntax is minimal, which keeps the focus on concepts
-rather than grammar.
-
-## How to navigate
-
-```
-languages/
-└── clojure/
-    ├── README.md           # module orientation
-    ├── SYLLABUS.md         # ordered aspects with time estimates
-    ├── deps.edn            # shared dependencies
-    ├── 01-aspect-slug/     # one directory per aspect
-    │   ├── README.md       # what this aspect teaches
-    │   └── exercises/      # 10 exercises per aspect
-    │       └── 01-slug/
-    │           ├── PROBLEM.md
-    │           ├── starter.clj
-    │           ├── test.clj
-    │           └── .solutions/
-    │               └── solution.clj
-    └── capstone/           # culminating project
-```
-
-Each language module follows this structure. Start with the module's `README.md`,
-then work through the syllabus in order.
-
-## Running exercises
-
-Each module has its own toolchain. For Clojure:
+## Commands
 
 ```bash
 cd languages/clojure
-clojure -M:test    # run all tests
+clojure -M:test                       # all tests; starters are unsolved, so most fail
+clojure -M:test -n <test-namespace>   # one exercise
+
+cd languages/clojure/capstone/.solutions/reference
+clojure -M:test                       # capstone reference; everything passes
 ```
 
-See the module README for details on running individual exercises.
+`VERIFICATION_CHECKLIST.md` has the commands that test an exercise's starter, solution
+and mistakes without touching the real files.
 
-## Solutions
+## Rules
 
-Reference solutions live in `.solutions/` directories (dot-prefixed, so `ls`
-won't show them by default). They are not hidden or encrypted — check them
-whenever you're stuck. The dot prefix is a gentle nudge to try first, not a
-security boundary.
-
-## Contributing
-
-This course is built with agent-assisted authoring. The canonical spec lives
-in `.bootstrap/COURSE_AUTHORING_SPEC.md`. If you're contributing content,
-read that file first.
+- **One aspect at a time.** After each one, stop and ask the human to check it before
+  starting the next.
+- **Three checks for every exercise you add or change.** Its test passes on the solution,
+  fails on the unmodified starter, and fails on a plausible mistake.
+- **Tests check behavior.** Never read or search the student's source in a test. Every
+  test needs a timeout.
+- **Keep starters unsolved.** `starter.*` and `test.*` in an exercise folder are links
+  into `src/` and `test/`, so writing to one changes the real file. Try solutions in a
+  temporary copy.
+- **No forward references.** An exercise uses only what it, or an earlier one, teaches.
+- **Solutions stay visible** in `.solutions/`, committed to git.
+- **Report what you ran.** Show real test output, and say what you didn't check.
+- **Don't read `HUMAN_NOTES.md`.** It's for people only. `.claude/settings.json` blocks
+  it too.

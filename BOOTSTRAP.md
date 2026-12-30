@@ -86,5 +86,5 @@ Open Claude Code inside the `paradigms-course` repo. Open
 `.bootstrap/agent-prompts/PHASE-1-scaffolding.md` and paste its contents into
 a fresh Claude Code session.
 
-Read the relevant section of `.bootstrap/VERIFICATION_CHECKLIST.md` so you
+Read the relevant section of `VERIFICATION_CHECKLIST.md` (in the repo root) so you
 know what "done" looks like before you hit go.

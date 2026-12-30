@@ -1,6 +1,6 @@
 ---
 name: exercise-author
-description: Use this skill whenever creating, editing, or reviewing a single course exercise in the Paradigms Course project. This skill encodes the mandatory write→starter→solution→test→verify loop that ensures every exercise actually works: tests must pass against the reference solution AND fail against the unmodified starter before the exercise is considered done. Use this skill any time you are about to author or modify a PROBLEM.md, starter file, test file, or solution file. Use it even when the user only says "make exercise N" or "fix the test for ex 7" — exercise authoring is exactly when this discipline matters most.
+description: Use this skill whenever creating, editing, or reviewing a single course exercise in the Paradigms Course project. This skill encodes the mandatory write→starter→solution→test→verify loop that ensures every exercise actually works: tests must pass against the reference solution, fail against the unmodified starter, AND fail against a plausible wrong answer before the exercise is considered done. Use this skill any time you are about to author or modify a PROBLEM.md, starter file, test file, or solution file. Use it even when the user only says "make exercise N" or "fix the test for ex 7" — exercise authoring is exactly when this discipline matters most.
 ---
 
 # Exercise Author
@@ -102,7 +102,7 @@ where `deps.edn` is:
 
 ```bash
 STARTER=src/clojure_course/<aspect>/ex_NN_<slug>.clj
-SOLUTION=NN-<aspect>/exercises/NN-<slug>/.solutions/solution.clj
+SOLUTION=NN-<aspect>/exercises/NN-<slug>/.solutions/solution.clj  # aspects 05–08: ex_NN_<slug>.clj
 cp "$STARTER" /tmp/starter.bak.clj
 cp "$SOLUTION" "$STARTER"
 clojure -M:test -n '<test-namespace>'
@@ -136,10 +136,25 @@ Ran 1 test containing 4 assertions.
 
 Save this output too.
 
-### Step 7: If either gate fails, fix and repeat from step 5
+### Step 7: Run the test against a WRONG ANSWER. Confirm FAIL.
+
+A starter that throws fails almost any test, so step 6 says little about whether
+the test can tell right from wrong. This step does.
+
+Put a mistake into a copy of the solution: the one the exercise warns about, or
+the one you'd expect most students to make. Run the test. It MUST fail. Repeat for
+each separate mistake that PROBLEM.md mentions, then restore the starter.
+
+Good mistakes compile and look reasonable: an off-by-one, a missing edge case,
+arguments in the wrong order, or results in reverse order. Leaving a function
+empty is step 6 again and doesn't count.
+
+If the test accepts a mistake, add the case that tells them apart.
+
+### Step 8: If any gate fails, fix and repeat from step 5
 
 Common fixes:
-- **Test passes against starter:** test is too weak. Add more cases or
+- **Test passes against starter, or accepts a mistake:** test is too weak. Add more cases or
   tighter assertions. Check that the test is actually loading the starter
   namespace (not a stale solution).
 - **Test fails against solution:** either the test is wrong or the solution
@@ -148,17 +163,18 @@ Common fixes:
 - **Both fail:** the solution and the test were written from different
   mental models. Re-read PROBLEM.md and align them.
 
-If you fix and re-run twice and still can't get both gates green, STOP and
+If you fix and re-run twice and still can't get all the gates right, STOP and
 ask the human. Don't keep iterating blindly.
 
-### Step 8: Mark the exercise done
+### Step 9: Mark the exercise done
 
-Only after both gates pass, the exercise is done. Note in your working log:
+Only after all three gates hold, the exercise is done. Note in your working log:
 
 ```
 EX NN-slug: DONE
   Solution gate: PASS (0 failures, 0 errors)
   Starter gate:  FAIL (1 failure, 1 error - "not implemented")
+  Mistake gate:  FAIL (off-by-one at the last element; empty list)
 ```
 
 Move to the next exercise.
@@ -211,6 +227,7 @@ Aspect NN: <title> — DONE
 - 10/10 exercises authored
 - 10/10 solution gates: PASS
 - 10/10 starter gates:  FAIL (as expected)
+- 10/10 mistake gates:  FAIL (as expected), with the mistakes tried
 
 Test command for the human to re-verify:
   clojure -M:test -r 'clojure-course\.<aspect>\..*'

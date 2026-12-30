@@ -1,18 +1,21 @@
-# Paradigms Course Bootstrap (v1: Clojure)
+# Paradigms Course Bootstrap
 
-This directory contains everything needed to author v1 of the Paradigms Course
-using Claude Code agents. v1 is **Clojure**, structured as a SICP-aligned
-undergraduate course with 8 aspects, 80 scaffolded exercises, and one capstone
-(mini-Datalog).
+This directory holds what's needed to author the Paradigms Course with Claude Code
+agents: the spec, a brief for each language, skills and prompts.
+
+## Status
+
+- **v1, Clojure: built.** All 8 aspects (80 exercises), the capstone and the student
+  devcontainer exist. **Don't run the Phase 1–4 prompts for Clojure again.** They would
+  rebuild what's already there. Fix or extend the existing files.
+- **v2, Haskell: in progress.** See "Haskell" below.
 
 ## What's in here
 
 ```
-paradigms-course-bootstrap/
-├── README.md                           # this file
-├── BOOTSTRAP.md                        # one-time human setup
+.bootstrap/
+├── CLAUDE.md                           # this file
 ├── COURSE_AUTHORING_SPEC.md            # canonical project contract — agents read this first
-├── VERIFICATION_CHECKLIST.md           # human gate after each aspect/phase
 ├── skills/
 │   ├── paradigm-course-spec/           # directory layout, file conventions, scaffolding tiers
 │   ├── exercise-author/                # the write→test→verify loop
@@ -20,35 +23,34 @@ paradigms-course-bootstrap/
 ├── clojure/
 │   ├── ASPECTS.md                      # all 8 aspects with 10-exercise progressions
 │   └── CAPSTONE.md                     # mini-Datalog spec (8 milestones)
-└── agent-prompts/
-    ├── PHASE-1-scaffolding.md          # paste once at start
-    ├── PHASE-2-aspect-authoring.md     # paste 8 times (one per aspect)
-    ├── PHASE-3-capstone.md             # paste once after aspects ship
-    └── PHASE-4-student-devcontainer.md # paste last
+├── haskell/
+│   ├── ASPECTS.md                      # goals, all 8 aspects, Haskell authoring rules
+│   ├── CAPSTONE.md                     # mini symbolic executor spec (8 milestones)
+│   └── prototype/                      # working code that shows the design fits together
+└── agent-prompts/                      # written for Clojure; kept as a record
+    ├── PHASE-1-scaffolding.md
+    ├── PHASE-2-aspect-authoring.md
+    ├── PHASE-3-capstone.md
+    └── PHASE-4-student-devcontainer.md
 ```
 
-## How to use this
+Two files for the human are in the repo root: `BOOTSTRAP.md` (one-time setup) and
+`VERIFICATION_CHECKLIST.md` (checks to run after each aspect or phase).
 
-1. Read `BOOTSTRAP.md`. Run the one-time human setup steps.
-2. Open Claude Code in the project repo. Paste `agent-prompts/PHASE-1-scaffolding.md`
-   into a fresh session. Watch it work. Run the **Per-aspect Phase 1 section**
-   of `VERIFICATION_CHECKLIST.md` (the structural bits) before moving on.
-3. For each of the 8 Clojure aspects, paste `agent-prompts/PHASE-2-aspect-authoring.md`
-   into a **fresh session**, substituting the aspect number where indicated.
-   Run the **Per-aspect checklist** in `VERIFICATION_CHECKLIST.md` after each
-   one. Do not start aspect N+1 until aspect N has shipped.
-4. After all 8 aspects have shipped, paste `agent-prompts/PHASE-3-capstone.md`.
-   Run the **Capstone checklist**.
-5. Finally, paste `agent-prompts/PHASE-4-student-devcontainer.md`. Run the
-   **Student devcontainer checklist**. After it ships, tag the repo
-   `v1.0-clojure`.
+## How a module gets built
+
+1. **Scaffolding:** the project skeleton, toolchain and test runner.
+2. **Aspects, one at a time, in order.** After each one, the human runs the
+   **Per-aspect checklist** in `VERIFICATION_CHECKLIST.md`. Don't start aspect N+1
+   until the human has approved aspect N.
+3. **Capstone:** the reference first, then the starter.
+4. **Student devcontainer,** with a smoke test.
 
 ## Design constraints these files encode
 
 - **Audience:** undergrad CS + ~3 years C-family experience. No babying.
-- **SICP alignment:** the 8 Clojure aspects track SICP chapters where the
-  mapping is natural. Aspect 8 is a metacircular evaluator. The capstone is
-  not an evaluator (different shape).
+- **SICP alignment:** aspects track SICP chapters where the mapping is natural.
+  A capstone is not another evaluator (Clojure's aspect 8 already is one).
 - **Scaffolding tiers:** every aspect has 10 exercises split into three
   tiers — **T1** (01–03, fill-in-the-blank), **T2** (04–07, guided), **T3**
   (08–10, open). Help decreases monotonically.
@@ -57,14 +59,11 @@ paradigms-course-bootstrap/
 - **Solutions visible** in `.solutions/` subdirectories — checked in, not
   gitignored, not encrypted. Soft signal to students that they exist.
 - **Per-language student devcontainer** is a deliverable artifact built and
-  smoke-tested in Phase 4. Agents do **not** author inside it. Agents install
-  Clojure tooling directly in their own environment during Phases 1–3.
+  smoke-tested last. Agents do **not** author inside it. They install the
+  language's tooling directly in their own environment.
 
-## After v1: Haskell is v2
+## Haskell
 
-The Haskell design is drafted and waiting for approval. It is not a copy-paste of
-Clojure, because the languages teach different things.
-
-- `haskell/ASPECTS.md` — goals, the 8 aspects, and Haskell's authoring rules
-- `haskell/CAPSTONE.md` — a mini symbolic executor (8 milestones)
-- `haskell/prototype/` — working code that shows the design fits together
+It is not a copy-paste of Clojure, because the languages teach different things.
+`haskell/ASPECTS.md` has a section of authoring rules that replaces the
+Clojure-specific parts of the spec.

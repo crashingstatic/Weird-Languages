@@ -30,9 +30,11 @@ be annoyed by filler.
 ```
 paradigms-course/
 ├── README.md                       # course-level orientation
+├── CLAUDE.md                       # short guide for agents
+├── BOOTSTRAP.md                    # one-time human setup
+├── VERIFICATION_CHECKLIST.md       # human gate after each aspect/phase
 ├── .bootstrap/                     # spec, briefs, skills, prompts (source of truth)
 │   ├── COURSE_AUTHORING_SPEC.md
-│   ├── VERIFICATION_CHECKLIST.md
 │   ├── skills/{paradigm-course-spec,exercise-author,clojure-testing}/
 │   ├── clojure/{ASPECTS.md,CAPSTONE.md}
 │   └── agent-prompts/PHASE-{1,2,3,4}-*.md
@@ -60,6 +62,8 @@ paradigms-course/
         │   └── exercises/
         │       ├── 01-<slug>/
         │       │   ├── PROBLEM.md
+        │       │   ├── starter.clj         # link into src/
+        │       │   ├── test.clj            # link into test/
         │       │   └── .solutions/
         │       │       └── solution.clj
         │       ├── 02-<slug>/
@@ -102,12 +106,19 @@ languages/clojure/
 ├── test/clojure_course/<aspect_slug>/ex_NN_<slug>_test.clj # tests
 └── NN-<aspect>/exercises/NN-<slug>/
     ├── PROBLEM.md
+    ├── starter.clj -> ../../../src/clojure_course/<aspect_slug>/ex_NN_<slug>.clj
+    ├── test.clj    -> ../../../test/clojure_course/<aspect_slug>/ex_NN_<slug>_test.clj
     └── .solutions/solution.clj
 ```
 
-The exercise directory retains `PROBLEM.md` and `.solutions/` but does **not**
-contain `starter.clj` or `test.clj`. Each `PROBLEM.md` includes the path to
-the actual starter file so the student knows where to edit.
+In the exercise directory, `starter.clj` and `test.clj` are **links** to the real
+files, so the student has everything for one exercise in one place. Writing to
+`starter.clj` therefore changes the file in `src/`. Each `PROBLEM.md` also gives
+the path of the real starter.
+
+In aspects 05–08 the solution file is named after the starter
+(`.solutions/ex_NN_<slug>.clj`) instead of `solution.clj`. Use
+`.solutions/*.clj` in commands that must work for every aspect.
 
 **Other languages should follow the original layout** with `starter.<ext>` and
 `test.<ext>` inside the exercise directory, unless they have similar
@@ -295,17 +306,27 @@ For every exercise, the agent MUST follow this loop in this order:
 4. Write the test file (`test.clj` or language-specific equivalent).
 5. **Run** the test against the solution. Confirm it passes.
 6. **Run** the test against the unmodified starter. Confirm it fails.
-7. If either gate fails, fix and re-run from step 5.
-8. Only then mark the exercise done.
+7. **Run** the test against a wrong answer. Put the mistake the exercise warns
+   about, or the most likely one, into a copy of the solution. Confirm it fails.
+   Do this for every separate mistake that `PROBLEM.md` mentions.
+8. If any gate fails, fix and re-run from step 5.
+9. Only then mark the exercise done.
 
 This catches the most common failure mode: tests that pass trivially (test
 imports the wrong namespace, asserts something always true) and tests that
 fail for the wrong reason (starter has a syntax error so the test "fails"
-before even running). The `exercise-author` skill bakes this loop in and
+before even running). Step 7 matters because step 6 proves little by itself: a
+starter that throws fails almost any test, even one that would accept a wrong
+answer.
+
+Step 7 was added after the Clojure module was written, so its exercises have not
+all been checked this way. Do it for any exercise you add or change.
+
+The `exercise-author` skill bakes this loop in and
 the `VERIFICATION_CHECKLIST.md` re-checks it.
 
 The agent must capture the actual test output (pass on solution, fail on
-starter) in their working notes so the human can spot-check.
+starter, fail on each mistake) in their working notes so the human can spot-check.
 
 A typical mechanic for swapping starter and solution during the gate.
 In Clojure, the starter file is in `src/` (not the exercise directory), so
@@ -327,6 +348,7 @@ cp "$SOLUTION" "$STARTER"
 clojure -M:test -n '<test-namespace>'        # → must PASS
 cp /tmp/starter.bak.clj "$STARTER"
 clojure -M:test -n '<test-namespace>'        # → must FAIL
+# Then repeat with a copy of the solution that contains a mistake: must FAIL
 ```
 
 ## 7. Idiomaticity rule
@@ -415,13 +437,14 @@ An aspect is done when:
 - All 10 `.solutions/solution.clj` files exist, are idiomatic, and pass
   their respective tests.
 - All 10 `test.clj` files exist and (a) pass against the solution, (b) fail
-  against the unmodified starter.
+  against the unmodified starter, (c) fail against the mistakes the exercise
+  warns about.
 - The aspect `README.md` exists and follows the format in section 5
   (including the "When you're done" section).
 - The aspect's exercises form a monotonically-decreasing scaffolding ladder
   per section 3 (T1 → T2 → T3, and no inversions).
-- The agent has captured the test output (pass on solution, fail on starter)
-  in their working notes for the human's spot check.
+- The agent has captured the test output for all three gates in their working
+  notes for the human's spot check.
 - The agent has run the self-review steps from PHASE-2 task 3.
 
 The human then runs the **Per-aspect checklist** in `VERIFICATION_CHECKLIST.md`
