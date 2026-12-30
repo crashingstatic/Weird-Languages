@@ -1,0 +1,1 @@
+../../../src/A07/Ex05TestWithoutMocks.hs

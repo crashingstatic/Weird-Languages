@@ -1,0 +1,203 @@
+# Wrong answers that the tests for aspect 07 must reject. See 01.toml.
+
+[[mistake]]
+exercise = "01"
+why = "leaves the number on the stack"
+old = "      put rest\n"
+new = "      put (top : rest)\n"
+
+[[mistake]]
+exercise = "01"
+why = "gives the numbers to the operator the wrong way round"
+old = "result <- operation a b"
+new = "result <- operation b a"
+
+[[mistake]]
+exercise = "01"
+why = "gives 0 when it divides by zero"
+old = "if b == 0 then stop \"division by zero\" else"
+new = "if b == 0 then pure 0 else"
+
+[[mistake]]
+exercise = "02"
+why = "doesn't count up"
+old = "  put (n + 1)\n"
+new = "  put n\n"
+
+[[mistake]]
+exercise = "02"
+why = "asks a second time and ignores the first answer"
+old = "Just good -> pure good"
+new = "Just _ -> lift ask >>= maybe (askUntil check ask) pure . check"
+
+[[mistake]]
+exercise = "03"
+why = "lets you guess forever"
+old = "logins passwords = concat (fst (keeping"
+new = "logins passwords = concat (fst (undoing"
+
+[[mistake]]
+exercise = "03"
+why = "makes money when a transfer fails"
+old = "snd (undoing (traverse"
+new = "snd (keeping (traverse"
+
+[[mistake]]
+exercise = "03"
+why = "undoing always gives the first state"
+old = "(Right a, end)"
+new = "(Right a, const start end)"
+
+[[mistake]]
+exercise = "04"
+why = "forgets what the first step did to the state"
+old = "        (a, between) <- step before\n        runStateT (next a) between"
+new = "        (a, _) <- step before\n        runStateT (next a) before"
+
+[[mistake]]
+exercise = "04"
+why = "runs the first step twice"
+old = "        (a, between) <- step before\n        runStateT (next a) between"
+new = "        (a, between) <- step before >> step before\n        runStateT (next a) between"
+
+[[mistake]]
+exercise = "04"
+why = "put does nothing"
+old = "put new = StateT (\\_ -> pure ((), new))"
+new = "put _ = StateT (\\s -> pure ((), s))"
+
+[[mistake]]
+exercise = "05"
+why = "ends the session a second early"
+old = "now - started <= 3600"
+new = "now - started < 3600"
+
+[[mistake]]
+exercise = "05"
+why = "looks at the clock twice before the action"
+old = "  before <- currentTime\n  result <- action\n  after <- currentTime\n"
+new = "  before <- currentTime\n  after <- currentTime\n  result <- action\n"
+
+[[mistake]]
+exercise = "05"
+why = "the fake clock never moves"
+old = "        put (later, logged)\n"
+new = "        put (time : later, logged)\n"
+
+[[mistake]]
+exercise = "05"
+why = "the fake log is in the wrong order"
+old = "logged ++ [line]"
+new = "line : logged"
+
+[[mistake]]
+exercise = "06"
+why = "a plugin can still do any I/O"
+old = "type Plugin a = forall m. Allowed m => m a"
+new = "type Plugin a = Sandbox a"
+also = [["-- | The settings, and what's been said so far.", "instance MonadFail Sandbox where fail = error\n"]]
+
+[[mistake]]
+exercise = "06"
+why = "says the lines in the wrong order"
+old = "said ++ [line]"
+new = "line : said"
+
+[[mistake]]
+exercise = "07"
+why = "evaluates the right side first"
+old = "combine op <$> evaluate a <*> evaluate b"
+new = "flip (combine op) <$> evaluate b <*> evaluate a"
+
+[[mistake]]
+exercise = "07"
+why = "runs a while loop only once"
+old = "when answer (exec block >> step statement)"
+new = "when answer (exec block)"
+
+[[mistake]]
+exercise = "07"
+why = "crashes when the assert holds"
+old = "unless answer (crash c)"
+new = "when answer (crash c)"
+also = [["import Control.Monad (unless, when)", "import Control.Monad (when)"]]
+
+[[mistake]]
+exercise = "07"
+why = "runs both sides of an if"
+old = "exec (if answer then yes else no)"
+new = "exec (if answer then yes ++ no else no)"
+
+[[mistake]]
+exercise = "08"
+why = "a missing variable is 0"
+old = "Nothing -> lift (Left (Unbound name))"
+new = "Nothing -> pure 0"
+
+[[mistake]]
+exercise = "08"
+why = "swaps the sides of a comparison"
+old = "pure (rel op x y)"
+new = "pure (rel op y x)"
+
+[[mistake]]
+exercise = "08"
+why = "goes on after a failed assert"
+old = "crash c = lift (Left (AssertFailed c))"
+new = "crash _ = pure ()"
+
+[[mistake]]
+exercise = "09"
+why = "loses the decisions when the program crashes"
+old = "    end = execState (runExceptT (exec (body program) :: Covering ())) start"
+new = "    end = case runState (runExceptT (exec (body program) :: Covering ())) start of\n      (Left _, _) -> start\n      (Right (), world) -> world"
+also = [["import Control.Monad.State (State, execState, gets, modify)", "import Control.Monad.State (State, runState, gets, modify)"]]
+
+[[mistake]]
+exercise = "09"
+why = "gives the newest decision first"
+old = "nub (reverse (seen end))"
+new = "nub (seen end)"
+
+[[mistake]]
+exercise = "09"
+why = "doesn't look inside blocks"
+old = "If c yes no -> both c ++ branches yes ++ branches no"
+new = "If c _ _ -> both c"
+
+[[mistake]]
+exercise = "09"
+why = "forgets that an assert is a decision"
+old = "Assert c -> both c"
+new = "Assert _ -> []"
+
+[[mistake]]
+exercise = "09"
+why = "guesses the key"
+old = "vaultKey = 45"
+new = "vaultKey = 42"
+
+[[mistake]]
+exercise = "10"
+why = "puts false on the left"
+old = "Fork (Leaf True) (Leaf False)"
+new = "Fork (Leaf False) (Leaf True)"
+
+[[mistake]]
+exercise = "10"
+why = "goes on after a failed assert"
+old = "  crash = throwError\n"
+new = "  crash _ = pure ()\n"
+also = [["import Control.Monad.Except (ExceptT, runExceptT, throwError)", "import Control.Monad.Except (ExceptT, runExceptT)"]]
+
+[[mistake]]
+exercise = "10"
+why = "records the decisions in the wrong order"
+old = "modify (++ [(c, answer)])"
+new = "modify ((c, answer) :)"
+
+[[mistake]]
+exercise = "10"
+why = "a failed assert wipes out the decisions that led to it"
+old = "path (Left c, made) = Path {decisions = made, crashed = Just c}"
+new = "path (Left c, _) = Path {decisions = [], crashed = Just c}"

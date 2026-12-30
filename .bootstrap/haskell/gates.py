@@ -30,7 +30,7 @@ def check(target, module=None, code=None, stop_early=False):
             path.parent.mkdir()
             path.write_text(code)
             command += ["--from", folder]
-        run = subprocess.run(command + [target], cwd=COURSE, env=env, capture_output=True, text=True)
+        run = subprocess.run(command + [target], cwd=COURSE, env=env, capture_output=True, text=True, errors="replace")
         return run.returncode, run.stdout + run.stderr
 
 
@@ -70,7 +70,7 @@ def warnings(module, code, solutions):
         path.parent.mkdir()
         path.write_text(code)
         command = ["cabal", "exec", "-v0", "--", "ghc-9.10.3", "-v0", "-fno-code", "-XGHC2021", "-Wall", "-Wno-orphans", f"-i{folder}:{solutions}", str(path)]
-        run = subprocess.run(command, cwd=COURSE, capture_output=True, text=True)
+        run = subprocess.run(command, cwd=COURSE, capture_output=True, text=True, errors="replace")
         return run.stdout + run.stderr
 
 

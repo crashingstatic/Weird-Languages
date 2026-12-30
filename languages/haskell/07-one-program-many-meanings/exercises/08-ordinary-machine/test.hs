@@ -1,0 +1,1 @@
+../../../test/A07/Ex08OrdinaryMachineSpec.hs

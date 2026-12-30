@@ -1,0 +1,1 @@
+../../../src/A07/Ex06LeastPrivilege.hs
