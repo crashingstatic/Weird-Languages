@@ -232,7 +232,7 @@ toolkit doesn't give you.
 | Module | Paradigm focus | Status |
 |--------|---------------|--------|
 | [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | In progress |
-| Haskell | Type-driven design, purity, lazy evaluation | Planned |
+| Haskell | Type-driven design, purity, lazy evaluation | Design drafted |
 | Others | TBD | TBD |
 
 Modules are self-contained and can be done in any order, but **Clojure first

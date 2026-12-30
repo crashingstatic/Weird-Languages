@@ -21,7 +21,7 @@ toolkit doesn't give you.
 | Module | Paradigm focus | Status |
 |--------|---------------|--------|
 | [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | In progress |
-| Haskell | Type-driven design, purity, lazy evaluation | Planned |
+| Haskell | Type-driven design, purity, lazy evaluation | Design drafted |
 | Others | TBD | TBD |
 
 Each module is self-contained. You can do them in any order, though Clojure

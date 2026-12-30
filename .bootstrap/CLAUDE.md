@@ -62,6 +62,9 @@ paradigms-course-bootstrap/
 
 ## After v1: Haskell is v2
 
-When you're done with v1, come back and we'll plan Haskell from scratch.
-Aspects and capstone for Haskell will not be a copy-paste of Clojure — the
-languages teach different things and the course should reflect that.
+The Haskell design is drafted and waiting for approval. It is not a copy-paste of
+Clojure, because the languages teach different things.
+
+- `haskell/ASPECTS.md` — goals, the 8 aspects, and Haskell's authoring rules
+- `haskell/CAPSTONE.md` — a mini symbolic executor (8 milestones)
+- `haskell/prototype/` — working code that shows the design fits together
