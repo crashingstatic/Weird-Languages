@@ -23,10 +23,9 @@ Tested with GHC 9.10.3 and cabal 3.16.1.0.
 | `Machine.hs` | Aspect 07 |
 | `Symbolic.hs` | Capstone, using aspect 08's confirmed findings |
 
-Use the types and names here when writing exercises, so later aspects fit. The
-bodies are only a starting point: solutions still need the comments and the
-simpler style the course asks for. For example, aspect 02 students haven't met
-`<$>` yet. Delete this directory once the capstone's reference solution exists.
+The 8 aspects are written now, so use the types and names in
+`languages/haskell/src/`. Some differ from these. What's still useful here is
+`Symbolic.hs`, a working version of the capstone. Delete this directory once the capstone's reference solution exists.
 
 Not covered here: capstone milestone 1's check for unassigned variables, and
 milestone 8's parallel search. The worker pool it needs is tested in `Payoffs.hs`.

@@ -9,22 +9,57 @@ One small programming language runs through the whole module. Most aspects end b
 piece to it, and later aspects import the piece you wrote. In the capstone, the pieces
 become a tool that reads a program and works out which inputs will crash it.
 
-> **This module is still being written.** Aspect 01 is ready. The others are planned, and
-> their folders say so.
+> **All 8 aspects are ready.** The capstone is planned but not written yet.
 
 ## Prerequisites
 
 - An undergraduate CS degree or equivalent systems knowledge.
 - About three years of professional experience in C-family languages.
 - Comfort with closures, recursion, hash tables and unit tests.
-- A terminal with `bash`, and a text editor.
+- [Docker](https://www.docker.com/products/docker-desktop/) and a text editor. You can also
+  install Haskell yourself, without Docker.
 
 You don't need any Haskell, and you don't need to have done the Clojure module.
 
 ## Setting up
 
-There's no student container for this module yet, so install the tools directly. On
-Windows, use WSL. So far this has only been tested on Linux.
+The student container has GHC, cabal and the test libraries, in the versions that the
+exercises were tested with. It takes about 6 GB of disk space, and works offline once it's
+built. Pick one of the three ways below.
+
+### With VS Code
+
+1. Install the
+   [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+   extension.
+2. Open **this folder** (`languages/haskell/`) in VS Code, not the root of the repo. The
+   root has a different container, for the course's authors.
+3. Choose **Reopen in Container** when VS Code offers it, or run
+   **Dev Containers: Reopen in Container** from the Command Palette. The first time takes a
+   few minutes.
+4. Open a terminal in VS Code and check that everything works:
+
+   ```bash
+   bash .devcontainer/smoke-test.sh
+   ```
+
+### With Docker and any editor
+
+From this folder:
+
+```bash
+docker build -f .devcontainer/Dockerfile -t weird-langs:haskell .
+docker run -ti --rm -v "$(pwd)":/workspaces/haskell weird-langs:haskell bash
+```
+
+The second command gives you a shell in the container. Run
+`bash .devcontainer/smoke-test.sh` there, and then the tests. Edit the exercises on your own
+machine as usual, because the container sees the same files. Leave with `exit`, and use only
+the second command from then on.
+
+### Without a container
+
+On Windows, use WSL. This way has only been tested on Linux.
 
 1. Install [GHCup](https://www.haskell.org/ghcup/), the Haskell installer. It lists any
    system packages you need first.
@@ -42,9 +77,17 @@ Windows, use WSL. So far this has only been tested on Linux.
    ./check 01/01
    ```
 
-The first run downloads and builds the test libraries, which can take a few minutes.
-After that, a run takes about a second. The test should **fail**, because you haven't
-written anything yet.
+The first run downloads and builds the test libraries, which can take a few minutes. After
+that, most runs take a second or two.
+
+### Your first test
+
+Whichever way you chose, `./check 01/01` should now **fail**, because you haven't written
+anything yet. If it says something else:
+
+- **`'cabal' isn't installed`:** you're in a terminal on your own machine, not in the
+  container. VS Code shows the container's name at the bottom left.
+- **The container doesn't build:** is Docker running, and is there enough disk space?
 
 ## Running tests
 
@@ -83,13 +126,13 @@ leaves.
 | # | Aspect | SICP | Status |
 |---|--------|------|--------|
 | 01 | [Programs as Equations](01-programs-as-equations/) | 1.1–1.3 | Ready |
-| 02 | [Data That Can't Be Wrong](02-data-that-cant-be-wrong/) | 2.1, 2.3 | Planned |
-| 03 | [Compute Only What's Needed](03-compute-only-whats-needed/) | 3.5, 4.2 | Planned |
-| 04 | [Behavior Chosen by Type](04-behavior-chosen-by-type/) | 2.4–2.5 | Planned |
-| 05 | [Laws, Not Examples](05-laws-not-examples/) | none | Planned |
-| 06 | [Effects Are Values](06-effects-are-values/) | 3.1, 4.3 | Planned |
-| 07 | [One Program, Many Meanings](07-one-program-many-meanings/) | 4.1–4.3 | Planned |
-| 08 | [Types as Guarantees](08-types-as-guarantees/) | none | Planned |
+| 02 | [Data That Can't Be Wrong](02-data-that-cant-be-wrong/) | 2.1, 2.3 | Ready |
+| 03 | [Compute Only What's Needed](03-compute-only-whats-needed/) | 3.5, 4.2 | Ready |
+| 04 | [Behavior Chosen by Type](04-behavior-chosen-by-type/) | 2.4–2.5 | Ready |
+| 05 | [Laws, Not Examples](05-laws-not-examples/) | none | Ready |
+| 06 | [Effects Are Values](06-effects-are-values/) | 3.1, 4.3 | Ready |
+| 07 | [One Program, Many Meanings](07-one-program-many-meanings/) | 4.1–4.3 | Ready |
+| 08 | [Types as Guarantees](08-types-as-guarantees/) | none | Ready |
 | | [Capstone: Crash Finder](capstone/) | none | Planned |
 
 Each aspect has 10 exercises. In 01–03 you fill in blanks. In 04–07 you get the types and

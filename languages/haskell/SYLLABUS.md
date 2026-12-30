@@ -6,7 +6,7 @@ code you wrote in earlier ones.
 **Time estimate:** 50–80 hours in total, the same as the Clojure module. That's a guess
 until someone has worked through this one.
 
-**Status:** aspect 01 is ready. The rest are planned.
+**Status:** all 8 aspects are ready. The capstone is planned.
 
 ## How the pieces fit together
 

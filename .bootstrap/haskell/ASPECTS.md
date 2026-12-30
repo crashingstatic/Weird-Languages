@@ -1,12 +1,12 @@
 # Haskell Aspects
 
-**Status: design approved. Aspect 01 is written and waiting for the human's check. Aspects
-02–08 and the capstone aren't written yet.**
+**Status: all 8 aspects are written. The capstone isn't. Where this file and an exercise
+disagree, the exercise is right.**
 
 This is the brief for the Haskell module: what it teaches, why Haskell, and the 80
 exercises in order. The capstone has its own brief in `CAPSTONE.md`. The modules that
-carry through the course, the capstone, and most of the "much easier" exercises already
-exist as working code in `prototype/`.
+carry through the course, the capstone, and most of the "much easier" exercises were
+first tried as working code in `prototype/`.
 
 ---
 
@@ -290,7 +290,7 @@ specification. Purity makes it practical. A failing input always fails again, an
 needs resetting between runs.
 **Prerequisites:** Aspects 01–04.
 **Vocabulary:** property, `Gen`, `Arbitrary`, shrinking, `==>`, `classify`, model-based
-testing.
+testing. Also `<$>`, `<*>` and `pure`, for generators only. Aspect 06 explains them in general.
 
 **How these are tested.** A property takes the function under test as an argument. The
 test runs it on a correct version, which must pass, and on several broken ones, which
@@ -365,7 +365,8 @@ Whoever runs it decides what those capabilities do.
 type lists everything it may do, so a test can supply pure replacements, and code you
 don't trust can't do anything that isn't on the list.
 **Prerequisites:** Aspects 01–06.
-**Vocabulary:** `StateT`, `lift`, effect order, classes over monads, associated types.
+**Vocabulary:** `StateT`, `ExceptT`, `lift`, effect order, classes over monads, `forall`,
+associated types.
 
 1. **[T1] stack-two-effects** — Fill in a stack calculator that keeps state *and* can
    fail.
@@ -400,7 +401,7 @@ true, and the program doesn't compile.
 steps*, which is where many vulnerabilities live.
 **Prerequisites:** Aspects 01–07.
 **Vocabulary:** phantom types, `DataKinds`, `GADTs`, `runST`, `STM`, `TVar`, `retry`,
-`orElse`.
+`orElse`, `coerce` and type roles, `forkIO`, `evaluate`.
 
 1. **[T1] units** — Fill in types so that adding meters to feet doesn't compile.
 2. **[T1] tainted-input** — Fill in the types that force user input through an escaping
@@ -415,8 +416,8 @@ steps*, which is where many vulnerabilities live.
 7. **[T2] whichever-comes-first [payoff]** — Combine two waiting transactions into one
    that takes whichever is ready, without editing either. *Uses 06.*
 8. **[T3] confirmed-findings [core]** — A `Finding` is a candidate until it's reproduced.
-   Only `confirm` can make a confirmed one, and only confirmed ones can be reported.
-   *Uses 07/08.*
+   Only `confirm` can make a confirmed one, and only confirmed ones can be reported. Hiding
+   the constructor isn't enough, because `coerce` can still forge one. *Uses 07/08.*
 9. **[T3] worker-pool [core]** — Workers share a queue and add to it as they go. Stopping
    at the right moment is the hard part with locks, and one `retry` here. *Uses 06.*
 10. **[T3] parallel-search [core]** — Search 03/09's tree with the pool. Results must be
@@ -451,7 +452,7 @@ hasn't written yet fail one test at a time, instead of stopping the whole file. 
 compiles, GHC prints each blank's type, and the test fails when it reaches one. ✔
 
 **Tests that something must not compile.** Run GHC on a short snippet from inside the
-test. Always pair two snippets: legal use compiles, and misuse is rejected *with the
+test, with `compiles` and `isRejected` from `CompileKit`. Always pair two snippets: legal use compiles, and misuse is rejected *with the
 expected error code*. Otherwise a typo in the snippet looks like success. ✔ Get the code
 from a real run. My first guess was wrong.
 
@@ -459,6 +460,29 @@ from a real run. My first guess was wrong.
 recursion. ✔ Also set `GHCRTS=-K64m`: without it, one runaway recursion used 2.5 GB
 before it failed, and with it the same test fails in under a second. ✔ Don't use a heap
 limit (`-M`), because reaching it ends the whole run. ✔
+
+**Starters whose types are the puzzle.** A blank in a type signature is an error, so give
+a type that's too loose (`add :: Length a -> Length b -> Length c`) and ask for a better one.
+If no starter can compile, list the exercise in `starters_that_dont_compile` in the mistakes
+file. Don't use `-fdefer-type-errors`: it hides the errors that the student needs to see. ✔
+
+**Look at what an unsolved starter shows.** A blank next to `show` or a class method often
+gives "Ambiguous type variable" instead of the blank's type. Then the starter doesn't compile
+at all. Give that line, or add a type. In T3 tests, call polymorphic helpers such as `holds`
+through a local function with a type, so that GHC says "Variable not in scope: f :: ..." and
+shows the type it wants. ✔
+
+**Tests of laws.** `LawKit` has `holds`, `catchesABug` and `samples`. A law only catches a bug
+if it gives False. One that crashes or reaches a blank fails the test. Without that rule, one
+unsolved starter passed 14 of 18 tests. ✔
+
+**Tests of threads.** `Threads` has helpers. Prove that two things happen at the same time by
+making them wait for each other (`meet`), not by measuring time. A deadlock then ends the test
+at once, because GHC notices it. ✔
+
+**GHCi examples in `PROBLEM.md`.** Run every one, and read all of its output. `import` only
+works for modules that are already loaded. For others, use `:add`, and then import the
+exercise's own module again. ✔
 
 **Don't catch `SomeException` inside a timed test.** The timeout is itself an exception,
 so a catch-all handler swallows it and the test carries on. ✔ Catch the specific type.

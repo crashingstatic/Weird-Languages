@@ -8,7 +8,8 @@ agents: the spec, a brief for each language, skills and prompts.
 - **v1, Clojure: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. **Don't run the Phase 1–4 prompts for Clojure again.** They would
   rebuild what's already there. Fix or extend the existing files.
-- **v2, Haskell: in progress.** See "Haskell" below.
+- **v2, Haskell: 8 aspects (80 exercises) and the student devcontainer are built.** The
+  capstone is designed, but not built. See "Haskell" below.
 
 ## What's in here
 

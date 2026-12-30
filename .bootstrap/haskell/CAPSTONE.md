@@ -1,6 +1,9 @@
 # Haskell Capstone — Crash Finder
 
-**Status: design approved. Not written yet.**
+**Status: design approved. Not written yet.** All 8 aspects are, so build on the modules in
+`languages/haskell/src/`, not on `prototype/`. Some names changed. `branch` gets the whole
+condition as it was written, 07/10 already has `paths` for a machine that knows no values,
+and 08/10's parallel search is called `dfsWith`.
 
 A small symbolic executor. Give it a program and it works out, without being told any
 inputs, which inputs make the program crash. Then it runs the program on those inputs to

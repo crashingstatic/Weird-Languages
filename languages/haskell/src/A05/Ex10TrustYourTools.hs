@@ -2,6 +2,7 @@ module A05.Ex10TrustYourTools where
 
 import A02.Ex08Expressions (ArithOp (..), Cond (..), Expr (..), arith, evalCond, evalExpr)
 import A03.Ex10Bisect (Interval (..))
+import A05.Ex07ShrinkWell (shrinkExpr)
 import A05.Ex09RandomPrograms (conds, exprs)
 import Test.QuickCheck
 

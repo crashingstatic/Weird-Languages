@@ -162,6 +162,9 @@ If all boxed checked: ✅ Capstone ships.
 
 ## Student devcontainer checklist (Phase 4)
 
+This list names Clojure's files. Haskell's are in the same places under `languages/haskell/`,
+and its README has the build and run commands.
+
 Run after the agent completes Phase 4. Estimated time: 30 minutes.
 
 ### Files
@@ -216,8 +219,8 @@ For Phase 3: same. Commit the capstone.
 
 For Phase 4: same. Commit the devcontainer. Tag the repo `v1.0-clojure`.
 
-After Phase 4 ships, v1 is complete. v2 is Haskell: its design is in
-`.bootstrap/haskell/`.
+After Phase 4 ships, v1 is complete. v2 is Haskell: its aspects and devcontainer are built,
+and the capstone's design is in `.bootstrap/haskell/CAPSTONE.md`.
 
 ---
 
