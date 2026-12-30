@@ -1,0 +1,1 @@
+../../../src/A02/Ex10Simplify.hs

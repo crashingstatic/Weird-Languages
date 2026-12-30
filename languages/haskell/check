@@ -17,18 +17,21 @@ Options:
   --use-solutions   use the reference solution of every EARLIER exercise. Use it when
                     an exercise builds on one of yours that isn't working yet.
   --from DIR        look for exercise files in DIR before src/ (for course authors)
+  --setup           download and build the test libraries, then stop
 EOF
 }
 
 stop() { echo "$1" >&2; exit 2; }
 
 use_solutions=no
+setup=no
 from=
 target=
 while [ $# -gt 0 ]; do
   case $1 in
     -h | --help) usage; exit 0 ;;
     --use-solutions) use_solutions=yes ;;
+    --setup) setup=yes ;;
     --from)
       [ $# -gt 1 ] || stop "--from needs a folder."
       from=$(cd "$2" 2>/dev/null && pwd) || stop "There is no folder called $2."
@@ -38,6 +41,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+if [ $setup = yes ]; then
+  target=00
+fi
 if [[ ! $target =~ ^(\./)?([0-9]{1,2})(-[^/]*)?(/(exercises/)?(([0-9]{1,2})(-[^/]*)?)?)?(/.*)?$ ]]; then
   usage >&2
   exit 2
@@ -53,15 +59,19 @@ for tool in cabal "ghc-$GHC" "runghc-$GHC"; do
     stop "'$tool' isn't installed, or isn't on your PATH. See \"Setting up\" in README.md."
 done
 
-# The libraries are built once, and again only if the project files change.
-ready=dist-newstyle/.libraries-ready
-if [ ! -f $ready ] || [ haskell-course.cabal -nt $ready ] || [ cabal.project -nt $ready ]; then
+# The libraries are built once, and again only if the project files change. The student
+# container keeps them outside this folder, already built.
+build=${COURSE_BUILD_DIR:-dist-newstyle}
+if ! cat haskell-course.cabal cabal.project | cmp -s - "$build/libraries-ready"; then
   echo "Building the test libraries. This happens once and can take a few minutes."
-  cabal update || echo "Couldn't update the package list. Trying with what's already here."
-  cabal build -v1 || stop "The test libraries didn't build. The reason is above."
-  touch $ready
+  if ! cabal build --builddir="$build" --dry-run >/dev/null 2>&1; then
+    cabal update || echo "Couldn't update the package list. Trying with what's already here."
+  fi
+  cabal build -v1 --builddir="$build" || stop "The test libraries didn't build. The reason is above."
+  cat haskell-course.cabal cabal.project >"$build/libraries-ready"
   echo
 fi
+[ $setup = no ] || exit 0
 
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "$work"' EXIT
@@ -93,7 +103,7 @@ run_test() {
   [ -z "$from" ] || path=$from:$path
   # -K64m turns runaway recursion into one failed test. Without it, the test can use
   # gigabytes of memory before it fails.
-  cabal exec -v0 -- env GHCRTS=-K64m "runghc-$GHC" \
+  cabal exec -v0 --builddir="$build" -- env GHCRTS=-K64m COURSE_PATH="$path" COURSE_TEMP="$work" "runghc-$GHC" \
     --ghc-arg=-XGHC2021 \
     --ghc-arg=-fdefer-typed-holes \
     --ghc-arg=-Wno-typed-holes \

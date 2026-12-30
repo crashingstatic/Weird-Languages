@@ -1,0 +1,199 @@
+# Wrong answers that the tests for aspect 03 must reject. See 01.toml.
+
+[[mistake]]
+exercise = "01"
+why = "uses filter, which has the right type and never ends"
+old = "takeWhile (< limit)"
+new = "filter (< limit)"
+
+[[mistake]]
+exercise = "01"
+why = "repeats the same number"
+old = "n : countFrom (n + 1)"
+new = "n : countFrom n"
+
+[[mistake]]
+exercise = "01"
+why = "adds 2 instead of doubling"
+old = "iterate (* 2) 1"
+new = "iterate (+ 2) 1"
+
+[[mistake]]
+exercise = "02"
+why = "multiplies instead of adding"
+old = "zipWith (+) fibs"
+new = "zipWith (*) fibs"
+
+[[mistake]]
+exercise = "02"
+why = "uses the items instead of the totals"
+old = "(0 : totals)"
+new = "(0 : xs)"
+
+[[mistake]]
+exercise = "03"
+why = "looks at the rest of the list first"
+old = "x && allTrue rest"
+new = "allTrue rest && x"
+
+[[mistake]]
+exercise = "03"
+why = "computes both sides of the if"
+old = "myIf True yes _ = yes"
+new = "myIf True yes no = no `seq` yes"
+
+[[mistake]]
+exercise = "03"
+why = "divides before multiplying"
+old = "100 * part `div` total"
+new = "100 * (part `div` total)"
+
+[[mistake]]
+exercise = "04"
+why = "keeps both copies"
+old = "| otherwise = x : merge xs ys"
+new = "| otherwise = x : y : merge xs ys"
+
+[[mistake]]
+exercise = "04"
+why = "forgets the 5"
+old = "merge (times 2) (merge (times 3) (times 5))"
+new = "merge (times 2) (times 3)"
+
+[[mistake]]
+exercise = "04"
+why = "has no first item to start from"
+old = "hamming = 1 : merge"
+new = "hamming = merge"
+
+[[mistake]]
+exercise = "05"
+why = "gives the first of the two close items"
+old = "| abs (a - b) <= tolerance = b"
+new = "| abs (a - b) <= tolerance = a"
+
+[[mistake]]
+exercise = "05"
+why = "forgets that the difference can be negative"
+old = "abs (a - b) <= tolerance"
+new = "b - a <= tolerance"
+
+[[mistake]]
+exercise = "05"
+why = "always compares with the first item"
+old = "within tolerance (b : rest)"
+new = "within tolerance (a : rest)"
+
+[[mistake]]
+exercise = "06"
+why = "computes the same cells again and again"
+old = "| otherwise = 1 + minimum [table ! (i - 1, j), table ! (i, j - 1), table ! (i - 1, j - 1)]"
+new = "| otherwise = 1 + minimum [cell (i - 1) j, cell i (j - 1), cell (i - 1) (j - 1)]"
+
+[[mistake]]
+exercise = "06"
+why = "forgets that a character can be replaced"
+old = ", table ! (i - 1, j - 1)]"
+new = "]"
+
+[[mistake]]
+exercise = "06"
+why = "mixes up the two edges"
+old = "    cell i 0 = i\n    cell 0 j = j\n"
+new = "    cell _ 0 = 0\n    cell 0 _ = 0\n"
+
+[[mistake]]
+exercise = "07"
+why = "makes only the count strict"
+old = "    go !total !count [] = fromIntegral total / fromIntegral count\n    go !total !count (x"
+new = "    go total !count [] = fromIntegral total / fromIntegral count\n    go total !count (x"
+
+[[mistake]]
+exercise = "07"
+why = "makes the pair strict, but not what's in it"
+old = "step (!yes, !no) x"
+new = "step !(yes, no) x"
+
+[[mistake]]
+exercise = "07"
+why = "makes only one of the two counts strict"
+old = "step (!yes, !no) x"
+new = "step (!yes, no) x"
+
+[[mistake]]
+exercise = "08"
+why = "computes a cell again each time it's read"
+old = "values sheet = results\n  where\n    results = Map.map (\\formula -> formula (readCell results)) sheet"
+new = "values sheet = Map.map value sheet\n  where\n    value formula = formula (\\cell -> maybe 0 value (Map.lookup cell sheet))"
+
+[[mistake]]
+exercise = "08"
+why = "crashes on an empty cell"
+old = "readCell results cell = Map.findWithDefault 0 cell results"
+new = "readCell results cell = results Map.! cell"
+
+[[mistake]]
+exercise = "08"
+why = "whatIf keeps the old value"
+old = "Map.insert changed (const number) sheet"
+new = "Map.insertWith (\\_ old -> old) changed (const number) sheet"
+
+[[mistake]]
+exercise = "09"
+why = "bfs is really dfs"
+old = "bfs tree = go [tree]"
+new = "bfs tree = if True then dfs tree else go [tree]"
+
+[[mistake]]
+exercise = "09"
+why = "bfs puts the deeper answers first"
+old = "go level = concatMap answer level ++ go (concatMap below level)"
+new = "go level = go (concatMap below level) ++ concatMap answer level"
+
+[[mistake]]
+exercise = "09"
+why = "cutoff is off by one"
+old = "| depth <= 0 = Dead"
+new = "| depth <= 1 = Dead"
+
+[[mistake]]
+exercise = "09"
+why = "cutoff removes answers at the limit too"
+old = "cutoff _ tree = tree"
+new = "cutoff depth tree = if depth <= 0 then Dead else tree"
+
+[[mistake]]
+exercise = "09"
+why = "unfoldTree swaps the two sides"
+old = "Fork (unfoldTree step left) (unfoldTree step right)"
+new = "Fork (unfoldTree step right) (unfoldTree step left)"
+
+[[mistake]]
+exercise = "10"
+why = "overflows for large numbers"
+old = "a + (b - a) `div` 2"
+new = "(a + b) `div` 2"
+
+[[mistake]]
+exercise = "10"
+why = "puts the middle in both halves, so it never gets down to one number"
+old = "Interval (middle + 1) b"
+new = "Interval middle b"
+
+[[mistake]]
+exercise = "10"
+why = "counts a single number it's unsure about"
+old = "| a == b -> NoAnswer"
+new = "| a == b -> Answer a"
+
+[[mistake]]
+exercise = "10"
+why = "forgets that an interval can be empty"
+old = "| a > b = NoAnswer\n      | otherwise = case"
+new = "| otherwise = case"
+
+[[mistake]]
+exercise = "10"
+why = "gives the largest number that passes"
+old = "Always -> Answer a"
+new = "Always -> Answer b"

@@ -6,7 +6,7 @@ For each exercise in the aspect, its test must
   2. fail on the unmodified starter, and
   3. fail on every mistake listed in mistakes/<aspect>.toml.
 Starters and mistakes must also compile. A test that "fails" because of a typo proves
-nothing. (A mistake marked `compiles = false` must do the opposite.)
+nothing. (The toml file lists the exceptions, where GHC itself catches the mistake.)
 
 It also checks that each exercise folder is complete and that solutions give no warnings.
 Real files are never changed. Needs Python 3.11 and the tools in languages/haskell/README.md.
@@ -56,12 +56,20 @@ def folder_problems(folder, module):
             yield f"{link}: doesn't link to {target}"
 
 
-def warnings(module, code):
+def copy_solutions(folder):
+    """Copy every reference solution to the path its module needs."""
+    for solution in COURSE.glob("[0-9][0-9]-*/exercises/[0-9][0-9]-*/.solutions/solution.hs"):
+        module = (solution.parent.parent / "starter.hs").resolve().relative_to(COURSE / "src")
+        (Path(folder) / module).parent.mkdir(exist_ok=True)
+        (Path(folder) / module).write_text(solution.read_text())
+
+
+def warnings(module, code, solutions):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / module
         path.parent.mkdir()
         path.write_text(code)
-        command = ["ghc-9.10.3", "-v0", "-fno-code", "-XGHC2021", "-Wall", f"-i{folder}:src", str(path)]
+        command = ["ghc-9.10.3", "-v0", "-fno-code", "-XGHC2021", "-Wall", "-Wno-orphans", f"-i{folder}:{solutions}", str(path)]
         run = subprocess.run(command, cwd=COURSE, capture_output=True, text=True)
         return run.stdout + run.stderr
 
@@ -70,7 +78,10 @@ def main():
     aspect, only = sys.argv[1], sys.argv[2:]
     folders = sorted(COURSE.glob(f"{aspect}-*/exercises/[0-9][0-9]-*"))
     folders = [f for f in folders if not only or f.name[:2] in only]
-    mistakes = tomllib.loads((HERE / "mistakes" / f"{aspect}.toml").read_text())["mistake"]
+    listed = tomllib.loads((HERE / "mistakes" / f"{aspect}.toml").read_text())
+    mistakes = listed["mistake"]
+    solutions = tempfile.TemporaryDirectory()
+    copy_solutions(solutions.name)
     jobs = []
     for folder in folders:
         number = folder.name[:2]
@@ -85,12 +96,12 @@ def main():
             status, output = check(target, module, code)
             return status == 0, output
 
-        def starter_gate(target=target):
+        def starter_gate(target=target, expected=number not in listed.get("starters_that_dont_compile", [])):
             status, output = check(target)
-            return status == 1 and compiled(output), output
+            return status == 1 and compiled(output) == expected, output
 
         def warning_gate(module=module, code=solution):
-            output = warnings(module, code)
+            output = warnings(module, code, solutions.name)
             return not output.strip(), output
 
         jobs.append((folder.name, "solution passes", solution_gate))

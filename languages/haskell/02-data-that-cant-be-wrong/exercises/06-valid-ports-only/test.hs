@@ -1,0 +1,1 @@
+../../../test/A02/Ex06ValidPortsOnlySpec.hs

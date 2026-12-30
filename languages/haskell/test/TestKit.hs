@@ -1,5 +1,5 @@
 -- | The small test helper that every exercise uses. You don't need to read it.
-module TestKit (exercise, shouldBe, module Test.Hspec) where
+module TestKit (exercise, it, shouldBe, Expectation, expectationFailure) where
 
 import Control.Exception (AsyncException (StackOverflow), SomeException, TypeError (..), fromException)
 import Control.Monad (foldM_, forM_)
@@ -67,6 +67,6 @@ reason (Error _ problem) = explain problem
 
 explain :: SomeException -> String
 explain problem
-  | Just StackOverflow <- fromException problem = "ran out of stack, so this recursion probably never reaches its end"
+  | Just StackOverflow <- fromException problem = "ran out of stack. Either this recursion never reaches its end, or too much unfinished work piled up"
   | Just (TypeError message) <- fromException problem = message
   | otherwise = formatException problem

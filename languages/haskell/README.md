@@ -59,6 +59,22 @@ working yet. You'll need it from aspect 02 on, if at all.
 
 Each test stops after 10 seconds, so an endless loop can't hang your terminal.
 
+### Trying things out
+
+GHCi is Haskell's interactive prompt. Load an exercise and call its functions:
+
+```
+$ ghci-9.10.3 -isrc -fdefer-typed-holes src/A01/Ex03WalkAList.hs
+ghci> countWhere even [1, 2, 4]
+2
+ghci> :type countWhere
+countWhere :: (a -> Bool) -> [a] -> Int
+ghci> :reload
+```
+
+`:reload` picks up your latest changes, `Ctrl+C` stops something endless, and `:quit`
+leaves.
+
 ## Module structure
 
 [SYLLABUS.md](SYLLABUS.md) describes each aspect. The short version:
