@@ -10,8 +10,8 @@ Address a = table.get("total");          // null, so far
 pending.add(new Fixup(instruction, a));  // to be patched later
 ```
 
-Here you can hand out the answer right away. It's a hole, and **every copy of that hole is the same
-hole**. When someone fills it in, everyone who has it has the value.
+Here you can hand out the answer right away. It's a hole, and **every copy of that hole is the
+same hole**. When someone fills it in, everyone who has it has the value.
 
 ## The problem
 

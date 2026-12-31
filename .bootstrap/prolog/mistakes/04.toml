@@ -1,0 +1,159 @@
+# Wrong answers that the tests for aspect 04 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "starts B at 1, so every triple appears twice"
+old = "between(A, Max, B)"
+new = "between(1, Max, B)"
+
+[[mistake]]
+exercise = "01"
+why = "stops one too early"
+old = "between(B, Max, C)"
+new = "between(B, 19, C)"
+
+[[mistake]]
+exercise = "02"
+why = "leaves out a drink that costs exactly the maximum"
+old = "Price =< Max"
+new = "Price < Max"
+
+[[mistake]]
+exercise = "02"
+why = "sorts by name"
+old = "findall(Price-Name0, drink(Name0, Price), Pairs), msort(Pairs, [_-Name|_])"
+new = "findall(Name0-Price, drink(Name0, Price), Pairs), msort(Pairs, [Name-_|_])"
+
+[[mistake]]
+exercise = "03"
+why = "forgets that Smith isn't next to Fletcher"
+old = "apart(Smith, Fletcher),\n"
+new = ""
+
+[[mistake]]
+exercise = "03"
+why = "allows two floors in between"
+old = "=\\= 1.\n"
+new = "> 2.\n"
+
+[[mistake]]
+exercise = "04"
+why = "doesn't allow two equal numbers"
+old = "X =< Y"
+new = "X < Y"
+
+[[mistake]]
+exercise = "04"
+why = "tests each guest against the first one"
+old = "can_talk(A, B), seated_after(B, Rest, Row)"
+new = "can_talk(A, B), seated_after(A, Rest, Row)"
+
+[[mistake]]
+exercise = "04"
+why = "forgets the empty list of guests at the end"
+old = "seated_after(_, [], []).\n"
+new = ""
+
+[[mistake]]
+exercise = "05"
+why = "makes everyone their own stranger"
+old = "person(A), person(B), dif(A, B),"
+new = "person(A), person(B),"
+
+[[mistake]]
+exercise = "05"
+why = "only checks the first item"
+old = "dif(X, Y), absent(X, Ys)."
+new = "dif(X, Y), is_list(Ys)."
+
+[[mistake]]
+exercise = "06"
+why = "leaves choices behind"
+old = "Score >= 90, !."
+new = "Score >= 90."
+
+[[mistake]]
+exercise = "06"
+why = "leaves choices behind when merging"
+old = "X =< Y, !, merged"
+new = "X =< Y, merged"
+
+[[mistake]]
+exercise = "06"
+why = "puts the borders in the wrong place"
+old = "Score >= 50, Score < 90, !."
+new = "Score > 50, Score < 90, !."
+
+[[mistake]]
+exercise = "07"
+why = "lets the action take part in the choice"
+old = "once(rule(packet(From, Port), Decision)),\n    Action = Decision."
+new = "once(rule(packet(From, Port), Action))."
+
+[[mistake]]
+exercise = "07"
+why = "takes every rule that matches"
+old = "once(rule(packet(From, Port), Decision))"
+new = "rule(packet(From, Port), Decision)"
+
+[[mistake]]
+exercise = "08"
+why = "pours without looking at the size"
+old = "Amount is min(B0, 3 - S0)"
+new = "Amount is B0"
+
+[[mistake]]
+exercise = "08"
+why = "starts at length 1"
+old = "between(0, Max, N)"
+new = "between(1, Max, N)"
+also = [["shortest(List, Goal) :- length(List, _),", "shortest(List, Goal) :- List = [_, _|_], length(List, _),"]]
+
+[[mistake]]
+exercise = "08"
+why = "doesn't stop at the maximum"
+old = "between(0, Max, N), length(List, N), call(Goal)"
+new = "between(0, Max, _), length(List, _), call(Goal)"
+
+[[mistake]]
+exercise = "09"
+why = "only looks at the first example"
+old = "run(Program, Before, After), works(Examples, Program)"
+new = "run(Program, Before, After), is_list(Examples)"
+
+[[mistake]]
+exercise = "09"
+why = "subtracts the wrong way around"
+old = "New is Old - V"
+new = "New is V - Old"
+
+[[mistake]]
+exercise = "09"
+why = "uses any instruction, also ones that aren't allowed"
+old = "member(Name, Names), named(Instruction, Name)"
+new = "member(_, Names), named(Instruction, _)"
+
+[[mistake]]
+exercise = "10"
+why = "only opens one layer"
+old = "something_new(Heard, New) -> opened([New|Heard], Known)"
+new = "something_new(Heard, New) -> Known = [New|Heard]"
+
+[[mistake]]
+exercise = "10"
+why = "opens every box with a public key"
+old = "opens(pk(eve), _)."
+new = "opens(pk(_), _)."
+
+[[mistake]]
+exercise = "10"
+why = "only opens a box with a key that was sent in one piece"
+old = "once(builds(Known, Key))."
+new = "member(Key, Known)."
+
+[[mistake]]
+exercise = "10"
+why = "thinks that Eve can make any number"
+old = "builds(_, pk(_))."
+new = "builds(_, pk(_)).\nbuilds(_, n(_, _))."

@@ -17,9 +17,13 @@ balance(Order, Start, End) :- balance(Order, [], Start, End).
 balance([], _, End, End).
 balance([read(Who)|Order], Memory, Now, End) :- balance(Order, [Who-Now|Memory], Now, End).
 balance([write(Who, Amount)|Order], Memory, _, End) :-
-    once(member(Who-Seen, Memory)),
+    remembers(Memory, Who, Seen),
     Now is Seen + Amount,
     balance(Order, Memory, Now, End).
+
+% Only the newest entry for a person counts.
+remembers([Who-Seen|_], Who, Seen).
+remembers([Other-_|Memory], Who, Seen) :- dif(Who, Other), remembers(Memory, Who, Seen).
 
 loses_money(Threads, Start, Order) :-
     every_order(Threads, Order),

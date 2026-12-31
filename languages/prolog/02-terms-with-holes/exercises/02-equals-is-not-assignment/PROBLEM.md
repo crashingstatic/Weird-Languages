@@ -5,8 +5,8 @@
 `X = 1 + 2` doesn't calculate anything. `1 + 2` is a term with the name `+` and two parts, and `X`
 becomes that term.
 
-To calculate, use `is`. **It works out the right side, and then makes the left side the same as the
-result.**
+To calculate, use `is`. **It works out the right side, and then makes the left side the same as
+the result.**
 
 ```
 ?- X = 1 + 2.
@@ -23,9 +23,9 @@ calculate with something unknown.
 
 Fill in four rules. Each blank is one condition, with `=` or with `is`.
 
-Then try `N = 5, N = N + 1` in `./ask 02/02`. It's the most common line in every language you know,
-and here it's false. A variable isn't a box whose content you can replace. Once it's 5, it's 5, and
-5 is not the same as 5 + 1.
+Then try `N = 5, N = N + 1` in `./ask 02/02`. It's the most common line in every language you
+know, and here it's false. A variable isn't a box whose content you can replace. Once it's 5, it's
+5, and 5 is not the same as 5 + 1.
 
 ## The interface
 

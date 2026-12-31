@@ -9,5 +9,6 @@ question("What can Cat read?", can_read(cat, File), set(File, [menu])).
 question("Who can read the passwords?", can_read(User, passwords), set(User, [bob])).
 question("Who can read the menu?", can_read(User, menu), set(User, [ann, bob, cat])).
 question("Who can read what?", can_read(User, File),
-         set(User-File, [ann-menu, ann-plan, ann-roster, bob-diary, bob-menu, bob-passwords,
-                         bob-roster, cat-menu])).
+         set(User-File,
+             [ann-menu, ann-plan, ann-roster, bob-diary, bob-menu, bob-passwords, bob-roster,
+              cat-menu])).

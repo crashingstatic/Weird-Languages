@@ -10,6 +10,7 @@ question("Which facts make no sense?", problem(Fact),
 question("Is Ann's booking on Monday a problem?", problem(booking(ann, library, monday)), no).
 question("Which of Cat's keys are a problem?", problem(key(cat, Room)), set(Room, [attic])).
 question("What if someone adds a booking for the lap?",
-         with(booking(bob, lap, sunday), problem(booking(Who, lap, Day))), set(Who-Day, [bob-sunday])).
+         with(booking(bob, lap, sunday), problem(booking(Who, lap, Day))),
+         set(Who-Day, [bob-sunday])).
 question("What if someone gives Kat a key?", with(key(kat, lab), problem(key(kat, Room))),
          set(Room, [lab])).

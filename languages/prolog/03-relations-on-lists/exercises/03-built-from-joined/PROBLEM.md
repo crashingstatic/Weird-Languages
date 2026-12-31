@@ -2,8 +2,8 @@
 
 ## What you're learning
 
-"A list starts with [a, b]" means that you can join [a, b] with *something* and get the list. You don't
-care what that something is, and `_` says so.
+"A list starts with [a, b]" means that you can join [a, b] with *something* and get the list. You
+don't care what that something is, and `_` says so.
 
 A lot of list code is like that. **Instead of walking the list, say how it's put together.**
 

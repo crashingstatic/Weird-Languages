@@ -51,7 +51,7 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 Subtraction, comparing, halving, and "all the ways to split 3" came out of two lines about adding.
 
-[.solutions/old-way.pl](.solutions/old-way.pl) adds the way a loop does: move one from A to B until
-A is empty. It gives the right sums, and it even subtracts. But C stays the same at every step, so
-nothing tells the search that A is already too big. Your version takes something off C each time.
-When C runs out, so does the search.
+[.solutions/old-way.pl](.solutions/old-way.pl) adds the way a loop does: move one from A to B
+until A is empty. It gives the right sums, and it even subtracts. But C stays the same at every
+step, so nothing tells the search that A is already too big. Your version takes something off C
+each time. When C runs out, so does the search.

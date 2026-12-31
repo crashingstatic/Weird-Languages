@@ -11,7 +11,8 @@ question("Can two runs talk to different people?",
          ( template(T), new_runs(T, runs([recv(hello(alice)), A], [recv(hello(carol)), B])) ),
          first(A/B, send(challenge(n(nb, 1), alice))/send(challenge(n(nb, 2), carol)))).
 question("Do two runs have different secrets?",
-         ( template(T), new_runs(T, runs([_, send(challenge(N1, _))], [_, send(challenge(N2, _))])) ),
+         ( template(T),
+           new_runs(T, runs([_, send(challenge(N1, _))], [_, send(challenge(N2, _))])) ),
          first(N1/N2, n(nb, 1)/n(nb, 2))).
 question("What does Alice send in run 3?", alice_run(3, bob, [send(M)|_]),
          first(M, enc(pair(n(na, 3), alice), pk(bob)))).

@@ -8,7 +8,8 @@ after_fixing(Program, Question) :-
 question("Can the printer lead to the payroll?", takeover(printer, payroll), yes).
 question("Can the laptop lead to the database?", takeover(laptop, database), no).
 question("What falls if the printer does?", takeover(printer, T), set(T, [files, mail, payroll])).
-question("What falls if the laptop does?", takeover(laptop, T), set(T, [files, mail, payroll, web])).
+question("What falls if the laptop does?", takeover(laptop, T),
+         set(T, [files, mail, payroll, web])).
 question("Does anything fall after the web server?", takeover(web, _), no).
 question("From where could someone reach the payroll?", takeover(Start, payroll),
          set(Start, [files, laptop, mail, printer])).

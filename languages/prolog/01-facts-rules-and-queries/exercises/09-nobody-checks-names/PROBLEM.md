@@ -11,9 +11,9 @@ In Haskell you'd write the rooms down as a type:
 data Room = Library | Lab | Attic
 ```
 
-After that, a misspelled room doesn't compile, anywhere in the program. **Prolog has no such
-list, and no compiler that would check it.** That's a real weakness. But data is easy to ask
-questions about, and "which of my facts make no sense?" is a question too.
+After that, a misspelled room doesn't compile, anywhere in the program. **Prolog has no such list,
+and no compiler that would check it.** That's a real weakness. But data is easy to ask questions
+about, and "which of my facts make no sense?" is a question too.
 
 ## The problem
 
@@ -28,8 +28,8 @@ Fact = booking(ann, libary, monday) ;
 ...
 ```
 
-You need one new thing. `\+ Goal` succeeds when `Goal` has no answer: `\+ room(attic)` is true
-if there's no room called `attic`.
+You need one new thing. `\+ Goal` succeeds when `Goal` has no answer: `\+ room(attic)` is true if
+there's no room called `attic`.
 
 ## The interface
 

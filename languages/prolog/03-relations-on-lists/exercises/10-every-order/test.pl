@@ -21,7 +21,9 @@ question("Which balances are possible for 100 + 10 + 5?",
          ( deposits(Ts), every_order(Ts, O), balance(O, 100, End) ), set(End, [105, 110, 115])).
 question("How many orders lose money?",
          ( deposits(Ts), findall(O, loses_money(Ts, 100, O), Os), length(Os, N) ), first(N, 4)).
-question("Does one person alone lose money?", loses_money([[read(ann), write(ann, 10)]], 100, _), no).
-question("Could this log of 24 steps have happened?", ( long_threads(Ts), long_log(Log), every_order(Ts, Log) ),
-         work(100000, yes)).
-question("Could b have come before a, if a thread does a and then b?", every_order([[a, b], [c]], [b|_]), no).
+question("Does one person alone lose money?", loses_money([[read(ann), write(ann, 10)]], 100, _),
+         no).
+question("Could this log of 24 steps have happened?",
+         ( long_threads(Ts), long_log(Log), every_order(Ts, Log) ), work(100000, yes)).
+question("Could b have come before a, if a thread does a and then b?",
+         every_order([[a, b], [c]], [b|_]), no).

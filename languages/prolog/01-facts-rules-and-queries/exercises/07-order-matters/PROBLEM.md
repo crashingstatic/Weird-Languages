@@ -5,26 +5,25 @@
 A rule is a true statement, and the order of a true statement's parts shouldn't matter. In Prolog
 it does.
 
-Prolog takes the conditions from left to right, and the rules from top to bottom. If a rule
-starts by asking a question like the one it's meant to answer, then answering *that* starts with
-another one, and so on. Nothing false was said. It just never ends.
+Prolog takes the conditions from left to right, and the rules from top to bottom. If a rule starts
+by asking a question like the one it's meant to answer, then answering *that* starts with another
+one, and so on. Nothing false was said. It just never ends.
 
 So a predicate has two readings. As a statement: **what is true?** As a search: **what gets tried
 first?** You'll need both from now on.
 
 ## The problem
 
-The rules in the starter are all correct, and most questions about them never finish. Run the
-test and see.
+The rules in the starter are all correct, and most questions about them never finish. Run the test
+and see.
 
 **Fix them by changing the order only.** Don't add or remove a condition or a rule.
 
 - `ancestor(A, D)`: A is a parent of D, or a parent of a parent, and so on.
 - `inside(Thing, Box)`: Thing is in Box, directly or in another box.
 
-The order also decides which answer comes first. "Who are Zoe's ancestors?" should start with
-her parent, and go up from there. "What is the coin inside?" should start with the smallest
-box.
+The order also decides which answer comes first. "Who are Zoe's ancestors?" should start with her
+parent, and go up from there. "What is the coin inside?" should start with the smallest box.
 
 ## The interface
 

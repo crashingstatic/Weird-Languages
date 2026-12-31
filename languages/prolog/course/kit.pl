@@ -7,7 +7,7 @@
 :- use_module(library(process), [process_create/3, process_wait/2]).
 :- use_module(library(prolog_code), [pi_head/2]).
 
-:- dynamic root/1, setting/1, blank_directive/1, load_error/0, unwritten/1, once_only/3.
+:- dynamic root/1, setting/1, blank_directive/1, load_error/0, unwritten/1, once_only/3, grammar_rule/2.
 :- prolog_load_context(directory, Here), file_directory_name(Here, Root), assertz(root(Root)).
 
 % Collect garbage in this thread. With a second thread for it, Prolog sometimes froze at exit.
@@ -46,9 +46,12 @@ user:prolog_load_file(Module:exercise(E), Options) :-
     ;   print_message(error, format("There is no exercise ~w.", [E])) ).
 
 % Warn about names that appear once in a student's rule, but not in a test's questions.
-load_strictly(File, Options) :-
+load_strictly(Module:File, Options) :-
+    ( catch(setup_call_cleanup(open(File, read, In), read(In, (:- module(_, Exports))), close(In)), _, fail) ->
+        forall(member(Name//A, Exports), assertz(grammar_rule(Name, A)))
+    ;   true ),
     '$style_check'(Old, Old), style_check(+singleton),
-    call_cleanup(load_files(File, Options), '$style_check'(_, Old)).
+    call_cleanup(load_files(Module:File, Options), '$style_check'(_, Old)).
 
 % ---------------------------------------------------------------- blanks
 % To Prolog, ___ is a variable like any other, so a blank would match anything. Instead, a
@@ -64,6 +67,19 @@ head((H, _ --> _), N, A) :- !, functor(H, N, A0), A is A0+2.
 head((H --> _), N, A) :- !, functor(H, N, A0), A is A0+2.
 head((H :- _), N, A) :- !, functor(H, N, A).
 head(H, N, A) :- functor(H, N, A).
+
+% Remember which names are grammar rules, to call them message//1 and not message/3.
+user:term_expansion((Head0 --> Body), _) :-
+    ( nonvar(Head0), Head0 = (Head, _) -> true ; Head = Head0 ), kit:grammar((Head, Body)), fail.
+
+grammar(B) :- var(B), !.
+grammar(B) :- member(B, [(X, Y), (X ; Y), (X | Y), (X -> Y)]), !, grammar(X), grammar(Y).
+grammar(\+ B) :- !, grammar(B).
+grammar(B) :- callable(B), \+ B = {_}, \+ B = call(_), \+ B = [_|_], functor(B, Name, A), !, assertz(grammar_rule(Name, A)).
+grammar(_).
+
+shown(Name/A, Name//A2) :- A2 is A-2, grammar_rule(Name, A2), !.
+shown(PI, PI).
 
 prolog:message(blank_left(Line)) --> ["There's still a blank (___) on line ~d."-[Line]].
 
@@ -127,7 +143,7 @@ without(X, Xs, Ys) :- ( select(Y, Xs, Ys0), Y =@= X -> Ys = Ys0 ; Ys = Xs ).
 explain(time_limit_exceeded, [format("Still running after ~d seconds, so it may never end.", [S])]) :- !, seconds(S).
 explain(blank_left(Line), [format("There's still a blank (___) on line ~d.", [Line])]) :- !.
 explain(error(resource_error(_), _), [text("Ran out of memory. That usually means endless recursion.")]) :- !.
-explain(error(existence_error(procedure, PI0), _), [format("~q isn't defined.", [PI])]) :- !, strip_module(PI0, _, PI).
+explain(error(existence_error(procedure, PI0), _), [format("~q isn't defined.", [PI])]) :- !, strip_module(PI0, _, PI1), shown(PI1, PI).
 explain(Error, [message(Error)]).
 
 % ---------------------------------------------------------------- printing
@@ -210,7 +226,7 @@ say_problems :-
     say_unwritten.
 
 say_unwritten :-
-    findall(Text, ( unwritten(PI), format(atom(Text), "~w", [PI]) ), Texts),
+    findall(Text, ( unwritten(PI0), shown(PI0, PI), format(atom(Text), "~w", [PI]) ), Texts),
     ( Texts == [] -> true ; atomic_list_concat(Texts, ', ', All), format("  Not written yet: ~w~n~n", [All]) ).
 
 check_question(Id, Passed0, Passed) :-

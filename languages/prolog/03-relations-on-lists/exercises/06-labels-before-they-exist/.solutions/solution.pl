@@ -2,8 +2,8 @@
 
 % A line of a program is Label-Instruction, or none-Instruction.
 
-% `Labels` is a list of holes at first. Each line fills in its own label, and each jump looks one up,
-% filled or not. It doesn't matter which happens first.
+% `Labels` is a list of holes at first. Each line fills in its own label, and each jump looks one
+% up, filled or not. It doesn't matter which happens first.
 
 % assemble(?Program, ?Code)
 assemble(Program, Code) :-

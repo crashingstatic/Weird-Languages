@@ -16,7 +16,8 @@ question("What does Bob reply to Carol?",
          ( bob(bob, nb, Steps), reply(Steps, enc(pair(n5, carol), pk(bob)), Reply) ),
          first(Reply, enc(pair(n5, nb), pk(carol)))).
 question("What would Bob accept as his first message?",
-         ( bob(bob, nb, Steps), accepts(Steps, Message) ), first(Message, enc(pair(_, _), pk(bob)))).
+         ( bob(bob, nb, Steps), accepts(Steps, Message) ),
+         first(Message, enc(pair(_, _), pk(bob)))).
 question("What would Alice accept in step 2?",
          ( alice(alice, bob, na, [_|Steps]), accepts(Steps, Message) ),
          first(Message, enc(pair(na, _), pk(alice)))).

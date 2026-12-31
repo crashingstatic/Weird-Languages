@@ -16,7 +16,9 @@ question("What's left after taking two?",
 question("Can you add after taking one out?",
          ( fill(2, Q), take_first(_, Q, Q1), add_last(new, Q1, Q2), contents(Q2, List) ),
          first(List, [2, new])).
-question("Can you take something from an empty queue?", ( empty_queue(Q), take_first(_, Q, _) ), no).
+question("Can you take something from an empty queue?", ( empty_queue(Q), take_first(_, Q, _) ),
+         no).
 question("Can you take something after taking the last one?",
          ( fill(1, Q), take_first(_, Q, Q1), take_first(_, Q1, _) ), no).
-question("Can you add 2,000 items quickly?", fill_and_count(2000, Count), work(50000, first(Count, 2000))).
+question("Can you add 2,000 items quickly?", fill_and_count(2000, Count),
+         work(50000, first(Count, 2000))).

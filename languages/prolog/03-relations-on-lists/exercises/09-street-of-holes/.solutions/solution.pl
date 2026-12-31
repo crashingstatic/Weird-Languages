@@ -2,9 +2,9 @@
 :- use_module(exercise(03/01)).
 :- use_module(exercise(03/03)).
 
-% Every line is a clue. At the start the street is nothing but holes, and each clue says "somewhere in
-% this street there's a house like this", which fills in part of one. If that turns out to be the wrong
-% house, Prolog comes back and tries the next.
+% Every line is a clue. At the start the street is nothing but holes, and each clue says
+% "somewhere in this street there's a house like this", which fills in part of one. If that turns
+% out to be the wrong house, Prolog comes back and tries the next.
 
 short_street(Houses) :-
     Houses = [_, _, _],

@@ -8,8 +8,8 @@ A **rule** makes new things true out of old ones:
 uncle(Uncle, Child) :- brother(Uncle, Parent), parent(Parent, Child).
 ```
 
-Read `:-` as "if", and `,` as "and". Uncle is an uncle of Child **if** Uncle is a brother of
-some Parent, **and** that Parent is a parent of Child.
+Read `:-` as "if", and `,` as "and". Uncle is an uncle of Child **if** Uncle is a brother of some
+Parent, **and** that Parent is a parent of Child.
 
 `Parent` appears twice. **The same name in one rule is always the same thing.** That's the only
 link between the two conditions, and it does what a join does in SQL. The name means nothing

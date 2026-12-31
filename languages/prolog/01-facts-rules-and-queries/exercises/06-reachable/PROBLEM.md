@@ -8,8 +8,8 @@ true:
 - X can reach Y if there's a flight from X to Y.
 - X can reach Y if there's a flight from X to somewhere else, and that place can reach Y.
 
-There's no list of places to visit, and no order in which to visit them. **You define what a
-route is, and Prolog looks for one.**
+There's no list of places to visit, and no order in which to visit them. **You define what a route
+is, and Prolog looks for one.**
 
 ## The problem
 

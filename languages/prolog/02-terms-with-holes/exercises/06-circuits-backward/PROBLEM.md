@@ -16,8 +16,8 @@ happens here before you run it.
 
 ## The problem
 
-1. Write the tables for `and_gate`, `or_gate` and `xor_gate`. (XOR is 1 if exactly one input
-   is 1.)
+1. Write the tables for `and_gate`, `or_gate` and `xor_gate`. (XOR is 1 if exactly one input is
+   1.)
 2. Wire up a full adder. It adds two bits and a carry from the right, and gives a sum bit and a
    carry to the left:
 
@@ -28,8 +28,8 @@ happens here before you run it.
    CarryOut = (A AND B) OR (X AND CarryIn)
    ```
 
-3. Chain two of them in `add/3`, which adds numbers of two bits. `bits(1, 0)` is 2. The result
-   has three bits: `bits(1, 0, 1)` is 5.
+3. Chain two of them in `add/3`, which adds numbers of two bits. `bits(1, 0)` is 2. The result has
+   three bits: `bits(1, 0, 1)` is 5.
 
 Now give `add` the *sum* and one input. You've built subtraction, without a single new gate.
 
@@ -53,9 +53,10 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 ## After it passes
 
-You described which wires are connected, and not which way the signal flows. So it flows either way.
+You described which wires are connected, and not which way the signal flows. So it flows either
+way.
 
-This isn't a toy idea. Tools that check chips also describe the circuit and then search for inputs,
-with a far better search than this one.
-[.solutions/old-way.pl](.solutions/old-way.pl) calculates each output from its inputs, as a
-simulator does. It's correct, and it can only answer the question that it was built for.
+This isn't a toy idea. Tools that check chips also describe the circuit and then search for
+inputs, with a far better search than this one. [.solutions/old-way.pl](.solutions/old-way.pl)
+calculates each output from its inputs, as a simulator does. It's correct, and it can only answer
+the question that it was built for.

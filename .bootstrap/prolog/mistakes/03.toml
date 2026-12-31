@@ -144,7 +144,7 @@ exercise = "10"
 why = "writes onto the current balance and not the remembered one"
 old = "[write(Who, Amount)|Order], Memory, _, End) :-"
 new = "[write(Who, Amount)|Order], Memory, Seen, End) :-"
-also = [["once(member(Who-Seen, Memory)),\n", "once(member(Who-_, Memory)),\n"]]
+also = [["remembers(Memory, Who, Seen),\n", "remembers(Memory, Who, _),\n"]]
 
 [[mistake]]
 exercise = "10"
