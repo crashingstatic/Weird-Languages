@@ -30,7 +30,7 @@ same_group(?A, ?B)
 
 ## Hints
 
-- A directive names predicates as `name/N`, and you can list several with commas in between.
+- `:- table` wants names like `reachable/2`, and you can list several with commas in between.
 - Run the test before you change anything, and see how it fails.
 
 ## Run the tests

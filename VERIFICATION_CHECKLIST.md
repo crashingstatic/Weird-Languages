@@ -61,12 +61,15 @@ cp "$EX"/.solutions/*.clj "$WORK/$SRC"
 (cd "$WORK" && clojure -M:test -n "$NS")     # mistake  → must FAIL
 ```
 
-For Haskell, one command runs all three checks for a whole aspect. Then look at what a
-student sees when a test fails:
+For Haskell and Prolog, one command runs all three checks for a whole aspect. (Prolog's also
+checks that the old way fails.) Then look at what a student sees when a test fails:
 
 ```bash
 python3 .bootstrap/haskell/gates.py 01
 (cd languages/haskell && ./check 01/05)
+
+python3 .bootstrap/prolog/gates.py 01        # needs SWI-Prolog 11.0.4
+(cd languages/prolog && ./check 01/05)
 ```
 
 ### Difficulty curve
@@ -166,8 +169,8 @@ If all boxed checked: ✅ Capstone ships.
 
 ## Student devcontainer checklist (Phase 4)
 
-This list names Clojure's files. Haskell's are in the same places under `languages/haskell/`,
-and its README has the build and run commands.
+This list names Clojure's files. Those for Haskell and Prolog are in the same places under
+`languages/haskell/` and `languages/prolog/`, and their READMEs have the build and run commands.
 
 Run after the agent completes Phase 4. Estimated time: 30 minutes.
 
@@ -224,7 +227,7 @@ For Phase 3: same. Commit the capstone.
 For Phase 4: same. Commit the devcontainer. Tag the repo `v1.0-clojure`.
 
 After Phase 4 ships, v1 is complete. v2 is Haskell. Its aspects, capstone and devcontainer are
-built.
+built. v3 is Prolog. Its aspects and devcontainer are built, and its capstone isn't.
 
 ---
 

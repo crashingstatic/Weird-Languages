@@ -11,7 +11,7 @@ is for agents working on the repo.
 |--------|-------|
 | Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
-| Prolog, `.bootstrap/prolog/` | Designed, with a prototype. The human must approve the design before any exercise is written. |
+| Prolog, `languages/prolog/` | Built: 8 aspects, 80 exercises and a student devcontainer. Fix or extend it. Don't rebuild it. The capstone is only designed, in `.bootstrap/prolog/`. |
 
 ## Read before you work
 
@@ -45,13 +45,21 @@ cd languages/haskell                  # setup: "Setting up" in its README.md
 ./check capstone/3                    # one milestone of the capstone
 ./check --use-solutions --run capstone/programs/missing-check.txt   # the finished tool
 
+cd languages/prolog                   # needs SWI-Prolog 11.0.4
+./check 01/03                         # one exercise
+./check 01                            # one aspect; starters are unsolved, so all fail
+./check --solution 01                 # the reference solutions; everything passes
+./check --use-solutions 07/09         # with reference versions of the earlier exercises
+./ask 01/03                           # ask an exercise questions
+
 python3 .bootstrap/haskell/gates.py 01   # from the repo root: the three checks below
 python3 .bootstrap/haskell/gates.py capstone
+python3 .bootstrap/prolog/gates.py 01    # the three checks, and that the old way fails
 ```
 
 For Clojure, `VERIFICATION_CHECKLIST.md` has the commands that test an exercise's
-starter, solution and mistakes without touching the real files. For Haskell, `gates.py`
-does the same.
+starter, solution and mistakes without touching the real files. For Haskell and Prolog,
+`gates.py` does the same.
 
 ## Rules
 
@@ -61,9 +69,9 @@ does the same.
   fails on the unmodified starter, and fails on a plausible mistake.
 - **Tests check behavior.** Never read or search the student's source in a test. Every
   test needs a timeout.
-- **Keep starters unsolved.** `starter.*` and `test.*` in an exercise folder are links
-  into `src/` and `test/`, so writing to one changes the real file. Try solutions in a
-  temporary copy.
+- **Keep starters unsolved.** For Clojure and Haskell, `starter.*` and `test.*` in an exercise
+  folder are links into `src/` and `test/`, so writing to one changes the real file. Try
+  solutions in a temporary copy. For Prolog, use `./check --file <your copy> 01/03`.
 - **No forward references.** An exercise uses only what it, or an earlier one, teaches.
 - **Solutions stay visible** in `.solutions/`, committed to git.
 - **Report what you ran.** Show real test output, and say what you didn't check.

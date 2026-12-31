@@ -59,6 +59,6 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 Both directions agree because there's only one description to agree with.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) is a good splitter. It walks through the list,
-collects items in an accumulator, and starts a new part at each separator. You could call it from
+collects items in a second list, and starts a new part at each separator. You could call it from
 Java and nobody would complain. But it asks each item "are you the separator?", and when the list
 is what you're looking for, there's nobody to ask.

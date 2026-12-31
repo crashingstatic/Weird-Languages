@@ -13,7 +13,8 @@ interpreter needs to say **when a goal is true**:
 - `(A, B)` is true if A is true and B is true.
 - Any other goal is true if there's a rule for it, and the body of that rule is true.
 
-That's everything. Unification and backtracking come from the Prolog that you write it in.
+That's everything. It's called a **meta-interpreter**. Unification and backtracking come from the
+Prolog that you write it in.
 
 ## The problem
 

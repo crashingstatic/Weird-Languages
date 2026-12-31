@@ -10,8 +10,8 @@ agents: the spec, a brief for each language, skills and prompts.
   rebuild what's already there. Fix or extend the existing files.
 - **v2, Haskell: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. See "Haskell" below.
-- **v3, Prolog: designed.** The brief, the capstone brief and a prototype exist. The
-  human must approve the design before anyone writes exercises. See "Prolog" below.
+- **v3, Prolog: built, except for the capstone.** All 8 aspects (80 exercises) and the student
+  devcontainer exist. The capstone has a brief and a prototype. See "Prolog" below.
 
 ## What's in here
 
@@ -34,7 +34,9 @@ agents: the spec, a brief for each language, skills and prompts.
 ├── prolog/
 │   ├── ASPECTS.md                      # goals, all 8 aspects, Prolog authoring rules
 │   ├── CAPSTONE.md                     # protocol attack finder spec (8 milestones)
-│   └── prototype/                      # working capstone and tried-out exercises; delete once built
+│   ├── gates.py                        # checks each exercise's solution, starter, old way and mistakes
+│   ├── mistakes/                       # wrong answers the tests must reject
+│   └── prototype/                      # working capstone and early drafts; delete once it's built
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md
@@ -81,8 +83,8 @@ Clojure-specific parts of the spec.
 Its theme is a contrast with Haskell: Haskell declares what values are, and Prolog declares
 what relations hold. Six exercises marked `[contrast]` make that concrete. Like Haskell's,
 `prolog/ASPECTS.md` has authoring rules that replace the Clojure-specific parts of the spec.
-Read its notes on time limits, blanks, names and `==` first. Each one describes a way for a
-test to pass or hang when it shouldn't.
+Read its notes on tests, blanks, names and `==` first. The module has its own layout and test
+kit, and doesn't share either with Haskell.
 
 Prolog has a fourth check for every T2 and T3 exercise: a good solution in the style that
 students already know (`old-way.pl`) must answer the ordinary question and still fail the test.

@@ -53,7 +53,7 @@ program_for(+Max, +Type, ?Program)
   with an accumulator.
 - If you have a function from A to B, then you have a B as soon as you've made an A.
 - A new variable needs a name that isn't in scope yet. `x1` for the first, `x2` inside that one,
-  and so on, is enough.
+  and so on, is enough. `atom_concat(x, 1, Name)` gives `x1`.
 
 ## Run the tests
 

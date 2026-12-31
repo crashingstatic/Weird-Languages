@@ -11,7 +11,7 @@ sudoku(Rows) :-
     transpose(Rows, Columns), maplist(all_distinct, Columns),
     Rows = [R1, R2, R3, R4, R5, R6, R7, R8, R9],
     blocks(R1, R2, R3), blocks(R4, R5, R6), blocks(R7, R8, R9),
-    labeling([ff], Cells).
+    label(Cells).
 
 % blocks(?Row1, ?Row2, ?Row3): the blocks in these three rows
 blocks([], [], []).
