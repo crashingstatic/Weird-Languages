@@ -110,9 +110,13 @@ If any box is unchecked: ❌ Send the specific items back to the agent. Do not s
 
 Run after the agent completes Phase 3. Estimated time: 1–2 hours.
 
-This list names Clojure's files. For Haskell, one command checks the reference, the starters
-and the planted mistakes: `python3 .bootstrap/haskell/gates.py capstone`. Read
-`M2Unknowns.hs` and `M4Solve.hs` for the review of the reference. There's no `deps.edn`.
+This list names Clojure's files. For the others, one command checks the reference, the starters
+and the planted mistakes. There's no `deps.edn`.
+
+- Haskell: `python3 .bootstrap/haskell/gates.py capstone`. Read `M2Unknowns.hs` and
+  `M4Solve.hs` for the review of the reference.
+- Prolog: `python3 .bootstrap/prolog/gates.py capstone`. Read the solutions of milestones 4 and 5.
+  `.bootstrap/prolog/compare.pl` compares the finished tool with an independent one.
 
 ### Structural
 
@@ -227,7 +231,7 @@ For Phase 3: same. Commit the capstone.
 For Phase 4: same. Commit the devcontainer. Tag the repo `v1.0-clojure`.
 
 After Phase 4 ships, v1 is complete. v2 is Haskell. Its aspects, capstone and devcontainer are
-built. v3 is Prolog. Its aspects and devcontainer are built, and its capstone isn't.
+built. v3 is Prolog. Its aspects, capstone and devcontainer are built.
 
 ---
 

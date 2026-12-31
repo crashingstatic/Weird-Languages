@@ -1,11 +1,10 @@
 # Prolog Aspects
 
-**Status: built. All 80 exercises and the student container are in `languages/prolog/`. The
-capstone isn't built yet.**
+**Status: built, in `languages/prolog/`: all 80 exercises, the capstone and the student container.**
 
 This is the brief for the Prolog module: what it teaches, why Prolog, and the 80
 exercises in order. If this file and an exercise disagree, the exercise is right. The capstone
-has its own brief in `CAPSTONE.md`. The code in `prototype/` shows that it works.
+has its own brief in `CAPSTONE.md`.
 
 ---
 
@@ -533,6 +532,10 @@ with a time limit, compares *all* answers, and shows the goal when it fails. `./
 runs while the file is still loading, and time limits never fire there. ✔ This happened in both
 10.0.2 and 11.0.4, even for `repeat, fail`.
 
+**Don't use `library(time)`.** In 11.0.4, about one in 500 programs that used `call_with_time_limit`
+froze at exit, because its thread can die while it holds a lock. ✔ `kit.pl` has its own `within/2`,
+which didn't freeze in 5,000 runs.
+
 **Limits.** The kit stops each question after 5 seconds. `./check` also runs with
 `--stack-limit=128m`, so that runaway recursion fails in under a second instead of filling a
 gigabyte. ✔ To test how much *work* a solution does, use `work(Steps, Expected)`. It counts
@@ -584,6 +587,9 @@ didn't see its value, and gave a wrong answer without an error. ✔ Naming the v
 
 **The occurs check.** `set_prolog_flag(occurs_check, true)` in one file changes every file
 loaded with it. ✔ Exercises use `unify_with_occurs_check/2`. Only the capstone sets the flag.
+Even then, `clause/2` ignores it, so an interpreter like 07/02 can still build a term that contains
+itself. ✔ A search over such a term may not even stop at its time limit. Write `p(X, Y) :- X = Y.`
+instead of `p(X, X).` in rules that an interpreter runs.
 
 **Libraries.** Import the predicates you need by name. Importing everything gives students
 warnings about names they happen to choose. ✔

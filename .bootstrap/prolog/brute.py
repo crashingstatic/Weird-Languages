@@ -1,3 +1,13 @@
+"""An independent attack finder, to check the capstone's reference solution: see compare.pl.
+
+    python3 .bootstrap/prolog/brute.py SEED COUNT
+
+It makes COUNT random protocols of two or three steps, and prints for each whether it's broken. It
+shares no code or idea with the reference: it fills each hole at once, with every concrete message
+from a list. The list has all parts of what Eve has heard, and all parts of what the players will
+still send or accept (with eve in the holes). An attack that needs another message is missed. If there are more
+than 6,000 ways to fill the holes of one message, the protocol is skipped.
+"""
 import random, sys, itertools
 sys.setrecursionlimit(5000)
 AG=['alice','bob','eve']
@@ -79,6 +89,10 @@ def parts(t,o):
     o.add(t)
     if not isinstance(t,str) and t[0]!='n':
         for x in t[1:]: parts(x,o)
+def filled(t):
+    if isinstance(t,V): return 'eve'
+    if isinstance(t,str) or t[0]=='n': return t
+    return (t[0],)+tuple(filled(x) for x in t[1:])
 def attack(ms,sec,owner):
     for partner in ['bob','eve']:
         ra=role(ms,'A',1,{'A':'alice','B':partner}); rb=role(ms,'B',2,{'A':'alice','B':'bob'})
@@ -102,7 +116,9 @@ def attack(ms,sec,owner):
                     m=sub(st[pos[i]][1],s); xs=vs(m)
                     U=set()
                     for k in K: parts(k,U)
-                    U|=set(AG); U={u for u in U if makes(u,K) or True}
+                    for j,(steps,_) in enumerate(runs):
+                        for _,t in steps[pos[j]:]: parts(filled(sub(t,s)),U)
+                    U|=set(AG)
                     if len(U)**len(xs)>6000: raise OverflowError
                     p2=tuple(p+1 if j==i else p for j,p in enumerate(pos))
                     for c in itertools.product(sorted(U,key=repr),repeat=len(xs)):

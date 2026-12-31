@@ -1,0 +1,325 @@
+# Wrong answers that the capstone's tests must reject. ../gates.py puts each one into a copy of the
+# solution: `old` occurs there exactly once, and `new` replaces it. The tests of a milestone run
+# with the reference version of all the others.
+
+[[mistake]]
+exercise = "01"
+why = "ignores a line that it doesn't know"
+old = """    (   nth1(N, Lines, Line), \\+ meaning(Line, _, _, _) ->
+        Result = mistake(N)
+    ;   collected(Lines, Steps, Claims, Settings),"""
+new = "    (   include([L]>>meaning(L, _, _, _), Lines, Good), collected(Good, Steps, Claims, Settings),"
+
+[[mistake]]
+exercise = "01"
+why = "accepts a claim about a name that its player never sees"
+old = "\\+ ( message_of(Who, Steps, M), part(M, N) ) -> Name = N ).\nunknown(Steps, _,"
+new = "\\+ ( message_of(_, Steps, M), part(M, N) ) -> Name = N ).\nunknown(Steps, _,"
+
+[[mistake]]
+exercise = "01"
+why = "doesn't look at the players inside a key"
+old = "    ( Who = From ; Who = To ; part(M, pk(Who)) ; part(M, k(Who, _)) ; part(M, k(_, Who)) )."
+new = "    ( Who = From ; Who = To ), nonvar(M)."
+
+[[mistake]]
+exercise = "01"
+why = "doesn't look at who is trusted"
+old = "about(trusts(_, Whom, N), Whom, N).\n"
+new = ""
+
+[[mistake]]
+exercise = "01"
+why = "accepts a leak of something that doesn't exist"
+old = "    ( Name = now -> true ; \\+ ( member(msg(_, _, M1), Steps), part(M1, Name) ) )."
+new = "    Name = now, Steps = [_|_]."
+
+[[mistake]]
+exercise = "02"
+why = "takes a box apart that it can't open"
+old = "seen(enc(M, Key), got(Player, _), Names, [enc(M, Key)=Box|Names], Box) :- \\+ opens(Player, Key), !.\n"
+new = ""
+
+[[mistake]]
+exercise = "02"
+why = "makes a new box instead of passing on the old one"
+old = "[enc(M, Key)=Box|Names], Box) :- \\+ opens(Player, Key), !."
+new = "Names, _) :- \\+ opens(Player, Key), !."
+
+[[mistake]]
+exercise = "02"
+why = "believes that a name it gets for the first time is the right one"
+old = "new(got(_, _), _, _)."
+new = "new(got(_, _), Name, n(Name, _))."
+
+[[mistake]]
+exercise = "02"
+why = "answers whenever it wants to"
+old = "    events(Steps, Player, at(Run, T), Names1, Names, Events).\nevents([msg(From, To, _)"
+new = "    nonvar(T), events(Steps, Player, at(Run, T), Names1, Names, Events) ; events(Steps, Player, at(Run, _), Names1, Names, Events).\nevents([msg(From, To, _)"
+
+[[mistake]]
+exercise = "02"
+why = "passes on the time that it was told"
+old = "seen(now, sent(_, T), Names, Names, time(T)) :- !."
+new = "seen(now, sent(_, T), Names, Names, Seen) :- ( member(now(_)=Seen, Names) -> true ; Seen = time(T) ), !."
+
+[[mistake]]
+exercise = "02"
+why = "forgets the time that it was told"
+old = "seen(now, got(_, T), Names, [now(T)=time(X)|Names], time(X)) :- !."
+new = "seen(now, got(_, _), Names, Names, time(_)) :- !."
+
+[[mistake]]
+exercise = "03"
+why = "fills in holes when it compares"
+old = "has(Known, M) :- member(Message, Known), Message == M, !."
+new = "has(Known, M) :- member(Message, Known), Message = M, !."
+
+[[mistake]]
+exercise = "03"
+why = "opens Bob's boxes, because his public key is public"
+old = "opens(Key, Known) :- nonvar(Key), \\+ Key = pk(_), builds(Known, Key)."
+new = "opens(Key, Known) :- nonvar(Key), builds(Known, Key)."
+
+[[mistake]]
+exercise = "03"
+why = "can't open what's locked with a key that is still unknown"
+old = "opens(Key, _) :- var(Key).\n"
+new = ""
+
+[[mistake]]
+exercise = "03"
+why = "can't use a key that has several parts"
+old = "\\+ Key = pk(_), builds(Known, Key)."
+new = "\\+ Key = pk(_), \\+ Key = pair(_, _), builds(Known, Key)."
+
+[[mistake]]
+exercise = "03"
+why = "keeps what Eve could make herself"
+old = "    ( composed(Known, M) -> Needed = Needed1"
+new = "    ( M = pair(_, _), composed(Known, M) -> Needed = Needed1"
+
+[[mistake]]
+exercise = "03"
+why = "reads each message only once"
+old = "    (   something_new(Heard, New) -> opened([New|Heard], Known)\n    ;   Known = Heard )."
+new = "    findall(New, something_new(Heard, New), News), append(News, Heard, Known)."
+
+[[mistake]]
+exercise = "03"
+why = "knows everyone's shared keys"
+old = "public(k(A, B)) :- ( A == eve ; B == eve ), !."
+new = "public(k(_, _))."
+
+[[mistake]]
+exercise = "04"
+why = "never uses a box that Eve has only heard"
+old = "make(M, Pieces) :- has(Pieces, M).\n"
+new = "make(n(Name, Run), Pieces) :- has(Pieces, n(Name, Run)).\n"
+
+[[mistake]]
+exercise = "04"
+why = "takes only the first way to make a message"
+old = "possible(Goals, Waiting) :- solve_waiting(capstone_wait, Goals, Waiting)."
+new = "possible(Goals, Waiting) :- once(solve_waiting(capstone_wait, Goals, Waiting))."
+
+[[mistake]]
+exercise = "04"
+why = "forgets the goals that wait"
+old = "possible(Goals, Waiting) :- solve_waiting(capstone_wait, Goals, Waiting)."
+new = "possible(Goals, []) :- solve_waiting(capstone_wait, Goals, _)."
+
+[[mistake]]
+exercise = "04"
+why = "doesn't look out for a message inside itself"
+old = "has([X|_], M) :- X = M."
+new = "has([M|_], M)."
+
+[[mistake]]
+exercise = "04"
+why = "never waits, and fills in the first thing that fits"
+old = "waits_for(make(M, _), M)."
+new = "waits_for(make(M, _), x) :- nonvar(M), fail."
+
+[[mistake]]
+exercise = "04"
+why = "lets Eve make anyone's shared key"
+old = "make(k(_, eve), _)."
+new = "make(k(_, _), _)."
+
+[[mistake]]
+exercise = "05"
+why = "doesn't look at the shortest plays first"
+old = "    shortest(Max, Accepted, ("
+new = "    N = Max, between(0, N, K), Length is N - K, length(Accepted, Length), call(("
+
+[[mistake]]
+exercise = "05"
+why = "Eve doesn't hear what's sent"
+old = "go(Accepted, Threads, Servers0, [M|Heard], Waiting0, Trace1, Left, Waiting)"
+new = "M = M, go(Accepted, Threads, Servers0, Heard, Waiting0, Trace1, Left, Waiting)"
+
+[[mistake]]
+exercise = "05"
+why = "lets Eve forget what she still had to be able to make"
+old = "possible([make(M, Pieces)|Waiting0], Waiting1),"
+new = "possible([make(M, Pieces)], Waiting1), nonvar(Waiting0),"
+
+[[mistake]]
+exercise = "05"
+why = "a server doesn't have to know who it's talking to"
+old = "        know_the_players(New),\n"
+new = "        nonvar(New),\n"
+
+[[mistake]]
+exercise = "05"
+why = "any of the servers can start"
+old = """turn(Threads, [Server|Servers], Event, [Events|Threads], Servers, [Server]) :-
+    Server ="""
+new = """turn(Threads, Servers0, Event, [Events|Threads], Servers, [Server]) :-
+    select(Server, Servers0, Servers), Server ="""
+
+[[mistake]]
+exercise = "05"
+why = "counts a key as Bob's secret before he is done"
+old = "    ( finished(Role, Play) -> true ; Value == n(N, Run) ),\n"
+new = "    integer(Run),\n"
+
+[[mistake]]
+exercise = "05"
+why = "waits for the player to finish even if it's the player's own secret"
+old = "    ( finished(Role, Play) -> true ; Value == n(N, Run) ),\n"
+new = "    finished(Role, Play), integer(Run),\n"
+
+[[mistake]]
+exercise = "05"
+why = "complains if Alice tells Eve a secret herself"
+old = "Role = role(Run, Player, _, _), honest(Role), value"
+new = "Role = role(Run, Player, _, _), value"
+
+[[mistake]]
+exercise = "06"
+why = "is happy if both could have seen the same"
+old = "same_description(Value1, Value2),"
+new = "\\+ \\+ Value1 = Value2,"
+
+[[mistake]]
+exercise = "06"
+why = "doesn't look at who the other one is talking to"
+old = "agree(['A', 'B', N], Role, Other)"
+new = "agree([N], Role, Other)"
+
+[[mistake]]
+exercise = "06"
+why = "complains before the player is done"
+old = "honest(Role), finished(Role, Play),"
+new = "honest(Role),"
+
+[[mistake]]
+exercise = "06"
+why = "wants the other one to be done as well"
+old = "Other = role(_, You, _, _), agree"
+new = "Other = role(_, You, _, _), finished(Other, Play), agree"
+
+[[mistake]]
+exercise = "06"
+why = "complains about players who called Eve"
+old = "honest(Role), finished(Role, Play),"
+new = "finished(Role, Play),"
+
+[[mistake]]
+exercise = "07"
+why = "lets events happen in any order"
+old = "T in 0..Last, T #>= Now, in_order"
+new = "T in 0..Last, Now #>= 0, in_order"
+
+[[mistake]]
+exercise = "07"
+why = "accepts times in the future"
+old = "X in 0..Last, X #=< T, not_too_old"
+new = "X in 0..Last, not_too_old"
+
+[[mistake]]
+exercise = "07"
+why = "accepts messages that are one minute too old"
+old = "T - X #=< Max, not_too_old"
+new = "T - X #=< Max + 1, not_too_old"
+
+[[mistake]]
+exercise = "07"
+why = "accepts a message of any age"
+old = "T - X #=< Max, not_too_old"
+new = "T #>= X, Max >= 0, not_too_old"
+
+[[mistake]]
+exercise = "07"
+why = "a key that is exactly as old as allowed is already too old"
+old = "Done - Made #> Max."
+new = "Done - Made #>= Max."
+
+[[mistake]]
+exercise = "07"
+why = "measures from the start of the player's run"
+old = "last_time(Trace, Run, T) :- reverse(Trace, Last), once(member(event(Run, T, _), Last))."
+new = "last_time(Trace, Run, T) :- once(member(event(Run, T, _), Trace))."
+
+[[mistake]]
+exercise = "07"
+why = "measures from the first thing that Alice sent, whatever it was"
+old = "    once(( member(event(Maker, T, send(M)), Trace), sub_term(Part, M), Part == Value ))."
+new = "    once(member(event(Maker, T, send(_)), Trace))."
+
+[[mistake]]
+exercise = "07"
+why = "only checks time, and forgets the other claims"
+old = "broken(Claim, Settings, Play, Times) :- fooled(Claim, Play), schedule(Settings, 0, Play, Times).\n"
+new = ""
+
+[[mistake]]
+exercise = "08"
+why = "names the last message that had a piece, and not the first"
+old = "    append(Start, _, Trace), heard(Start"
+new = "    append(Start, Rest, Trace), \\+ Rest = [_, _, _|_], heard(Start"
+
+[[mistake]]
+exercise = "08"
+why = "says that Eve used everything she has"
+old = "( rests_on(Proof, Piece = _), first_read"
+new = "( nonvar(Proof), member(Piece, Pieces), first_read"
+
+[[mistake]]
+exercise = "08"
+why = "lets Eve use what she hears later"
+old = "    replayed(Trace, []),\n"
+new = "    heard(Trace, All), replayed(Trace, All),\n"
+
+[[mistake]]
+exercise = "08"
+why = "doesn't check that Eve has the secret in the end"
+old = "    ( Claim = secret(N, Player) -> heard(Trace, Heard), known_to_eve(N, Player, Roles, Heard) ; true )."
+new = "    nonvar(Claim), nonvar(Roles)."
+
+[[mistake]]
+exercise = "08"
+why = "only finds what the tool misses, and no false alarms"
+old = "    counterexample(3, Items, says_broken(Tool, Claim), slowly(Claim), Steps)."
+new = "    counterexample(3, Items, says_broken(Tool, Claim), slowly(Claim), Steps), slowly(Claim, Steps)."
+
+[[mistake]]
+exercise = "08"
+why = "only finds false alarms, and nothing that the tool misses"
+old = "    counterexample(3, Items, says_broken(Tool, Claim), slowly(Claim), Steps)."
+new = "    counterexample(3, Items, says_broken(Tool, Claim), slowly(Claim), Steps), \\+ slowly(Claim, Steps)."
+
+[[mistake]]
+exercise = "08"
+why = "only tries protocols with a single step"
+old = "    counterexample(3, Items,"
+new = "    counterexample(1, Items,"
+
+[[mistake]]
+exercise = "08"
+why = "the slow attacker only knows one cast"
+old = "    cast(Steps, [], Roles),\n"
+new = "    once(cast(Steps, [], Roles)),\n"

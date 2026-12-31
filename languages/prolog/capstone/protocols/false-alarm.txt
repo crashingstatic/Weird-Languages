@@ -1,0 +1,7 @@
+# Made up. The first attack that milestone 7 finds here isn't real, but there is a real one.
+A -> B: {Nc}pk(B)
+B -> A: Nb
+A -> B: {Na}Nb
+B -> A: {Nc}Nb, Na
+
+A trusts B on Na

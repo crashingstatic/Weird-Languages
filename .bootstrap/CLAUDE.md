@@ -10,8 +10,8 @@ agents: the spec, a brief for each language, skills and prompts.
   rebuild what's already there. Fix or extend the existing files.
 - **v2, Haskell: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. See "Haskell" below.
-- **v3, Prolog: built, except for the capstone.** All 8 aspects (80 exercises) and the student
-  devcontainer exist. The capstone has a brief and a prototype. See "Prolog" below.
+- **v3, Prolog: built.** All 8 aspects (80 exercises), the capstone and the student
+  devcontainer exist. See "Prolog" below.
 
 ## What's in here
 
@@ -36,7 +36,8 @@ agents: the spec, a brief for each language, skills and prompts.
 │   ├── CAPSTONE.md                     # protocol attack finder spec (8 milestones)
 │   ├── gates.py                        # checks each exercise's solution, starter, old way and mistakes
 │   ├── mistakes/                       # wrong answers the tests must reject
-│   └── prototype/                      # working capstone and early drafts; delete once it's built
+│   ├── brute.py                        # an independent attack finder, slow and simple
+│   └── compare.pl                      # compares the capstone's reference with it
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md

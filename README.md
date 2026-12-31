@@ -233,7 +233,7 @@ toolkit doesn't give you.
 |--------|---------------|--------|
 | [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | In progress |
 | [Haskell](languages/haskell/) | Type-driven design, purity, lazy evaluation | Ready |
-| [Prolog](languages/prolog/) | Logic programming: relations, unification, built-in search | Ready, except for its capstone |
+| [Prolog](languages/prolog/) | Logic programming: relations, unification, built-in search | Ready |
 | Others | TBD | TBD |
 
 Modules are self-contained and can be done in any order, but **Clojure first

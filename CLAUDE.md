@@ -11,7 +11,7 @@ is for agents working on the repo.
 |--------|-------|
 | Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
-| Prolog, `languages/prolog/` | Built: 8 aspects, 80 exercises and a student devcontainer. Fix or extend it. Don't rebuild it. The capstone is only designed, in `.bootstrap/prolog/`. |
+| Prolog, `languages/prolog/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 
 ## Read before you work
 
@@ -51,10 +51,13 @@ cd languages/prolog                   # needs SWI-Prolog 11.0.4
 ./check --solution 01                 # the reference solutions; everything passes
 ./check --use-solutions 07/09         # with reference versions of the earlier exercises
 ./ask 01/03                           # ask an exercise questions
+./check --solution capstone           # the capstone's milestones; everything passes
+./check --use-solutions --run capstone/protocols/ns.txt   # the finished tool
 
 python3 .bootstrap/haskell/gates.py 01   # from the repo root: the three checks below
 python3 .bootstrap/haskell/gates.py capstone
 python3 .bootstrap/prolog/gates.py 01    # the three checks, and that the old way fails
+python3 .bootstrap/prolog/gates.py capstone
 ```
 
 For Clojure, `VERIFICATION_CHECKLIST.md` has the commands that test an exercise's

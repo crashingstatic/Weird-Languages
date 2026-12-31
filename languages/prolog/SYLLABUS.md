@@ -1,7 +1,7 @@
 # Prolog Syllabus
 
-8 aspects and 80 exercises. Do them in order, because later aspects import code you wrote in
-earlier ones. The capstone, a tool that finds attacks on security protocols, isn't built yet.
+8 aspects, 80 exercises and a capstone. Do them in order, because later aspects import code you
+wrote in earlier ones.
 
 There's no time estimate, because nobody has worked through this module yet.
 
@@ -123,3 +123,15 @@ end. You'll analyze pointers and games, show that a lock is right, and write an 
 everything.
 
 **Prerequisites:** All earlier aspects.
+
+---
+
+## Capstone: Protocol Breaker
+
+Give it a security protocol, in the notation of a textbook, and it works out how to break it. It
+finds the attack on Needham-Schroeder that was published 17 years after the protocol, in a few
+milliseconds. It never lists the messages that an attacker could send, because it leaves holes in
+them until something depends on one. It has eight milestones, and most of them start from something
+you already wrote.
+
+**Prerequisites:** All 8 aspects.

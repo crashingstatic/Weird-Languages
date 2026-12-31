@@ -76,6 +76,7 @@ not in the container. VS Code shows the container's name at the bottom left.
 ./check 01                      # a whole aspect, summary only
 ./check --use-solutions 02/10   # with the reference version of every earlier exercise
 ./check --solution 01/03        # test the reference solution instead of yours
+./check capstone/3              # one milestone of the capstone
 ```
 
 Every test is a question. If your answer is wrong, you see the question as you'd type it, what the
@@ -83,7 +84,7 @@ right answers are, and what you gave.
 
 Use `--use-solutions` when an exercise builds on an earlier one of yours that isn't working yet.
 
-Each question stops after 5 seconds. "Still running" and "Ran out of memory" usually mean
+Each question stops after 5 seconds (10 in the capstone). "Still running" and "Ran out of memory" usually mean
 that your rules go around in circles. That's normal here, and learning to see why is part of the course.
 
 ### Asking your own questions
@@ -116,7 +117,7 @@ X = spain.
 | 06 | [State the Constraints](06-state-the-constraints/) | 3.3.5 | Ready |
 | 07 | [Programs as Data](07-programs-as-data/) | 4.1, 4.4.4 | Ready |
 | 08 | [Searches That Finish](08-searches-that-finish/) | 4.4.3 | Ready |
-| | Capstone | none | Not built yet |
+| | [Capstone: Protocol Breaker](capstone/) | none | Ready |
 
 Each aspect has 10 exercises. In 01–03 you fill in blanks. In 04–07 you get the names and write
 the rest. In 08–10 you write everything.

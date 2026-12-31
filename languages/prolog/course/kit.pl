@@ -3,7 +3,6 @@
 
 :- use_module(library(lists)).
 :- use_module(library(apply)).
-:- use_module(library(time), [call_with_time_limit/2]).
 :- use_module(library(process), [process_create/3, process_wait/2]).
 :- use_module(library(prolog_code), [pi_head/2]).
 
@@ -13,15 +12,36 @@
 % Collect garbage in this thread. With a second thread for it, Prolog sometimes froze at exit.
 :- set_prolog_gc_thread(false).
 
-seconds(5).                                     % for each question
+% for each question
+seconds(10) :- setting(milestone), !.
+seconds(5).
+
+% within(+Seconds, :Goal): once(Goal), or time_limit_exceeded. library(time) can do this too, but in
+% version 11.0.4, about one in 500 programs that used it froze at exit: its thread can die while it
+% holds a lock. This one has always ended before Prolog does.
+:- meta_predicate within(+, 0).
+:- dynamic running/1.
+within(Seconds, Goal) :-
+    thread_self(Main), flag(kit_limit, Id, Id + 1),
+    setup_call_cleanup(
+        ( assertz(running(Id)), thread_create(watch(Main, Seconds, Id), Watcher) ),
+        once(Goal),
+        sig_atomic(( retractall(running(Id)), thread_send_message(Watcher, done), thread_join(Watcher) )) ).
+watch(Main, Seconds, Id) :-
+    thread_self(Me),
+    (   thread_get_message(Me, done, [timeout(Seconds)]) -> true
+    ;   thread_signal(Main, kit:expired(Id)), thread_get_message(done) ).
+expired(Id) :- ( running(Id) -> throw(time_limit_exceeded) ; true ).
 
 % ---------------------------------------------------------------- finding files
 % exercise(02/09) is exercise 09 of aspect 02. Files import each other by that name.
 % exercise(08/07/programs) is the file programs.pl next to exercise 07.
+% exercise(capstone/2) is milestone 2, and exercise(capstone/examples) is the file capstone/examples.pl.
 
 folder(A/N, Folder) :- folders(A, Folders), member(Folder, Folders), numbered(N, Folder), !.
 
 % The folders of an aspect's exercises, in order.
+folders(capstone, Folders) :- !, root(Root), atom_concat(Root, '/capstone', Capstone), subfolders(Capstone, Folders).
 folders(A, Folders) :-
     root(Root), subfolders(Root, Aspects), member(Aspect, Aspects), numbered(A, Aspect), !,
     atom_concat(Aspect, '/exercises', Exercises), subfolders(Exercises, Folders).
@@ -33,10 +53,11 @@ numbered(N, Folder) :- file_base_name(Folder, Name), two_digits(N, Digits), sub_
 two_digits(N, Text) :- format(atom(Text), "~`0t~d~2|", [N]).
 
 file(E, File) :- setting(file(E, File)), !.
+file(capstone/Name, File) :- atom(Name), !, root(Root), atomic_list_concat([Root, '/capstone/', Name, '.pl'], File).
 file(A/N/Name, File) :- !, folder(A/N, Folder), atomic_list_concat([Folder, /, Name, '.pl'], File).
 file(E, File) :-
     folder(E, Folder),
-    (   setting(use_solutions(Last)), E @=< Last -> Name = '.solutions/solution.pl'
+    (   setting(use_solutions(Last)), ( Last == all ; E @=< Last ) -> Name = '.solutions/solution.pl'
     ;   Name = 'starter.pl' ),
     atomic_list_concat([Folder, /, Name], File).
 
@@ -46,6 +67,9 @@ file(E, File) :-
 user:prolog_load_file(Module:exercise(E), Options) :-
     (   file(E, File) -> load_strictly(Module:File, Options)
     ;   print_message(error, format("There is no exercise ~w.", [E])) ).
+
+% 01/04 or capstone/3, for people to read
+number_of(A/N, Text) :- ( A == capstone -> Text0 = A/N ; two_digits(A, A2), two_digits(N, N2), Text0 = A2/N2 ), format(atom(Text), "~w", [Text0]).
 
 % Warn about names that appear once in a student's rule, but not in a test's questions.
 load_strictly(Module:File, Options) :-
@@ -116,7 +140,7 @@ user:term_expansion(question(Label, Goal, Expected), kit_question(Line, Label, G
 
 result(Goal, Expected, Result) :-
     seconds(Seconds),
-    catch(( call_with_time_limit(Seconds, run(Expected, Goal, Result)) -> true ; Result = [text("Failed.")] ),
+    catch(( within(Seconds, run(Expected, Goal, Result)) -> true ; Result = [text("Failed.")] ),
           Error, explain(Error, Result)),
     abolish_all_tables.
 
@@ -182,22 +206,25 @@ check :-
 check(Args) :-
     options(Args, Target),
     (   Target = _/_ -> check_one(Target)
-    ;   integer(Target) -> check_aspect(Target)
+    ;   ( integer(Target) ; Target == capstone ) -> check_aspect(Target)
+    ;   Target = run(File) -> run(File)
     ;   usage, halt(2) ).
 
 options([], none).
-options(['--use-solutions'|As], T) :- !, options(As, T), ( T = _/_ -> before(T, E), assertz(setting(use_solutions(E))) ; assertz(setting(use_solutions(99/99))) ).
-options(['--solution'|As], T) :- !, options(As, T), assertz(setting(use_solutions(99/99))), assertz(setting(flag('--solution'))).
+options(['--use-solutions'|As], T) :- !, options(As, T), ( T = _/_ -> before(T, E), assertz(setting(use_solutions(E))) ; assertz(setting(use_solutions(all))) ).
+options(['--solution'|As], T) :- !, options(As, T), assertz(setting(use_solutions(all))), assertz(setting(flag('--solution'))).
 options(['--file', F|As], T) :- !, options(As, T), absolute_file_name(F, Abs), assertz(setting(file(T, Abs))).
 options(['--brief'|As], T) :- !, options(As, T), assertz(setting(brief)).
+options(['--run', File], run(File)) :- !.
 options([A], T) :- target(A, T), !.
 options(_, _) :- usage, halt(2).
 before(A/N, A/M) :- M is N-1.
 
-% 01/04, 1/4, 01, or a path to an exercise's folder or to a file in it
+% 01/04, 1/4, 01, capstone/3, capstone, or a path to an exercise's folder or to a file in it
 target(Text, Target) :-
     split_string(Text, "/", "/", Parts0), exclude([P]>>memberchk(P, [".", "exercises", "", "starter.pl", "PROBLEM.md"]), Parts0, Parts),
     maplist(leading_number, Parts, Ns), ( Ns = [A] -> Target = A ; Ns = [A, N], Target = A/N ).
+leading_number("capstone", capstone) :- !.
 leading_number(Part, N) :- split_string(Part, "-", "", [Digits|_]), number_string(N, Digits).
 
 usage :- format(user_error, "Usage:
@@ -206,26 +233,29 @@ usage :- format(user_error, "Usage:
   ./check --use-solutions 02/10   use the reference solution of every earlier exercise
   ./check --solution 01/04        test the reference solution instead of yours
   ./ask 01/04                     load an exercise, and ask it questions
+  ./check capstone/3              test milestone 3 of the capstone
+  ./check --run capstone/protocols/ns.txt   look for attacks, with the finished capstone
 You can also give an exercise's folder, so that tab completion works.~n", []).
 
 testing(E) :- file(E, File0), absolute_file_name(File0, File), assertz(setting(testing(File))).
 
 load(E) :-
+    ( E = capstone/_ -> assertz(setting(milestone)) ; true ),
     folder(E, Folder), !, atom_concat(Folder, '/test.pl', Test), testing(E),
     style_check(-singleton), load_files(test:Test, [silent(true)]).
-load(A/N) :- two_digits(A, A2), two_digits(N, N2), format(user_error, "There is no exercise ~w/~w. Try 01/04.~n", [A2, N2]), halt(2).
+load(E) :- number_of(E, Text), format(user_error, "There is no exercise ~w. Try 01/04.~n", [Text]), halt(2).
 
 check_one(E) :-
     load(E), E = A/N, folder(E, Folder), file_base_name(Folder, Name),
     ( load_error -> format("~nProlog couldn't read the file. Fix the first error above, and run this again.~n"), halt(2) ; true ),
-    ( setting(brief) -> true ; two_digits(A, A2), format("~n~w/~w~n~n", [A2, Name]) ),
+    ( setting(brief) -> true ; aspect(A, A2), format("~n~w/~w~n~n", [A2, Name]) ),
     say_problems,
     findall(Id, clause(test:kit_question(Id, _, _, _, _), true), Ids),
     length(Ids, Total), foldl(check_question, Ids, 0, Passed),
     (   Passed =:= Total, Total > 0 ->
         format("~nAll ~d tests pass.", [Total]),
         atom_concat(Folder, '/.solutions/old-way.pl', Old),
-        ( N > 3, exists_file(Old) -> format(" Now read \"After it passes\" in PROBLEM.md.") ; true ), nl, halt(0)
+        ( A \== capstone, N > 3, exists_file(Old) -> format(" Now read \"After it passes\" in PROBLEM.md.") ; true ), nl, halt(0)
     ;   format("~n~d of ~d tests pass.~n", [Passed, Total]), halt(1) ).
 
 % These warnings wait until the file is loaded, so that rules with a blank don't cause any.
@@ -236,20 +266,23 @@ say_problems :-
     ( once_only(_, _, _) -> nl ; true ),
     say_unwritten.
 
-% The exercise's own predicates by name, and the exercises that it imports by number.
 % The exercise's own predicates by name, and unfinished exercises that it imports by number
 say_unwritten :-
     setting(testing(Own)),
     findall(Text, ( unwritten(M, PI0), module_property(M, file(Own)), shown(PI0, PI), format(atom(Text), "~w", [PI]) ), Texts),
     findall(Text, ( ( unwritten(M, _), module_property(M, file(F)) ; blank(_, F, _) ), F \== Own, numbers(F, Text) ), Others0), sort(Others0, Others),
     (   Others == [] -> true
-    ;   atomic_list_concat(Others, ' and ', Earlier),
+    ;   listed(Others, Earlier),
         format("  This one builds on ~w. Finish that first, or add --use-solutions to borrow the~n  reference solution.~n~n", [Earlier]) ),
     ( Texts == [] -> true ; atomic_list_concat(Texts, ', ', All), format("  Not written yet: ~w~n~n", [All]) ).
 
+listed([A], A) :- !.
+listed([A, B], Text) :- !, format(atom(Text), "~w and ~w", [A, B]).
+listed([A|As], Text) :- length(As, N), format(atom(Text), "~w and ~d other parts", [A, N]).
+
 numbers(File, Text) :-
-    split_string(File, "/", "", Parts), append(_, [Aspect, "exercises", Exercise|_], Parts),
-    leading_number(Aspect, A), leading_number(Exercise, N), two_digits(A, A2), two_digits(N, N2), format(atom(Text), "~w/~w", [A2, N2]).
+    split_string(File, "/", "", Parts), ( append(_, [Aspect, "exercises", Exercise|_], Parts) -> true ; append(_, [Aspect, Exercise|_], Parts), Aspect = "capstone" ),
+    leading_number(Aspect, A), leading_number(Exercise, N), number_of(A/N, Text).
 
 check_question(Id, Passed0, Passed) :-
     test:kit_question(Id, Label, Goal, Expected, Names), !,
@@ -261,26 +294,43 @@ check_question(Id, Passed0, Passed) :-
     flush_output.
 
 check_aspect(A) :-
-    two_digits(A, A2), ( folders(A, Folders) -> true ; format(user_error, "There is no aspect ~w. Try 01.~n", [A2]), halt(2) ),
+    aspect(A, A2), ( folders(A, Folders) -> true ; format(user_error, "There is no aspect ~w. Try 01.~n", [A2]), halt(2) ),
     ( setting(use_solutions(_)) -> Extra0 = ['--use-solutions'] ; Extra0 = [] ), ( setting(flag(F)) -> Extra = [F] ; Extra = Extra0 ),
     foldl(check_folder(A, Extra), Folders, 0, Passed), length(Folders, Total),
-    format("~n~d of ~d exercises pass.~n", [Passed, Total]),
+    ( A == capstone -> What = milestones ; What = exercises ),
+    format("~n~d of ~d ~w pass.~n", [Passed, Total, What]),
     ( Passed =:= Total -> halt(0) ; format("To see why one fails: ./check ~w/<number>~n", [A2]), halt(1) ).
 check_folder(A, Extra, Folder, P0, P) :-
     file_base_name(Folder, Name), leading_number(Name, N), root(Root), atom_concat(Root, '/check', Check),
-    format(atom(Target), "~d/~d", [A, N]), append(['--brief'|Extra], [Target], Args),
+    format(atom(Target), "~w/~d", [A, N]), append(['--brief'|Extra], [Target], Args),
     process_create(Check, Args, [stdout(null), stderr(null), process(Pid)]), process_wait(Pid, Status),
     ( Status == exit(0) -> P is P0+1, Word = pass ; P = P0, Word = 'FAIL' ), format("  ~w  ~w~n", [Word, Name]), flush_output.
+aspect(A, Text) :- ( A == capstone -> Text = A ; two_digits(A, Text) ).
+
+% The capstone's own main program. It uses the student's milestones, or the reference with --use-solutions.
+run(File) :-
+    ( exists_file(File) -> true ; format(user_error, "There is no file ~w.~n", [File]), halt(2) ),
+    assertz(setting(testing(File))),
+    load_files(user:exercise(capstone/main), []),
+    ( load_error -> halt(2) ; true ), say_problems,
+    ( unwritten(_, _) -> halt(2) ; true ),
+    ( user:main(File) -> halt(0) ; halt(1) ).
 
 % ---------------------------------------------------------------- ./ask
+
+% With a milestone come the earlier ones, the given files, and `why` from 07/05.
+load_milestones(Last) :-
+    forall(member(E, [capstone/examples, capstone/plays, 07/05]), load_files(user:exercise(E), [])),
+    forall(between(1, Last, N), load_files(user:exercise(capstone/N), [])),
+    set_prolog_flag(answer_write_options, [quoted(true), portray(true), max_depth(0), spacing(next_argument)]).
 
 ask :-
     current_prolog_flag(argv, Args), options(Args, E),
     ( E = _/_ -> true ; usage, halt(2) ),
     ( file(E, File) -> testing(E) ; load(E) ),
     set_prolog_flag(toplevel_prompt, '?- '),
-    load_files(user:File, []),
+    ( E = capstone/Last -> load_milestones(Last) ; load_files(user:File, []) ),
     folder(E, Folder), atom_concat(Folder, '/programs.pl', Programs), ( exists_file(Programs) -> load_files(user:Programs, []) ; true ),
-    say_problems, assertz(setting(live)), E = A/N, two_digits(A, A2), two_digits(N, N2),
-    forall(( blank(_, File, Line), setting(testing(File)) ), ( blank_text(File, Line, Text), format("~w~n", [Text]) )),
-    format("Loaded ~w/~w. End each question with a dot, and press ; to see the next answer.~nType make. to load your changes, and halt. to leave.~n~n", [A2, N2]).
+    say_problems, assertz(setting(live)), number_of(E, Text),
+    forall(( blank(_, File, Line), setting(testing(File)) ), ( blank_text(File, Line, Blank), format("~w~n", [Blank]) )),
+    format("Loaded ~w. End each question with a dot, and press ; to see the next answer.~nType make. to load your changes, and halt. to leave.~n~n", [Text]).

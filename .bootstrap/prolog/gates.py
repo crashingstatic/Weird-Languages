@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Check the Prolog exercises: python3 .bootstrap/prolog/gates.py 01 [04 07 ...]
+or the capstone:             python3 .bootstrap/prolog/gates.py capstone [03 07 ...]
 
-For each exercise in the aspect, its test must
+For each exercise in the aspect, or each milestone, its test must
   1. pass on the reference solution, which must also load without warnings,
   2. fail on the unmodified starter,
   3. fail on every mistake listed in mistakes/<aspect>.toml, and
-  4. for exercises 04-10, answer at least one question with .solutions/old-way.pl, and
-     reject it on at least one other.
+  4. for exercises 04-10 and milestone 04, answer at least one question with
+     .solutions/old-way.pl, and reject it on at least one other.
 All of these files must load. A test that "fails" because of a typo proves nothing.
 
 It also checks that each exercise folder is complete. Real files are never changed.
@@ -24,6 +25,16 @@ SECTIONS = ["What you're learning", "The problem", "The interface", "Run the tes
 def check(target, file, *options):
     run = subprocess.run(["./check", "--use-solutions", *options, "--file", str(file), target], cwd=COURSE, capture_output=True, text=True, errors="replace")
     return run.returncode, run.stdout + run.stderr
+
+
+def milestone_problems(folder, number):
+    for name in ["starter.pl", "test.pl", ".solutions/solution.pl"] + [".solutions/old-way.pl"] * (number == "04"):
+        if not (folder / name).exists():
+            yield f"{name} is missing"
+    readme = (COURSE / "capstone/README.md").read_text()
+    for text in (f"\n### Milestone {int(number)}: ", f"({folder.name}/starter.pl)"):
+        if text not in readme:
+            yield f"README.md: this is missing: {text.strip()}"
 
 
 def folder_problems(folder, aspect, number):
@@ -50,12 +61,14 @@ def main():
     mistakes = tomllib.loads((HERE / "mistakes" / f"{aspect}.toml").read_text())["mistake"]
     work = tempfile.TemporaryDirectory()
     jobs = []
-    for folder in sorted(COURSE.glob(f"{aspect}-*/exercises/[0-9][0-9]-*")):
+    folders = "capstone/[0-9][0-9]-*" if aspect == "capstone" else f"{aspect}-*/exercises/[0-9][0-9]-*"
+    for folder in sorted(COURSE.glob(folders)):
         number = folder.name[:2]
         if only and number not in only:
             continue
         target = f"{aspect}/{number}"
-        problems = list(folder_problems(folder, aspect, number))
+        milestone = aspect == "capstone"
+        problems = list(milestone_problems(folder, number) if milestone else folder_problems(folder, aspect, number))
         jobs += [(folder.name, problem, lambda: (False, "")) for problem in problems]
         if any("missing" in p for p in problems):
             continue
@@ -76,7 +89,7 @@ def main():
 
         jobs.append((folder.name, "solution passes, without warnings", solution_gate))
         jobs.append((folder.name, "starter fails", starter_gate))
-        if int(number) > 3:
+        if number == "04" if milestone else int(number) > 3:
             jobs.append((folder.name, "old way answers something, and fails", old_gate))
         own = [m for m in mistakes if m["exercise"] == number]
         if not own:

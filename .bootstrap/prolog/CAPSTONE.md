@@ -1,6 +1,8 @@
 # Prolog Capstone — Protocol Breaker
 
-**Status: designed, with a working prototype in `prototype/`. Not built yet.**
+**Status: built, in `languages/prolog/capstone/`.** This is the brief it was written from, with
+what we learned on the way. Where this file and the capstone disagree, the capstone is right.
+Check it with `python3 .bootstrap/prolog/gates.py capstone`.
 
 Give the tool a security protocol, written the way textbooks write them, and say what it's
 supposed to guarantee. The tool looks for a way that an attacker can break the guarantee,
@@ -27,7 +29,7 @@ BROKEN: secret Nb of B
 Alice starts an honest conversation with Eve. Eve uses it to convince Bob that he's
 talking to Alice, and she learns Bob's secret. Nobody's encryption is broken. The protocol was
 published in 1978 and had been "proved" correct. Gavin Lowe published this attack in 1995. The
-prototype finds it in about 20,000 steps of work, a few milliseconds.
+tool finds it in about 10,000 steps of work, a few milliseconds.
 
 ## Why this capstone
 
@@ -62,7 +64,7 @@ there before any code is written.
 
 ## What it finds
 
-Every row comes from running the prototype.
+Every row comes from running the tool.
 
 | Protocol | Result | The mistake |
 |----------|--------|-------------|
@@ -92,14 +94,14 @@ box, and a key opens it.
 
 ## The 8 milestones
 
-Each has its own tests and can be run separately. Line counts are the prototype's.
+Each has its own tests and can be run separately. The reference has about 270 lines of code.
 
 ### Milestone 1 — Load a protocol
 
 Turn a file into steps, claims and settings. Reject files with a claim about a name
 that never appears, or an unknown player, and name it. *Uses 05/10.*
 
-### Milestone 2 — What each player sees (19 lines)
+### Milestone 2 — What each player sees
 
 Turn the shared story into one script per player: what it sends, and what it accepts. A
 value it can't know yet is a hole. A part that it can't open is a hole too, but it's passed on
@@ -108,13 +110,14 @@ unchanged later. *Uses 02/09, 02/10.*
 Tests compare whole scripts. In Otway-Rees, Bob must forward Alice's sealed part without
 looking inside. No attack in the examples depends on this, so test it directly.
 
-### Milestone 3 — What Eve can do (18 lines)
+### Milestone 3 — What Eve can do
 
-Extend 04/10 to the full notation: public keys, shared keys, leaked messages, and keys that
-are themselves made of several parts. A key still unknown to a player was chosen by Eve, so she
-can open what's locked with it. *Uses 04/10.*
+Extend 04/10 to the full notation: public keys, shared keys, and keys that are themselves made of
+several parts. A key still unknown to a player was chosen by Eve, so she can open what's locked
+with it. Then throw away what she could make from the rest. Otherwise the search finds each play
+many times. *Uses 04/10.*
 
-### Milestone 4 — Decide as late as possible (12 lines)
+### Milestone 4 — Decide as late as possible
 
 Given messages that Eve must produce, find what the holes could be, and leave open whatever
 doesn't matter. This is the heart of the tool. *Uses 07/10.*
@@ -122,7 +125,7 @@ doesn't matter. This is the heart of the tool. *Uses 07/10.*
 Tests: a message with only holes stays open. One with a sealed part can only be a replay. Every
 way to do it is found, not just the first.
 
-### Milestone 5 — Find an attack (24 lines)
+### Milestone 5 — Find an attack
 
 Try every order in which the players can receive messages, with the fewest messages first,
 and check the claim `secret`. Players send as soon as they can, because that never hurts Eve.
@@ -131,7 +134,7 @@ and check the claim `secret`. Players send as soon as they can, because that nev
 Tests cover both Needham-Schroeder versions and check the *length* of the attack. With some
 planted bugs, Eve still wins, but in five messages instead of two.
 
-### Milestone 6 — Who are you talking to? (part of 33 lines)
+### Milestone 6 — Who are you talking to?
 
 `B trusts A on Nb` means: if Bob finishes, believing he's talking to Alice, then Alice really
 was talking to Bob, with the same `Nb`. Compare with "identical", not "could be equal".
@@ -139,11 +142,11 @@ Otherwise a hole hides the attack. *Uses 02/07, 04/05.*
 
 ### Milestone 7 — Time
 
-Give every event a time, and check `recent`. The answer includes a schedule: the frog's attack
-takes 11 minutes and three visits to the server. With two visits, no attack is found.
-*Uses 06/10.*
+Put constraints on the times, and check `recent`. The search in milestone 5 knows nothing about
+time: timestamps are ordinary holes there. The answer includes a schedule: the frog's attack takes
+11 minutes and three visits to the server. With two visits, no attack is found. *Uses 06/10.*
 
-### Milestone 8 — Explain it, and earn trust (35 lines)
+### Milestone 8 — Explain it, and earn trust
 
 For each message a player accepts, say what Eve used to make it. Then check the tool in two
 ways: *Uses 07/05, 08/09, 08/10.*
@@ -160,21 +163,30 @@ person that Alice calls, plus as many servers as the file asks for. It assumes t
 is perfect. An attack that needs more runs is missed. The README must say this next to
 the first example, and milestone 8's report should state what was searched.
 
-## What the prototype showed
+## What building it showed
 
-`prototype/finder.pl` is about 180 lines. See `prototype/README.md` to run it.
+A prototype came first. It's in the git history, in `.bootstrap/prolog/prototype/`.
 
 - **It agrees with an independent check.** `brute.py` is written in Python, shares no code with
-  it and tries concrete messages. On 3,100 random protocols, both gave the same verdict every
-  time, and every attack passed the replay.
-- **That comparison found a gap in the definition.** On the first 1,600 protocols there
-  were six differences, all from one question: is a value that Bob *received* his secret before he
-  finishes? Now it counts only once he does.
-- **The tests must be varied.** Of 16 planted bugs, the example protocols catch 9 by their
-  verdict and 2 more by the attack's length. Comparing 1,400 random protocols catches another
-  4, but forwarding a sealed part differs on only one of them, and without the occurs check a
-  search never ends. Test both directly, in milestones 2 and 4. The last bug, events out of
-  order, needs a direct test in milestone 7.
+  the reference and tries concrete messages. `compare.pl` runs both. In the last round they gave
+  the same verdict on 3,496 random protocols, and every attack passed the replay.
+- **Both sides of that comparison were wrong once.** Early on, it found a gap in the definition: is
+  a value that Bob *received* his secret before he finishes? Now it counts only once he does. Later,
+  two protocols out of about 12,000 differed, and `brute.py` was the one that had missed an attack.
+  Look at a difference by hand before you change either side.
+- **An attack can be a false alarm.** Milestone 3 assumes that Eve can open a box if its key is a
+  hole, since she chose the key. If the hole turns out to be `pk(bob)` later, she can't. The replay
+  in milestone 8 catches this, and `main.pl` goes on to the next attack. The random protocols
+  never showed it. `protocols/false-alarm.txt` does.
+- **Duplicates cost more than anything else.** If Eve has two ways to make the same message,
+  everything after it is searched twice. Leaving out what she can make herself took `frog.txt` from
+  41 million steps of work to 0.7 million.
+- **`clause/2` ignores the occurs check.** So milestone 4's rules can build a term that contains
+  itself, even with the flag on, and then a search hangs so hard that its time limit doesn't stop
+  it. `has` is given for that reason.
+- **The tests must be varied.** Of 16 bugs planted in the prototype, the example protocols caught 9
+  by their verdict and 2 more by the attack's length. A sealed part that's forwarded, the
+  occurs check and events out of order each need a direct test.
 - **Names must not carry meaning.** Timestamps were first "any name starting with T", so a
   secret called `Text` was reported as broken. That's why there's `now`.
 - **Small numbers matter.** See the note about domains in `ASPECTS.md`.
@@ -182,7 +194,7 @@ the first example, and milestone 8's report should state what was searched.
 ## Tests
 
 One test file per milestone. All must pass on the reference and fail on the starter. The
-slowest prototype example takes about a second, so a 10-second limit leaves room.
+slowest milestone takes about a second in all, so 10 seconds for each question leave room.
 
 The student's own code from the aspects is used by default. `--use-solutions` swaps in
 the reference versions.
