@@ -7,7 +7,7 @@
 :- use_module(library(process), [process_create/3, process_wait/2]).
 :- use_module(library(prolog_code), [pi_head/2]).
 
-:- dynamic root/1, setting/1, blank_directive/1, load_error/0, unwritten/1, once_only/3, grammar_rule/2.
+:- dynamic root/1, setting/1, blank/3, load_error/0, unwritten/2, once_only/3, grammar_rule/2.
 :- prolog_load_context(directory, Here), file_directory_name(Here, Root), assertz(root(Root)).
 
 % Collect garbage in this thread. With a second thread for it, Prolog sometimes froze at exit.
@@ -17,6 +17,7 @@ seconds(5).                                     % for each question
 
 % ---------------------------------------------------------------- finding files
 % exercise(02/09) is exercise 09 of aspect 02. Files import each other by that name.
+% exercise(08/07/programs) is the file programs.pl next to exercise 07.
 
 folder(A/N, Folder) :- folders(A, Folders), member(Folder, Folders), numbered(N, Folder), !.
 
@@ -32,6 +33,7 @@ numbered(N, Folder) :- file_base_name(Folder, Name), two_digits(N, Digits), sub_
 two_digits(N, Text) :- format(atom(Text), "~`0t~d~2|", [N]).
 
 file(E, File) :- setting(file(E, File)), !.
+file(A/N/Name, File) :- !, folder(A/N, Folder), atomic_list_concat([Folder, /, Name, '.pl'], File).
 file(E, File) :-
     folder(E, Folder),
     (   setting(use_solutions(Last)), E @=< Last -> Name = '.solutions/solution.pl'
@@ -60,8 +62,9 @@ load_strictly(Module:File, Options) :-
 user:term_expansion(Term, New) :-
     prolog_load_context(variable_names, Names), memberchk('___'=_, Names),
     source_location(File, Line), retractall(kit:once_only(File, Line, _)),
-    (   Term = (:- _) -> assertz(kit:blank_directive(Line)), New = []
-    ;   kit:head(Term, Name, Arity), functor(Head, Name, Arity), New = (Head :- throw(blank_left(Line))) ).
+    (   Term = (:- _) -> assertz(kit:blank(directive, File, Line)), New = []
+    ;   assertz(kit:blank(rule, File, Line)),
+        kit:head(Term, Name, Arity), functor(Head, Name, Arity), New = (Head :- throw(blank_left(File, Line))) ).
 
 head((H, _ --> _), N, A) :- !, functor(H, N, A0), A is A0+2.
 head((H --> _), N, A) :- !, functor(H, N, A0), A is A0+2.
@@ -81,16 +84,20 @@ grammar(_).
 shown(Name/A, Name//A2) :- A2 is A-2, grammar_rule(Name, A2), !.
 shown(PI, PI).
 
-prolog:message(blank_left(Line)) --> ["There's still a blank (___) on line ~d."-[Line]].
+prolog:message(blank_left(File, Line)) --> { kit:blank_text(File, Line, Text) }, [Text-[]].
+
+blank_text(File, Line, Text) :-
+    ( numbers(File, Exercise), \+ setting(testing(File)) -> format(atom(Text), "There's still a blank (___) in ~w, on line ~d.", [Exercise, Line])
+    ; format(atom(Text), "There's still a blank (___) on line ~d.", [Line]) ).
 
 % ---------------------------------------------------------------- messages while loading
 
-user:message_hook(error(undefined_export(_, PI), _), _, _) :- !, kit:not_written(PI).
-user:message_hook(undefined_export(_, PI), _, _) :- !, kit:not_written(PI).
+user:message_hook(error(undefined_export(M, PI), _), _, _) :- !, kit:not_written(M, PI).
+user:message_hook(undefined_export(M, PI), _, _) :- !, kit:not_written(M, PI).
 user:message_hook(_, error, _) :- assertz(kit:load_error), fail.
 user:message_hook(singletons(_, Names), _, _) :- \+ kit:setting(live), source_location(File, Line), assertz(kit:once_only(File, Line, Names)).
 
-not_written(PI) :- assertz(unwritten(PI)).
+not_written(M, PI) :- assertz(unwritten(M, PI)).
 
 % ---------------------------------------------------------------- the tests
 % A test file holds facts: question(Label, Goal, Expected). Expected is one of
@@ -141,7 +148,7 @@ compare_answers(Want, Got, Result) :-
 without(X, Xs, Ys) :- ( select(Y, Xs, Ys0), Y =@= X -> Ys = Ys0 ; Ys = Xs ).
 
 explain(time_limit_exceeded, [format("Still running after ~d seconds, so it may never end.", [S])]) :- !, seconds(S).
-explain(blank_left(Line), [format("There's still a blank (___) on line ~d.", [Line])]) :- !.
+explain(blank_left(File, Line), [text(Text)]) :- !, blank_text(File, Line, Text).
 explain(error(resource_error(_), _), [text("Ran out of memory. That usually means endless recursion.")]) :- !.
 explain(error(existence_error(procedure, PI0), _), [format("~q isn't defined.", [PI])]) :- !, strip_module(PI0, _, PI1), shown(PI1, PI).
 explain(Error, [message(Error)]).
@@ -168,7 +175,9 @@ text(T, Short) :-
 
 % ---------------------------------------------------------------- ./check
 
-check :- current_prolog_flag(argv, Args), catch(check(Args), error(E, C), ( print_message(error, error(E, C)), halt(2) )).
+check :-
+    current_prolog_flag(argv, Args),
+    catch(check(Args), error(E, C), ( E = io_error(write, _) -> halt(2) ; print_message(error, error(E, C)), halt(2) )).
 
 check(Args) :-
     options(Args, Target),
@@ -199,8 +208,10 @@ usage :- format(user_error, "Usage:
   ./ask 01/04                     load an exercise, and ask it questions
 You can also give an exercise's folder, so that tab completion works.~n", []).
 
+testing(E) :- file(E, File0), absolute_file_name(File0, File), assertz(setting(testing(File))).
+
 load(E) :-
-    folder(E, Folder), !, atom_concat(Folder, '/test.pl', Test),
+    folder(E, Folder), !, atom_concat(Folder, '/test.pl', Test), testing(E),
     style_check(-singleton), load_files(test:Test, [silent(true)]).
 load(A/N) :- two_digits(A, A2), two_digits(N, N2), format(user_error, "There is no exercise ~w/~w. Try 01/04.~n", [A2, N2]), halt(2).
 
@@ -225,13 +236,24 @@ say_problems :-
     ( once_only(_, _, _) -> nl ; true ),
     say_unwritten.
 
+% The exercise's own predicates by name, and the exercises that it imports by number.
+% The exercise's own predicates by name, and unfinished exercises that it imports by number
 say_unwritten :-
-    findall(Text, ( unwritten(PI0), shown(PI0, PI), format(atom(Text), "~w", [PI]) ), Texts),
+    setting(testing(Own)),
+    findall(Text, ( unwritten(M, PI0), module_property(M, file(Own)), shown(PI0, PI), format(atom(Text), "~w", [PI]) ), Texts),
+    findall(Text, ( ( unwritten(M, _), module_property(M, file(F)) ; blank(_, F, _) ), F \== Own, numbers(F, Text) ), Others0), sort(Others0, Others),
+    (   Others == [] -> true
+    ;   atomic_list_concat(Others, ' and ', Earlier),
+        format("  This one builds on ~w. Finish that first, or add --use-solutions to borrow the~n  reference solution.~n~n", [Earlier]) ),
     ( Texts == [] -> true ; atomic_list_concat(Texts, ', ', All), format("  Not written yet: ~w~n~n", [All]) ).
+
+numbers(File, Text) :-
+    split_string(File, "/", "", Parts), append(_, [Aspect, "exercises", Exercise|_], Parts),
+    leading_number(Aspect, A), leading_number(Exercise, N), two_digits(A, A2), two_digits(N, N2), format(atom(Text), "~w/~w", [A2, N2]).
 
 check_question(Id, Passed0, Passed) :-
     test:kit_question(Id, Label, Goal, Expected, Names), !,
-    (   blank_directive(Line) -> Result = [format("There's still a blank (___) on line ~d.", [Line])]
+    (   blank(directive, File, Line) -> blank_text(File, Line, Text), Result = [text(Text)]
     ;   copy_term(Goal-Expected, G-E), result(G, E, Result) ),
     (   Result == [] -> format("  pass  ~w~n", [Label]), Passed is Passed0+1
     ;   format("  FAIL  ~w~n", [Label]), show(Names, Goal, Expected), maplist(line, Result), Passed = Passed0,
@@ -255,10 +277,10 @@ check_folder(A, Extra, Folder, P0, P) :-
 ask :-
     current_prolog_flag(argv, Args), options(Args, E),
     ( E = _/_ -> true ; usage, halt(2) ),
-    ( file(E, File) -> true ; load(E) ),
+    ( file(E, File) -> testing(E) ; load(E) ),
     set_prolog_flag(toplevel_prompt, '?- '),
     load_files(user:File, []),
     folder(E, Folder), atom_concat(Folder, '/programs.pl', Programs), ( exists_file(Programs) -> load_files(user:Programs, []) ; true ),
     say_problems, assertz(setting(live)), E = A/N, two_digits(A, A2), two_digits(N, N2),
-    forall(blank_directive(Line), format("There's still a blank (___) on line ~d.~n", [Line])),
+    forall(( blank(_, File, Line), setting(testing(File)) ), ( blank_text(File, Line, Text), format("~w~n", [Text]) )),
     format("Loaded ~w/~w. End each question with a dot, and press ; to see the next answer.~nType make. to load your changes, and halt. to leave.~n~n", [A2, N2]).

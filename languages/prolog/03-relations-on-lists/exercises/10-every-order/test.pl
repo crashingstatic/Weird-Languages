@@ -7,7 +7,8 @@ count(Threads, N) :- findall(x, every_order(Threads, _), Xs), length(Xs, N).
 % Three threads of eight steps, and a log in which they take turns.
 long_threads([[a1, a2, a3, a4, a5, a6, a7, a8], [b1, b2, b3, b4, b5, b6, b7, b8],
               [c1, c2, c3, c4, c5, c6, c7, c8]]).
-long_log([a1, b1, c1, a2, b2, c2, a3, b3, c3, a4, b4, c4, a5, b5, c5, a6, b6, c6, a7, b7, c7, a8, b8, c8]).
+long_log([a1, b1, c1, a2, b2, c2, a3, b3, c3, a4, b4, c4,
+          a5, b5, c5, a6, b6, c6, a7, b7, c7, a8, b8, c8]).
 
 question("In which orders can [a, b] and [c] run?", every_order([[a, b], [c]], O),
          set(O, [[a, b, c], [a, c, b], [c, a, b]])).

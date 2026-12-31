@@ -1,7 +1,9 @@
 :- module(a05_assembler_and_back, [program//1, starting_at/3]).
 
 % The old way: look at the byte, and decide.
-program(Is, Bytes, Rest) :- ( Bytes == [] -> Is = [], Rest = [] ; decode(Bytes, I, Bytes1), Is = [I|Is1], program(Is1, Bytes1, Rest) ).
+program(Is, Bytes, Rest) :-
+    (   Bytes == [] -> Is = [], Rest = []
+    ;   decode(Bytes, I, Bytes1), Is = [I|Is1], program(Is1, Bytes1, Rest) ).
 
 decode([Byte|Bytes], I, Rest) :-
     (   Byte == 0x90 -> I = nop, Rest = Bytes

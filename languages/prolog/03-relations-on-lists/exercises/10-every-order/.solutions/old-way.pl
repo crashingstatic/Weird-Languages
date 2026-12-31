@@ -8,7 +8,8 @@ every_order(Threads, Order) :- all_orders(Threads, Orders), member(Order, Orders
 
 all_orders(Threads, Orders) :-
     (   exclude(==([]), Threads, []) -> Orders = [[]]
-    ;   findall([Step|Order], ( next_step(Threads, Step, Rest), all_orders(Rest, Os), member(Order, Os) ),
+    ;   findall([Step|Order],
+                ( next_step(Threads, Step, Rest), all_orders(Rest, Os), member(Order, Os) ),
                 Orders) ).
 
 balance(Order, Start, End) :- balance(Order, [], Start, End).

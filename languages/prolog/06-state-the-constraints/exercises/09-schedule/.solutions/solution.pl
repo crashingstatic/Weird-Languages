@@ -15,7 +15,8 @@ plan(Jobs, Machines, Starts, End) :-
 
 % Each job starts at 0 or later, and is done by the End.
 tasks([], _, [], [], []).
-tasks([job(Name, Hours, _)|Jobs], End, [Name-Start|Starts], [task(Start, Hours, Stop, 1, _)|Tasks], [Start|Times]) :-
+tasks([job(Name, Hours, _)|Jobs], End, [Name-Start|Starts],
+      [task(Start, Hours, Stop, 1, _)|Tasks], [Start|Times]) :-
     Start #>= 0, Stop #= Start + Hours, Stop #=< End,
     tasks(Jobs, End, Starts, Tasks, Times).
 
