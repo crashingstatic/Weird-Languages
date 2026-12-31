@@ -81,5 +81,9 @@ Clojure-specific parts of the spec.
 Its theme is a contrast with Haskell: Haskell declares what values are, and Prolog declares
 what relations hold. Six exercises marked `[contrast]` make that concrete. Like Haskell's,
 `prolog/ASPECTS.md` has authoring rules that replace the Clojure-specific parts of the spec.
-Read its notes on time limits, blanks and names first. Each one describes a way for a test
-to pass or hang when it shouldn't.
+Read its notes on time limits, blanks, names and `==` first. Each one describes a way for a
+test to pass or hang when it shouldn't.
+
+Prolog has a fourth check for every T2 and T3 exercise: a good solution in the style that
+students already know (`old-way.pl`) must answer the ordinary question and still fail the test.
+That's how the module makes them think differently instead of only showing them how.

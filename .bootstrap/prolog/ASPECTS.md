@@ -1,6 +1,7 @@
 # Prolog Aspects
 
-**Status: designed and prototyped. No exercises are written yet.**
+**Status: designed and prototyped, and revised once after the human's review. No exercises are
+written yet.**
 
 This is the brief for the Prolog module: what it teaches, why Prolog, and the 80
 exercises in order. The capstone has its own brief in `CAPSTONE.md`. The code in
@@ -49,11 +50,13 @@ what the problem costs in a language the student knows, then asks for the Prolog
 | Problem | Why it is hard elsewhere | What makes it easy here | Exercise |
 |---------|--------------------------|-------------------------|----------|
 | Infer types, or write a program that has a given type | A unification engine, then a separate search | Three typing rules, run in either direction | 02/08, 07/09 |
-| Parse *and* print a format, or assemble *and* disassemble | Two programs that drift apart | One grammar | 05/05, 05/08 |
-| Turn a checker into a generator (serial keys, check digits, sizes that wrap) | Work out the inverse by hand, or loop over everything | Ask the checker what it would accept | 06/03, 06/07, 06/08 |
+| Parse, print *and* autocomplete a format | Three programs that drift apart | One grammar | 05/04, 05/05, 05/08 |
+| Use a value before it exists (forward jumps, a street you only have clues about) | Two passes, or fix-up lists | Leave a hole. It fills in everywhere at once. | 02/04, 03/06, 03/09 |
+| Turn a checker into a generator (serial keys, check digits) | Work out the inverse by hand, or loop over everything | Ask the checker what it would accept | 06/03, 06/07 |
+| Find the rule behind some examples, and the next question to ask | Guess, test, repeat | Put the holes in the *rule* | 06/08 |
 | Solve puzzles and schedules | Write the search and the pruning | State the constraints and ask | 06/05, 06/09 |
 | Explain an answer, or find the rule that's wrong | Instrument the code | A Prolog interpreter is three clauses, so change that instead | 07/05, 07/08 |
-| Analyze things that go in circles (networks, call graphs, pointers) | Worklists and visited sets | One `:- table` line | 08/01, 08/06 |
+| Analyze things that go in circles (maps, games, pointers) | Worklists and visited sets | One `:- table` line | 08/01, 08/05, 08/06 |
 | Check every order in which threads can run | A model checker | "Every order" is a relation | 03/10, 08/07 |
 | Reason about an attacker who can send anything | You can't list every message | Leave a hole, and fill it only when something needs it | capstone |
 
@@ -74,6 +77,20 @@ Say this plainly in the module. There are no types, so a misspelled name quietly
 couldn't prove it", not "it's false" (04/05). Ordinary arithmetic only runs one way
 (03/05). Cuts can make a definition wrong for questions its author didn't think of (04/07).
 And it's a poor choice for programs that are mostly number crunching or input and output.
+
+### Making the old way fail
+
+The point of this module is to make engineers think in a way they haven't before. Prolog
+alone doesn't do that. Someone with the habit of functions will write a function with an extra
+output argument, watch it work, and miss everything above.
+
+So the tests must refuse it. **For every T2 and T3 exercise, a good solution in the style the
+student already knows must fail.** The test asks a question that this style can't answer: the
+same relation with the hole somewhere else, a value used before it's known, or an answer
+within a limited amount of work. The tables below name the habit and the question for each one.
+
+Security appears because it's full of such questions, but it's only a setting. About a dozen
+of the 80 exercises use it, and none needs any background.
 
 ---
 
@@ -139,6 +156,12 @@ reference versions of every earlier exercise.
 
 ## The aspects
 
+After each aspect's exercises, a table lists the **first instinct** for every T2 and T3
+exercise: what an experienced C or Java developer would write. The last column is the question
+in the test that this instinct can't answer. ✔ means both versions were written, and the same
+test accepted one and rejected the other (`prototype/ideas/habits.pl`). T1 exercises only teach
+notation, so they have no row.
+
 ---
 
 ## Aspect 01 — Facts, Rules and Queries
@@ -151,23 +174,34 @@ fill them, so one rule answers many questions.
 **Vocabulary:** fact, rule, query, predicate, `name/2`, atom, variable, `_`, `,`, `;`,
 `dif/2`.
 
-1. **[T1] first-facts** — Fill in facts about who may log in where. Then ask with the hole in
-   a different place each time.
+1. **[T1] first-facts** — Fill in facts about who teaches what. Then ask with the hole in a
+   different place each time.
 2. **[T1] first-rule** — Fill in a rule whose two conditions share a variable.
 3. **[T1] either-way** — Add a second rule for the same predicate. Both are tried.
 4. **[T2] who-can-read [payoff]** — Users, groups and files. One rule answers "can Ann read
    it?", "who can?" and "what can Ann read?".
-5. **[T2] shared-passwords** — Find accounts with the same password hash. Without `dif`,
-   every account matches itself.
-6. **[T2] reachable** — One hop, two hops, then any number, on a network with no cycles.
+5. **[T2] shared-birthdays** — Find pairs of people born on the same day. Without `dif`,
+   everyone matches themselves.
+6. **[T2] reachable** — One flight, two flights, then any number, on a map with no round
+   trips.
 7. **[T2] order-matters** — Correct rules that never finish. Reorder them until every
-   question ends. A cycle in the network still defeats them, until 08/01.
+   question ends. A round trip still defeats them, until 08/01.
 8. **[T3] org-chart** — Design facts and rules for managers, teams and shared bosses, given
    only the questions.
-9. **[T3] nobody-checks-names [contrast]** — Misspell a user, and the answer is a calm
+9. **[T3] nobody-checks-names [contrast]** — Misspell a name, and the answer is a calm
    `false`. Write `problem/1`, which lists facts that mention things that don't exist.
-10. **[T3] attack-paths [payoff]** — Hosts, open services, known holes and stored
-    credentials. Which machines can an attacker take over, and starting from where?
+10. **[T3] attack-paths [payoff]** — Machines, the programs they run, known holes and stored
+    passwords. Which machines can an intruder take over, and starting from where?
+
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | A function for each question | Tests ask one predicate, with the hole in three places |
+| 05 | Rule out "the same person" first, with `\=` | "Which pairs?", since two holes could still be equal ✔ |
+| 06 | A loop with a fixed number of hops | A longer trip, and "from where can I get to X?" |
+| 07 | The order of conditions is only style | Anything: it never ends |
+| 08 | Write each answer down as a fact | The same questions after the test hires someone |
+| 09 | Wait for an error about the typo | Which facts are wrong? |
+| 10 | A graph search with a queue and a visited set | "Where would an intruder have to start?" |
 
 ---
 
@@ -180,18 +214,19 @@ holes on either side.
 type checkers use.
 **Prerequisites:** Aspect 01.
 **Vocabulary:** term, compound term, functor, hole (unbound variable), unify, `=`, `is`,
-`==`, `@<`, `copy_term/2`, occurs check.
+`==`, `copy_term/2`, occurs check.
 
 1. **[T1] fill-the-holes** — Fill in terms so that each pair unifies.
 2. **[T1] equals-is-not-assignment** — `X = 1 + 2` and `X is 1 + 2` give different answers.
    Fill in which one each line needs.
 3. **[T1] take-apart-and-build** — One clause that both reads a line's end points and draws
    vertical lines.
-4. **[T2] self-filling-dictionary [payoff]** — Look up a key in a tree with holes. If the
-   key is missing, the lookup *adds* it.
+4. **[T2] self-filling-dictionary [payoff]** — Look up a name that isn't there yet, and get a
+   hole. When someone adds the value later, *your* copy of the answer fills in.
 5. **[T2] counting-with-terms** — Numbers as `s(s(z))`. One definition adds, subtracts and
    lists every way to split a number.
-6. **[T2] derivative** — Symbolic derivatives (SICP 2.3.2), with one clause per rule.
+6. **[T2] circuits-backward [payoff]** — Describe AND, OR and XOR as tables of facts, and wire
+   up an adder. Then give it the sum and ask for an input. You have built subtraction.
 7. **[T2] same-or-could-be** — "Is identical", "could become equal" and "must differ" are
    three questions. Fix a rule that asks the wrong one and quietly fills a hole.
 8. **[T3] infer-types [payoff]** — Types for variables, functions and calls: three rules.
@@ -201,13 +236,23 @@ type checkers use.
 10. **[T3] fresh-copies [core]** — Two runs of one script, each with its own holes and its
     own secrets. *Uses 09.*
 
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | A missing key gives `null` | What was the value you handed me before it was known? ✔ |
+| 05 | Add with a loop, and write subtraction separately | All pairs that add up to 3 |
+| 06 | Compute each gate's output | Which input gives this output? ✔ |
+| 07 | `=` is a harmless comparison | Is the hole still a hole afterward? ✔ |
+| 08 | Compute a type from the argument types | A function whose argument type nobody states |
+| 09 | Check the fields you expect, and trust the rest | What else would Bob accept? |
+| 10 | Reuse the template | Two runs with different values ✔ |
+
 ---
 
 ## Aspect 03 — Relations on Lists
 
 **SICP:** 2.2, 3.3.2
-**Big idea:** Recursion on lists is familiar. What's new is that the finished definition
-runs in directions you didn't plan.
+**Big idea:** Recursion on lists is familiar. What's new is that a finished definition runs in
+directions you didn't plan, and that a list can be used before it's complete.
 **Why it matters:** Most Prolog programs are list relations, and knowing which directions
 end is the main skill.
 **Prerequisites:** Aspects 01–02.
@@ -219,17 +264,28 @@ end is the main skill.
    uses of 02.
 4. **[T2] split-or-join** — One relation that splits text at a separator and joins it
    again. *Uses 02.*
-5. **[T2] one-way-arithmetic** — Length and sum with `is`. They work forward and raise an error
-   or loop backward. Aspect 06 fixes this.
-6. **[T2] reverse-twice** — The obvious version, then a fast one with an accumulator. Then
-   find out which directions still end.
+5. **[T2] one-way-arithmetic** — Length and sum with `is`. They work forward. Backward, they
+   raise an error or never end. Find out which questions are safe. Aspect 06 fixes this.
+6. **[T2] labels-before-they-exist [payoff]** — Translate a program whose jumps point to lines
+   you haven't reached. The address is a hole until you get there. When you're done, the same
+   code is also a disassembler, and it links each jump to its target.
 7. **[T2] lists-with-a-hole** — A queue that adds at the end in constant time, because the
    end is a hole (SICP 3.3.2).
 8. **[T3] groups** — `[a,a,b]` and `[[a,a],[b]]`, related in both directions.
-9. **[T3] sorted-by-definition** — A sorted list is a permutation that's in order. Write that,
-   watch it work on 5 items and stall on 12, and then write insertion sort.
+9. **[T3] street-of-holes [payoff]** — Five houses and fourteen clues. Start with a street made
+   entirely of holes, and let each clue fill some in. *Uses 01, 03.*
 10. **[T3] every-order [core] [payoff]** — Every way to interleave several threads' steps.
     Find the orders that lose money from a bank account, and check whether a log is possible.
+
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | One function to split, and one to join | Join, asked of the splitter ✔ |
+| 05 | It works forward, so it's done | Which lists have length 3? It must say it can't, not run forever |
+| 06 | A table of labels first, then a second pass | Is there a program that jumps to line 9 of 2? It searches forever ✔ |
+| 07 | Copy the list to add at the end | 2,000 additions within a work limit ✔ |
+| 08 | A loop that remembers the current run | What was the original list? ✔ |
+| 09 | Generate every street, then check the clues | The answer, within a work limit ✔ |
+| 10 | Shuffle the steps and run it many times | Could this log have happened? |
 
 ---
 
@@ -246,8 +302,9 @@ and know what a cut throws away.
 1. **[T1] try-the-next** — Fill in a search for Pythagorean triples.
 2. **[T1] collect-answers** — Fill in `findall` to gather, count and take the best answer.
 3. **[T1] multiple-dwelling [contrast]** — SICP 4.3.2's logic puzzle. Fill in the rules.
-4. **[T2] test-early** — A map-coloring program that generates everything and then tests.
-   Move each test up until it fits within a tenth of the steps.
+4. **[T2] test-early [payoff]** — A sorted list is a permutation that's in order. That
+   sentence is a working program. It's fine for 5 items and hopeless for 12, until you move
+   one test.
 5. **[T2] not-proven** — `\+` with an unfilled hole gives wrong answers. Fix three rules by
    reordering or by using `dif`.
 6. **[T2] cut-the-rest** — Overlapping cases that leave choices behind. Add cuts that change
@@ -258,19 +315,29 @@ and know what a cut throws away.
    ones. Solve the water jugs with it.
 9. **[T3] shortest-program [payoff]** — Find the shortest instruction sequence that swaps
    two registers without a third. *Uses 08.*
-10. **[T3] what-eve-can-read [core]** — Given what Eve has heard, work out everything she can
-    open and everything she can build. A key heard late opens a message heard early.
-    *Uses 02/09.*
+10. **[T3] what-eve-can-read [core]** — Eve has overheard some locked messages and some keys.
+    Work out everything she can open, and everything she can build. A key heard late opens a
+    message heard early. *Uses 02/09.*
+
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | Build a whole candidate, then check it | 12 items within a work limit ✔ |
+| 05 | `\+` means "not", so it can go anywhere | Which pets have no owner? ✔ |
+| 06 | Cases like `else if`, each relying on the ones above | Is 95 *also* a low grade? ✔ |
+| 07 | Return at the first match | What gets in? |
+| 08 | Follow the first path, deeper and deeper | A maze with a loop ✔ |
+| 09 | Work out the trick yourself | Other goals, and other instruction sets |
+| 10 | Go through the messages once | A key that arrives after what it opens |
 
 ---
 
 ## Aspect 05 — Grammars That Run Both Ways
 
 **SICP:** 4.3.2 (parsing natural language)
-**Big idea:** A grammar is a relation between text and structure. So it parses, prints and
-generates.
-**Why it matters:** Many security bugs come from two programs that read the same text
-differently.
+**Big idea:** A grammar is a relation between text and structure. So it parses, prints,
+generates, and finishes your sentences.
+**Why it matters:** Parsers, printers and autocomplete are usually three programs that have to
+agree. Here they're one.
 **Prerequisites:** Aspects 01–04.
 **Vocabulary:** DCG, `-->`, `phrase/2`, `{ }`, terminals, character codes, left recursion.
 
@@ -278,18 +345,30 @@ differently.
 2. **[T1] under-the-arrow** — Fill in the plain rule that `-->` stands for. It's 03/07's list
    with a hole.
 3. **[T1] names-and-numbers** — Fill in conditions inside `{ }`.
-4. **[T2] nested-lists** — Parse `(a (b c) d)` into a term, for any depth.
+4. **[T2] finish-my-sentence [payoff]** — A grammar for commands. Give it half a line and a
+   hole for the rest, and it lists what could come next. *Uses 03/02.*
 5. **[T2] print-with-the-same-rules [payoff] [contrast]** — One grammar that parses *and*
    prints query strings. The obvious version prints forever. Find out why.
 6. **[T2] minus-goes-left** — `8-3-2` is 3, not 7. The natural rule never ends. Write one
    that does.
-7. **[T2] two-readings [payoff]** — One parser uses the first `role=`, and another uses the
-   last. Find the shortest request on which they disagree. *Uses 04/08.*
-8. **[T3] assembler-and-back [payoff]** — A few x86 instructions, assembled and disassembled
-   by one grammar. Then start at the wrong byte, and find the instructions hidden inside others.
+7. **[T2] two-readings [payoff]** — One program uses the first `role=` in a request, and another
+   uses the last. Find the shortest request on which they disagree. *Uses 04/08.*
+8. **[T3] assembler-and-back [payoff]** — A table of six machine instructions, assembled and
+   disassembled by one grammar. Then start reading at the wrong byte, and find instructions
+   hidden inside others.
 9. **[T3] message-notation [core]** — Read and print `{Na, A}pk(B)`. *Uses 02/09.*
 10. **[T3] protocol-files [core]** — Whole files: steps, claims and comments, with the line
     number of the first mistake. *Uses 09.*
+
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | A parser that needs the whole line | What can come next? ✔ |
+| 05 | Write a separate printer | Print, asked of the parser |
+| 06 | Turn the rule straight into recursion | `8-3-2`: it says 7, or never ends |
+| 07 | Try some requests by hand, or random ones | The shortest one, for any two programs |
+| 08 | A `switch` on each byte | The bytes for this program, and what starts at byte 1 |
+| 09 | Split the text at the commas | `{{Na, A}pk(B), C}k(A,S)` |
+| 10 | Say "syntax error" | On which line? |
 
 ---
 
@@ -302,7 +381,7 @@ the facts first, and search last.
 to an SMT solver.
 **Prerequisites:** Aspects 01–04.
 **Vocabulary:** CLP(FD), `#=`, `ins`, domain, propagation, `all_different`, `label`,
-`labeling`.
+`labeling`, `#<==>`.
 
 1. **[T1] arithmetic-both-ways** — Replace `is` in 03/05's length and sum. Now they run
    backward.
@@ -312,16 +391,27 @@ to an SMT solver.
    the check digit, or a digit that can't be read.
 4. **[T2] run-length [contrast]** — `encode` and `decode` as one relation. *Uses 03/08.*
 5. **[T2] sudoku [payoff]** — The rules of the game are the program.
-6. **[T2] choose-well** — N queens. State constraints instead of testing, then pick which
-   variable to try first. Compare the work with 04/04's approach.
+6. **[T2] choose-well** — Place 24 queens. State what must hold for all of them before you
+   place any, and then pick which one to try first.
 7. **[T2] serial-keys [payoff]** — You're given the function that checks a serial number.
    Turn it into one that makes them.
-8. **[T3] size-that-wraps [payoff]** — `malloc(n * size)` in 32 bits. Find an `n` that gets a
-   small buffer, or show that a guard rules it out.
+8. **[T3] fit-the-formula [payoff]** — A shop won't explain its bulk discount, but you have some
+   receipts. List every rule that explains them. Then find the next order to place, the one that
+   tells the remaining rules apart.
 9. **[T3] schedule [payoff]** — Tasks with lengths, dependencies and a limited number of
    machines. Find the earliest finish.
-10. **[T3] time-windows [core]** — Events in order, timestamps and a maximum age. Find the
-    earliest schedule, or show that there's none.
+10. **[T3] time-windows [core]** — Events in order, each with an earliest time, a latest time or
+    a maximum gap. Find the earliest schedule, or show that there's none.
+
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | Two functions | Decode, asked of the encoder |
+| 05 | Fill cells one by one, and back up | A hard puzzle within a work limit, and "is there a second solution?" |
+| 06 | Place a queen, check it, back up | 24 queens within a work limit ✔ |
+| 07 | Loop over all keys | A 10-digit key within a work limit ✔ |
+| 08 | Guess a rule that fits, and stop | Which *other* rules fit, and what would settle it? |
+| 09 | Give each task to the first free machine | The best finish, when that isn't the best ✔ |
+| 10 | Do each step as soon as you can | A schedule where step 1 must wait for step 2 ✔ |
 
 ---
 
@@ -338,14 +428,15 @@ for.
 1. **[T1] goals-are-terms** — Fill in `call` with goals built from parts, and with goals
    that are missing arguments.
 2. **[T1] three-clauses** — Fill in the interpreter.
-3. **[T1] any-term** — Fill in a relation that finds every name in any term.
+3. **[T1] what-was-replaced** — Fill in search-and-replace for any term. Then give it the before
+   and the after, and ask what was replaced by what.
 4. **[T2] limit-the-depth [payoff]** — Add a depth limit. 01/07's rules now find their
    answers in *any* order, without being edited. *Uses 02.*
-5. **[T2] why [core] [payoff]** — Return a proof tree with each answer, and explain an
-   attack path from 01/10. *Uses 04.*
+5. **[T2] why [core] [payoff]** — Return a proof tree with each answer, and explain a result
+   from 01/10. *Uses 04.*
 6. **[T2] unused-rules** — Which rules did a set of queries never need? *Uses 05.*
-7. **[T2] sandbox [payoff]** — Run a stranger's query with an allowlist. Reject hidden calls,
-   such as `call` with a goal that's built while running.
+7. **[T2] sandbox [payoff]** — Run a stranger's query, but only with goals from a list you
+   trust.
 8. **[T3] find-the-wrong-rule [payoff]** — A sort gives a wrong answer. Walk its proof tree,
    ask which steps are right, and name the faulty rule. *Uses 05.*
 9. **[T3] programs-from-types [payoff] [contrast]** — Write rules that produce programs from
@@ -354,6 +445,16 @@ for.
 10. **[T3] wait-until-known [core]** — An interpreter that puts off goals about unfilled
     holes, and returns to them once something fills the hole.
 
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | Add a counter to the rules | The test's own rules, which can't be edited |
+| 05 | Log every call | Why? The log also has the attempts that failed ✔ |
+| 06 | Count how often each rule is tried | Which rules did an answer *need*? |
+| 07 | Search the query for forbidden names | A name that's put together while the query runs ✔ |
+| 08 | Step through it, and read closely | A different faulty program, with a limited number of questions |
+| 09 | Make random programs and type-check them | Is there one for `a -> b`? |
+| 10 | Put the goals in the right order | Goals that arrive in the wrong one ✔ |
+
 ---
 
 ## Aspect 08 — Searches That Finish
@@ -361,19 +462,21 @@ for.
 **SICP:** 4.4.3
 **Big idea:** "No answer" only means something if the search was complete. Tables make
 endless searches end, and small exhaustive checks show whether to believe them.
-**Why it matters:** A tool that reports "no attack found" must be able to say what it
+**Why it matters:** A tool that reports "nothing found" must be able to say what it
 looked at.
 **Prerequisites:** All earlier aspects.
-**Vocabulary:** tabling, `:- table`, fixpoint, left recursion, state space, symmetry, sound,
-complete.
+**Vocabulary:** tabling, `:- table`, `tnot`, undefined, fixpoint, left recursion, state space,
+symmetry, sound, complete.
 
-1. **[T1] one-line-fix [payoff]** — Add one line to 01/07. It now ends on networks with
-   cycles, with the rules in any order.
-2. **[T1] remember-answers** — Table a slow Fibonacci. Count the steps before and after.
-3. **[T1] natural-grammar** — 05/06's rule, written the obvious way and tabled.
+1. **[T1] one-line-fix [payoff]** — Add one line to 01/07. It now ends on maps with round
+   trips, with the rules in any order.
+2. **[T1] natural-grammar** — 05/06's rule, written the obvious way and tabled.
+3. **[T1] dead-code** — Fill in a rule for functions that nothing calls, directly or not. `\+` is
+   safe here, because the table is finished first.
 4. **[T2] cheapest-route [payoff]** — A table that keeps only the smallest cost.
-5. **[T2] dead-code** — Functions that nothing calls, directly or not. `\+` is safe here,
-   because the table is finished first.
+5. **[T2] neither-won-nor-lost [payoff]** — You win if you can move to a position where your
+   opponent loses. That sentence is the program, even for games that can go round forever. For
+   some positions the answer is neither yes nor no.
 6. **[T2] points-to [payoff]** — Which objects can each pointer refer to? Four assignment
    rules that need each other's answers.
 7. **[T2] both-inside [payoff]** — Can two threads hold the lock at once? Find the order that
@@ -385,6 +488,16 @@ complete.
 10. **[T3] small-attacker [core]** — Try every message Eve can build, up to a size limit,
     against a toy login protocol. It's slow and simple, and the capstone is checked against
     it. *Uses 04/10, 08, 09.*
+
+| | First instinct | What it can't answer |
+|---|---|---|
+| 04 | Explore outward from the start | "From where can I get here for under 10?" |
+| 05 | Recursive minimax that returns a boolean | A game that can go round forever ✔ |
+| 06 | Go through the assignments in order | Assignments that need a later one ✔ |
+| 07 | Run it a thousand times | Is there *no* bad order? |
+| 08 | Drop orders at random to save time | Is any result missing? |
+| 09 | A handful of examples | A bug that shows on one small input |
+| 10 | A list of known attacks | A protocol nobody has seen |
 
 ---
 
@@ -417,9 +530,35 @@ much *work* a solution does, count inferences. They don't depend on the machine.
 unsolved starter could pass. The test kit must turn any clause that contains one into an error
 that names the line. ✔ It works for facts, rules and grammars.
 
+**Make the old way fail.** This is the most important rule here. Each T2 and T3 exercise has
+an `old-way.pl` next to its solution: the best answer in the style that the student already
+knows, which means correct, readable code. `gates.py` runs the exercise's test on it, and
+requires two things. It passes at least one test, the ordinary question it was written for, and
+it fails at least one other. Without the first condition, a broken old way proves nothing. ✔
+The first drafts of two tests let the old way through, so don't assume. ✔ If you can't make it
+fail, change the exercise.
+
+**Say it afterward.** `PROBLEM.md` doesn't warn about the old way, since running into it is
+the lesson. A [payoff] exercise still opens with the cost in C or Java. It just doesn't say that
+the same approach in Prolog will fail. Name the failing test after the question
+(`which_input_gives_this_output`), so the failure explains itself. End `PROBLEM.md` with a
+section "After it passes", which says in two or three sentences what changed in how the student
+had to think, and points to `old-way.pl`.
+
+**Settings need no background.** Explain any term from security, hardware or anywhere else in
+a sentence or two where it first appears. If the hard part of an exercise is the setting and not
+the idea, change the setting.
+
+**Compare with `==`.** `=` fills holes, so `Result = [1,2|_]` passes when `Result` is empty. One
+draft solution returned nothing at all, and its test passed. ✔ `X == Want` in plunit's options
+is safe.
+
 **Ask in every direction.** Test each direction that `PROBLEM.md` promises. For each, compare
 *all* the answers, which also shows that the search ends. Sort them unless the order is the
 lesson. For endless answers, take the first few with `limit/2`. ✔
+
+**Answers that are neither yes nor no.** An undecided position in 08/05 looks like an ordinary
+success. The test kit needs a helper built on `call_delays/2` that tells the three apart. ✔
 
 **Leftover choices.** A test that succeeds with choices left prints a warning but passes. ✔
 Add `nondet` to such tests, except where leaving none is the lesson (04/06).
@@ -445,15 +584,16 @@ planted mistakes:
 - A cut used to stop a counter also cancelled the choices made before it. Use `between/3`. ✔
 - With times from 0 to 1000, one search didn't finish in 30 seconds. With 0 to 60 it took
   one second. Keep domains small. ✔ (06/10)
+- `=..` can build a term only from a complete list. Going backward, call `same_length` first. ✔
+  (07/03)
 - A test helper that calls a goal keeps what the goal filled in, so the next check starts
   from the wrong place. Wrap it in `\+ \+`. ✔
 
-**Prove that tests catch bugs.** As for Haskell: write the mistakes that each exercise warns
-about, and check that the solution passes and that the starter and every mistake fail. Give
-the module its own `gates.py` with the same commands as Haskell's. A mistake must load without
-errors. In searches, also test
-that the *shortest* answer has the right length. Two of the capstone's planted bugs still found
-an attack, just a longer one. ✔
+**Prove that tests catch bugs.** The old way isn't the only mistake. As for Haskell, write the
+mistakes that each exercise warns about, and check that the solution passes and that the starter
+and every mistake fail. Give the module its own `gates.py` with the same commands as Haskell's.
+A mistake must load without errors. In searches, also test that the *shortest* answer has the
+right length. Two of the capstone's planted bugs still found an attack, just a longer one. ✔
 
 ---
 

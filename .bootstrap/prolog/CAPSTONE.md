@@ -36,6 +36,9 @@ can't try them all. But a message that Bob will accept has a known shape with a 
 it. Leave the holes open, carry on, and fill one only when something depends on it. In most
 languages you'd build that machinery first. Here it's how variables work.
 
+**The old way fails here too.** The first instinct is to generate messages and try each one.
+Students have done exactly that in 08/10, and watched it slow down.
+
 **It needs every aspect.**
 
 | Aspect | What it contributes |
@@ -75,6 +78,9 @@ textbooks, because the original paper adds checks that stop it. And in Otway-Ree
 name can pass for a key depends on how messages are encoded.
 
 ## The notation
+
+The README explains every term here in a sentence, with no cryptography: encryption is a locked
+box, and a key opens it.
 
 - `A -> B: message`. `A` starts, `B` answers and `S` is a server.
 - `X, Y` is a pair, `{X}K` is encryption, `pk(A)` is A's public key and `k(A,S)` is a key that
