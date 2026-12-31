@@ -10,7 +10,7 @@ is for agents working on the repo.
 | Module | State |
 |--------|-------|
 | Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
-| Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises and a student devcontainer. Fix or extend it. The capstone isn't built. Its design is in `.bootstrap/haskell/CAPSTONE.md`. |
+| Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 
 ## Read before you work
 
@@ -40,8 +40,11 @@ cd languages/haskell                  # setup: "Setting up" in its README.md
 ./check 01                            # one aspect; starters are unsolved, so all fail
 ./check --use-solutions 07/09         # with reference versions of the earlier exercises
 ./check --ghci 01/03                  # GHCi with an exercise loaded
+./check capstone/3                    # one milestone of the capstone
+./check --use-solutions --run capstone/programs/missing-check.txt   # the finished tool
 
 python3 .bootstrap/haskell/gates.py 01   # from the repo root: the three checks below
+python3 .bootstrap/haskell/gates.py capstone
 ```
 
 For Clojure, `VERIFICATION_CHECKLIST.md` has the commands that test an exercise's

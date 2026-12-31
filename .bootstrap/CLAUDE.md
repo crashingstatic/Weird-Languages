@@ -8,8 +8,8 @@ agents: the spec, a brief for each language, skills and prompts.
 - **v1, Clojure: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. **Don't run the Phase 1–4 prompts for Clojure again.** They would
   rebuild what's already there. Fix or extend the existing files.
-- **v2, Haskell: 8 aspects (80 exercises) and the student devcontainer are built.** The
-  capstone is designed, but not built. See "Haskell" below.
+- **v2, Haskell: built.** All 8 aspects (80 exercises), the capstone and the student
+  devcontainer exist. See "Haskell" below.
 
 ## What's in here
 
@@ -28,8 +28,7 @@ agents: the spec, a brief for each language, skills and prompts.
 │   ├── ASPECTS.md                      # goals, all 8 aspects, Haskell authoring rules
 │   ├── CAPSTONE.md                     # mini symbolic executor spec (8 milestones)
 │   ├── gates.py                        # checks each exercise's solution, starter and mistakes
-│   ├── mistakes/                       # wrong answers the tests must reject
-│   └── prototype/                      # working code that shows the design fits together
+│   └── mistakes/                       # wrong answers the tests must reject
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md

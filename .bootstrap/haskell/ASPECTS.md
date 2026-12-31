@@ -1,12 +1,10 @@
 # Haskell Aspects
 
-**Status: all 8 aspects are written. The capstone isn't. Where this file and an exercise
+**Status: all 8 aspects and the capstone are written. Where this file and an exercise
 disagree, the exercise is right.**
 
 This is the brief for the Haskell module: what it teaches, why Haskell, and the 80
-exercises in order. The capstone has its own brief in `CAPSTONE.md`. The modules that
-carry through the course, the capstone, and most of the "much easier" exercises were
-first tried as working code in `prototype/`.
+exercises in order. The capstone has its own brief in `CAPSTONE.md`.
 
 ---
 
@@ -491,8 +489,8 @@ so a catch-all handler swallows it and the test carries on. ✔ Catch the specif
 enough. For each exercise, also write the mistakes it warns about in
 `mistakes/<aspect>.toml`, then run `python3 .bootstrap/haskell/gates.py <aspect>`. It
 checks the solution, the starter and every mistake. A mistake must compile and then fail,
-because a typo would also "fail". The prototype's checks missed two of seven planted bugs
-at first. One needed a law for `opposite` plus exhaustive testing over small inputs, and
+because a typo would also "fail". The first version of the capstone's checks missed two of
+seven planted bugs. One needed a law for `opposite` plus exhaustive testing over small inputs, and
 the other needed the counting loops now described in 05/09.
 
 **Instances in other modules.** Some instances are written in a later aspect than their

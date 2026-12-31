@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the tests for one exercise, or for a whole aspect. Try: ./check --help
+# Run the tests for one exercise, an aspect or the capstone. Try: ./check --help
 set -u
 
 GHC=9.10.3
@@ -10,6 +10,9 @@ Usage:
   ./check 01/03                   test exercise 03 of aspect 01
   ./check 01                      test every exercise in aspect 01 (summary only)
   ./check --ghci 01/03            open GHCi with exercise 03 of aspect 01 loaded
+  ./check capstone/3              test milestone 3 of the capstone
+  ./check capstone                test every milestone (summary only)
+  ./check --run FILE              look for crashes in a program, with your capstone
 
 You can also give an exercise's folder, so tab completion works:
   ./check 01-programs-as-equations/exercises/03-walk-a-list
@@ -17,6 +20,7 @@ You can also give an exercise's folder, so tab completion works:
 Options:
   --use-solutions   use the reference solution of every EARLIER exercise. Use it when
                     an exercise builds on one of yours that isn't working yet.
+                    With --run, use the reference solution of everything.
   --from DIR        look for exercise files in DIR before src/ (for course authors)
   --setup           download and build the test libraries, then stop
 EOF
@@ -27,6 +31,7 @@ stop() { echo "$1" >&2; exit 2; }
 use_solutions=no
 ghci=no
 setup=no
+program=
 from=
 target=
 while [ $# -gt 0 ]; do
@@ -35,6 +40,11 @@ while [ $# -gt 0 ]; do
     --use-solutions) use_solutions=yes ;;
     --ghci) ghci=yes ;;
     --setup) setup=yes ;;
+    --run)
+      [ $# -gt 1 ] || stop "--run needs a file, such as capstone/programs/missing-check.txt."
+      [ -f "$2" ] || stop "There is no file called $2."
+      program=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
+      shift ;;
     --from)
       [ $# -gt 1 ] || stop "--from needs a folder."
       from=$(cd "$2" 2>/dev/null && pwd) || stop "There is no folder called $2."
@@ -46,15 +56,36 @@ while [ $# -gt 0 ]; do
 done
 if [ $setup = yes ]; then
   target=00
+elif [ -n "$program" ]; then
+  if [ -n "$target$from" ] || [ $ghci = yes ]; then
+    stop "--run needs one file, and nothing else but --use-solutions."
+  fi
+  target=capstone
 fi
-if [[ ! $target =~ ^(\./)?([0-9]{1,2})(-[^/]*)?(/(exercises/)?(([0-9]{1,2})(-[^/]*)?)?)?(/.*)?$ ]]; then
+
+# Work out which tests are meant. The milestones of the capstone work like exercises.
+number=
+if [[ $target =~ ^(\./)?capstone(/.*)?$ ]]; then
+  aspect=capstone
+  rest=${BASH_REMATCH[2]%/}
+  if [[ $rest =~ /[Mm]?([1-8])([^0-9/][^/]*)?$ ]]; then
+    number=${BASH_REMATCH[1]}
+  elif [ -n "$rest" ]; then
+    stop "The capstone has milestones 1 to 8, such as capstone/3."
+  fi
+  tests=capstone/test/Capstone/M
+  modules=Capstone.
+elif [[ ! $target =~ ^(\./)?([0-9]{1,2})(-[^/]*)?(/(exercises/)?(([0-9]{1,2})(-[^/]*)?)?)?(/.*)?$ ]]; then
   usage >&2
   exit 2
+else
+  aspect=$(printf '%02d' "$((10#${BASH_REMATCH[2]}))")
+  number=${BASH_REMATCH[7]}
+  [ -z "$number" ] || number=$(printf '%02d' "$((10#$number))")
+  tests=test/A$aspect/Ex
+  modules=A$aspect.
 fi
-aspect=$(printf '%02d' "$((10#${BASH_REMATCH[2]}))")
-number=${BASH_REMATCH[7]}
-[ -z "$number" ] || number=$(printf '%02d' "$((10#$number))")
-[ $ghci = no ] || [ -n "$number" ] || stop "--ghci needs one exercise, such as 01/03."
+[ $ghci = no ] || [ -n "$number" ] || stop "--ghci needs one exercise or milestone, such as 01/03 or capstone/3."
 
 cd "$(dirname "$0")" || exit 2
 
@@ -80,7 +111,8 @@ fi
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "$work"' EXIT
 
-# Copy the reference solution of every exercise before $1/$2 into $work/earlier.
+# Copy the reference solution of everything before exercise or milestone $1 into
+# $work/earlier.
 collect_solutions() {
   local solution a n file
   rm -rf "$work/earlier"
@@ -89,21 +121,28 @@ collect_solutions() {
     a=${solution:0:2}
     n=${solution#*/exercises/}
     n=${n:0:2}
-    [ "$((10#$a$n))" -lt "$((10#$1$2))" ] || continue
+    [ "$aspect" = capstone ] || [ "$((10#$a$n))" -lt "$((10#$aspect$1))" ] || continue
     for file in "src/A$a/Ex$n"*.hs; do
       mkdir -p "$work/earlier/A$a"
       cp "$solution" "$work/earlier/A$a/$(basename "$file")"
     done
   done
+  [ "$aspect" = capstone ] || return 0
+  mkdir -p "$work/earlier/Capstone"
+  for file in capstone/.solutions/reference/Capstone/M*.hs; do
+    n=$(basename "$file")
+    [ "${n:1:1}" -ge "$1" ] || cp "$file" "$work/earlier/Capstone/"
+  done
 }
 
-# Start GHC on one file or module: $1 is the aspect, $2 the exercise, $3 the file or module,
-# and the rest is the command.
+# Start GHC: $1 is the exercise or milestone, $2 the file or module to start with, $3 what
+# comes after it, and the rest is the command.
 with_ghc() {
-  local aspect=$1 number=$2 start=$3 path=src:test
+  local number=$1 start=$2 argument=$3 path=src:test
   shift 3
+  [ "$aspect" != capstone ] || path=capstone/starter:$path
   if [ $use_solutions = yes ]; then
-    collect_solutions "$aspect" "$number"
+    collect_solutions "$number"
     path=$work/earlier:$path
   fi
   [ -z "$from" ] || path=$from:$path
@@ -117,18 +156,23 @@ with_ghc() {
     -fno-show-type-app-of-hole-fits \
     -Wincomplete-patterns \
     "-i$path" \
-    "$start"
+    "$start" ${argument:+"$argument"}
 }
 
-run_test() { with_ghc "$1" "$2" "$3" "runghc-$GHC"; }
+run_test() { with_ghc "$1" "$2" "" "runghc-$GHC"; }
+
+if [ -n "$program" ]; then
+  with_ghc 9 capstone/Main.hs "$program" "runghc-$GHC"
+  exit
+fi
 
 if [ -n "$number" ]; then
-  for file in "test/A$aspect/Ex$number"*Spec.hs; do
+  for file in "$tests$number"*Spec.hs; do
     [ -f "$file" ] || stop "There is no exercise $aspect/$number yet."
     if [ $ghci = yes ]; then
-      with_ghc "$aspect" "$number" "A$aspect.$(basename "$file" Spec.hs)" "ghci-$GHC" -v1
+      with_ghc "$number" "$modules$(basename "$file" Spec.hs)" "" "ghci-$GHC" -v1
     else
-      run_test "$aspect" "$number" "$file"
+      run_test "$number" "$file"
     fi
     exit
   done
@@ -136,19 +180,25 @@ fi
 
 passed=0
 total=0
-for file in "test/A$aspect"/Ex*Spec.hs; do
+things=exercises
+[ "$aspect" != capstone ] || things=milestones
+for file in "$tests"*Spec.hs; do
   [ -f "$file" ] || stop "Aspect $aspect has no exercises yet."
-  number=$(basename "$file")
-  number=${number:2:2}
-  folder=$(echo "$aspect"-*/exercises/"$number"-*)
-  total=$((total + 1))
-  if run_test "$aspect" "$number" "$file" >/dev/null 2>&1; then
-    passed=$((passed + 1))
-    echo "  pass  $(basename "$folder")"
+  name=$(basename "$file" Spec.hs)
+  if [ "$aspect" = capstone ]; then
+    number=${name:1:1}
   else
-    echo "  FAIL  $(basename "$folder")"
+    number=${name:2:2}
+    name=$(basename "$(echo "$aspect"-*/exercises/"$number"-*)")
+  fi
+  total=$((total + 1))
+  if run_test "$number" "$file" >/dev/null 2>&1; then
+    passed=$((passed + 1))
+    echo "  pass  $name"
+  else
+    echo "  FAIL  $name"
   fi
 done
 echo
-echo "$passed of $total exercises pass."
+echo "$passed of $total $things pass."
 [ "$passed" -eq "$total" ] || { echo "To see why one fails: ./check $aspect/<number>"; exit 1; }

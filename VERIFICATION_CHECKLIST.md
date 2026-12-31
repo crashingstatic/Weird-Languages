@@ -107,6 +107,10 @@ If any box is unchecked: ❌ Send the specific items back to the agent. Do not s
 
 Run after the agent completes Phase 3. Estimated time: 1–2 hours.
 
+This list names Clojure's files. For Haskell, one command checks the reference, the starters
+and the planted mistakes: `python3 .bootstrap/haskell/gates.py capstone`. Read
+`M2Unknowns.hs` and `M4Solve.hs` for the review of the reference. There's no `deps.edn`.
+
 ### Structural
 
 - [ ] `languages/clojure/capstone/` exists with `starter/`, `test/`, and
@@ -219,8 +223,8 @@ For Phase 3: same. Commit the capstone.
 
 For Phase 4: same. Commit the devcontainer. Tag the repo `v1.0-clojure`.
 
-After Phase 4 ships, v1 is complete. v2 is Haskell: its aspects and devcontainer are built,
-and the capstone's design is in `.bootstrap/haskell/CAPSTONE.md`.
+After Phase 4 ships, v1 is complete. v2 is Haskell. Its aspects, capstone and devcontainer are
+built.
 
 ---
 

@@ -1,0 +1,7 @@
+input len, off;
+if (len < 64) {
+  if (off <= 64 - len) {
+    end = off + len;
+    assert(end <= 64);
+  }
+}

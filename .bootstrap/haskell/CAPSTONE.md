@@ -1,9 +1,8 @@
 # Haskell Capstone — Crash Finder
 
-**Status: design approved. Not written yet.** All 8 aspects are, so build on the modules in
-`languages/haskell/src/`, not on `prototype/`. Some names changed. `branch` gets the whole
-condition as it was written, 07/10 already has `paths` for a machine that knows no values,
-and 08/10's parallel search is called `dfsWith`.
+**Status: built, in `languages/haskell/capstone/`.** This is the brief it was written from,
+with what we learned on the way. Where this file and the capstone disagree, the capstone is
+right. Check it with `python3 .bootstrap/haskell/gates.py capstone`.
 
 A small symbolic executor. Give it a program and it works out, without being told any
 inputs, which inputs make the program crash. Then it runs the program on those inputs to
@@ -20,7 +19,7 @@ if (len < 64) {
 ```
 
 ```
-Crash confirmed: len = 42, off = 23
+Crash confirmed: len = 23, off = 42
   assert(end <= 64) failed
 ```
 
@@ -121,23 +120,27 @@ As in aspect 05, their laws are graded against broken versions of the tool. *Use
 Explore in parallel with the pool from 08/09. The same crashes must be found with one
 worker or eight. *Uses 08/10.*
 
-## What was already proved
+## What we learned while building it
 
-`prototype/` contains a working version of milestones 2 to 6, and of milestone 7's
-checks. With the shared modules from aspects 01–07 it comes to under 300 lines of code,
-not counting comments and blank lines.
+**A tool that passes its laws can still be wrong.** At the fixed seed, both laws of
+milestone 7 held for the reference. On thousands of other programs, one failed: `a = a * a`
+in a loop passes 2^63, the ends of the ranges wrap around, and the solver drops or keeps the
+wrong boxes. The replay stops false reports, but nothing stops a missed crash. The README
+shows students an example, because it's the best argument for laws in the whole course.
 
-| Question | Result |
-|----------|--------|
-| Do the modules from each aspect fit together? | Yes, with no adapters |
-| Does it find the crash above, and the one behind the loop? | Yes, both within a few milliseconds |
-| Does `bfs` find a crash beside an endless loop? | Yes, and `dfs` doesn't return |
-| Is the solver fast enough? | Every test case above took under 0.1 seconds with inputs 0–255 |
-| Are the crashes it finds real, and does it miss any? | 300 random programs for each question, no errors |
-| Would those checks notice a broken tool? | Yes, all seven planted bugs were caught |
+**Formulas can explode.** `a = a + a` in a loop doubles the formula in each round. So tests
+that run the tool on random programs skip those whose numbers or formulas get too large. See
+`isTame` in `languages/haskell/test/Tame.hs`. Without it, a correct solution could fail
+because it happens to choose other inputs than the reference.
 
-Milestones 1 and 8 weren't built. The parser that milestone 1 needs was, and so was the
-worker pool for milestone 8: it gave the right answer in 200 of 200 runs.
+**Try a second correct solution.** All milestones were also run with a solver that searches
+the other way round, a machine without monad transformers, and a parallel search without
+`dfsWith`. That found a hidden dependency: `paths` only compiled because the reference's
+milestone 2 imported an instance. Do the same after a larger change.
+
+**Hooks between milestones.** Milestone 5 can't change milestone 2's file, since
+`--use-solutions` swaps whole files. That's why `World` has a function `possible` from the
+start, which always says yes until there's a solver.
 
 ## Tests
 

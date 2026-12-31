@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the Haskell exercises: python3 .bootstrap/haskell/gates.py 01 [03 07 ...]
+or the capstone:              python3 .bootstrap/haskell/gates.py capstone [3 7 ...]
 
-For each exercise in the aspect, its test must
+For each exercise in the aspect, or each milestone, its test must
   1. pass on the reference solution,
   2. fail on the unmodified starter, and
   3. fail on every mistake listed in mistakes/<aspect>.toml.
@@ -17,6 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 COURSE = HERE.parent.parent / "languages" / "haskell"
+REFERENCE = COURSE / "capstone" / ".solutions" / "reference"
 SECTIONS = ["What you're learning", "The problem", "The interface", "Run the tests"]
 
 
@@ -56,8 +58,21 @@ def folder_problems(folder, module):
             yield f"{link}: doesn't link to {target}"
 
 
+def milestone_problems(module):
+    starter, test = COURSE / "capstone/starter" / module, COURSE / "capstone/test" / f"{module[:-3]}Spec.hs"
+    if not starter.exists() or not test.exists():
+        yield "the starter or the test is missing"
+    readme = (COURSE / "capstone/README.md").read_text()
+    for text in (f"\n### Milestone {test.name[1]}: ", f"(starter/{module})"):
+        if text not in readme:
+            yield f"README.md: this is missing: {text.strip()}"
+
+
 def copy_solutions(folder):
     """Copy every reference solution to the path its module needs."""
+    (Path(folder) / "Capstone").mkdir()
+    for module in REFERENCE.glob("Capstone/M*.hs"):
+        (Path(folder) / "Capstone" / module.name).write_text(module.read_text())
     for solution in COURSE.glob("[0-9][0-9]-*/exercises/[0-9][0-9]-*/.solutions/solution.hs"):
         module = (solution.parent.parent / "starter.hs").resolve().relative_to(COURSE / "src")
         (Path(folder) / module).parent.mkdir(exist_ok=True)
@@ -69,28 +84,35 @@ def warnings(module, code, solutions):
         path = Path(folder) / module
         path.parent.mkdir()
         path.write_text(code)
-        command = ["cabal", "exec", "-v0", "--", "ghc-9.10.3", "-v0", "-fno-code", "-XGHC2021", "-Wall", "-Wno-orphans", f"-i{folder}:{solutions}", str(path)]
+        command = ["cabal", "exec", "-v0", "--", "ghc-9.10.3", "-v0", "-fno-code", "-XGHC2021", "-Wall", "-Wno-orphans", f"-i{folder}:{solutions}:test", str(path)]
         run = subprocess.run(command, cwd=COURSE, capture_output=True, text=True, errors="replace")
         return run.stdout + run.stderr
 
 
 def main():
     aspect, only = sys.argv[1], sys.argv[2:]
-    folders = sorted(COURSE.glob(f"{aspect}-*/exercises/[0-9][0-9]-*"))
-    folders = [f for f in folders if not only or f.name[:2] in only]
+    # Each is: a title, its number, its module, its solution, and what's wrong with its folder.
+    exercises = []
+    if aspect == "capstone":
+        for path in sorted(REFERENCE.glob("Capstone/M*.hs")):
+            module = f"Capstone/{path.name}"
+            exercises.append((path.stem, path.name[1], module, path.read_text(), milestone_problems(module)))
+    for folder in sorted(COURSE.glob(f"{aspect}-*/exercises/[0-9][0-9]-*")):
+        number = folder.name[:2]
+        source = next((COURSE / "src" / f"A{aspect}").glob(f"Ex{number}*.hs"))
+        module = f"A{aspect}/{source.name}"
+        solution = (folder / ".solutions" / "solution.hs").read_text()
+        exercises.append((folder.name, number, module, solution, folder_problems(folder, module)))
+    exercises = [e for e in exercises if not only or e[1] in only]
     listed = tomllib.loads((HERE / "mistakes" / f"{aspect}.toml").read_text())
     mistakes = listed["mistake"]
     solutions = tempfile.TemporaryDirectory()
     copy_solutions(solutions.name)
     jobs = []
-    for folder in folders:
-        number = folder.name[:2]
-        source = next((COURSE / "src" / f"A{aspect}").glob(f"Ex{number}*.hs"))
-        module = f"A{aspect}/{source.name}"
+    for title, number, module, solution, problems in exercises:
         target = f"{aspect}/{number}"
-        solution = (folder / ".solutions" / "solution.hs").read_text()
-        for problem in folder_problems(folder, module):
-            jobs.append((folder.name, problem, lambda: (False, "")))
+        for problem in problems:
+            jobs.append((title, problem, lambda: (False, "")))
 
         def solution_gate(target=target, module=module, code=solution):
             status, output = check(target, module, code)
@@ -104,12 +126,12 @@ def main():
             output = warnings(module, code, solutions.name)
             return not output.strip(), output
 
-        jobs.append((folder.name, "solution passes", solution_gate))
-        jobs.append((folder.name, "starter fails", starter_gate))
-        jobs.append((folder.name, "solution has no warnings", warning_gate))
+        jobs.append((title, "solution passes", solution_gate))
+        jobs.append((title, "starter fails", starter_gate))
+        jobs.append((title, "solution has no warnings", warning_gate))
         own = [m for m in mistakes if m["exercise"] == number]
         if not own:
-            jobs.append((folder.name, "has at least one mistake listed", lambda: (False, "")))
+            jobs.append((title, "has at least one mistake listed", lambda: (False, "")))
         for mistake in own:
             code = solution
             for old, new in [(mistake["old"], mistake["new"]), *mistake.get("also", [])]:
@@ -122,9 +144,9 @@ def main():
                 status, output = check(target, module, code, stop_early=True)
                 return status == 1 and compiled(output) == expected, output
 
-            jobs.append((folder.name, f"rejects: {mistake['why']}", mistake_gate))
+            jobs.append((title, f"rejects: {mistake['why']}", mistake_gate))
 
-    check(f"{aspect}/01")  # builds the libraries first, if needed
+    check("01/01")  # builds the libraries first, if needed
     with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
         results = list(pool.map(lambda job: job[2](), jobs))
     failures = 0

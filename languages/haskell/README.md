@@ -9,8 +9,6 @@ One small programming language runs through the whole module. Most aspects end b
 piece to it, and later aspects import the piece you wrote. In the capstone, the pieces
 become a tool that reads a program and works out which inputs will crash it.
 
-> **All 8 aspects are ready.** The capstone is planned but not written yet.
-
 ## Prerequisites
 
 - An undergraduate CS degree or equivalent systems knowledge.
@@ -96,6 +94,7 @@ anything yet. If it says something else:
 ./check 01                      # a whole aspect, summary only
 ./check --use-solutions 01/06   # with the reference version of every earlier exercise
 ./check --ghci 01/03            # open GHCi with the exercise loaded
+./check capstone/3              # one milestone of the capstone
 ```
 
 Use `--use-solutions` when an exercise builds on an earlier one of yours that isn't
@@ -133,7 +132,7 @@ leaves.
 | 06 | [Effects Are Values](06-effects-are-values/) | 3.1, 4.3 | Ready |
 | 07 | [One Program, Many Meanings](07-one-program-many-meanings/) | 4.1–4.3 | Ready |
 | 08 | [Types as Guarantees](08-types-as-guarantees/) | none | Ready |
-| | [Capstone: Crash Finder](capstone/) | none | Planned |
+| | [Capstone: Crash Finder](capstone/) | none | Ready |
 
 Each aspect has 10 exercises. In 01–03 you fill in blanks. In 04–07 you get the types and
 write the rest. In 08–10 you write everything.
