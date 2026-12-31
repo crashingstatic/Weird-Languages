@@ -1,0 +1,4 @@
+# The nonce travels next to the proof, not inside it
+A -> B: Na, {A}k(A,B)
+
+B trusts A on Na

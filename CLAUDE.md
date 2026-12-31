@@ -11,6 +11,7 @@ is for agents working on the repo.
 |--------|-------|
 | Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
+| Prolog, `.bootstrap/prolog/` | Designed, with a prototype. The human must approve the design before any exercise is written. |
 
 ## Read before you work
 
@@ -20,6 +21,7 @@ is for agents working on the repo.
 | Add or change an exercise | Also `.bootstrap/skills/exercise-author/SKILL.md` |
 | Write Clojure tests | Also `.bootstrap/skills/clojure-testing/SKILL.md` |
 | Anything in Haskell | Also `.bootstrap/haskell/ASPECTS.md`. Its section "Rules for writing the exercises" replaces the Clojure-specific parts of the spec. |
+| Anything in Prolog | Also `.bootstrap/prolog/ASPECTS.md`. Its section of the same name replaces those parts too. |
 | Work on a capstone | Also `.bootstrap/<language>/CAPSTONE.md` |
 | Start a new module | `.bootstrap/CLAUDE.md` |
 

@@ -1,0 +1,9 @@
+# Needham-Schroeder with Lowe's fix, 1995
+A -> B: {Na, A}pk(B)
+B -> A: {Na, Nb, B}pk(A)
+A -> B: {Nb}pk(B)
+
+secret Nb of B
+secret Na of A
+B trusts A on Nb
+A trusts B on Na

@@ -10,6 +10,8 @@ agents: the spec, a brief for each language, skills and prompts.
   rebuild what's already there. Fix or extend the existing files.
 - **v2, Haskell: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. See "Haskell" below.
+- **v3, Prolog: designed.** The brief, the capstone brief and a prototype exist. The
+  human must approve the design before anyone writes exercises. See "Prolog" below.
 
 ## What's in here
 
@@ -29,6 +31,10 @@ agents: the spec, a brief for each language, skills and prompts.
 │   ├── CAPSTONE.md                     # mini symbolic executor spec (8 milestones)
 │   ├── gates.py                        # checks each exercise's solution, starter and mistakes
 │   └── mistakes/                       # wrong answers the tests must reject
+├── prolog/
+│   ├── ASPECTS.md                      # goals, all 8 aspects, Prolog authoring rules
+│   ├── CAPSTONE.md                     # protocol attack finder spec (8 milestones)
+│   └── prototype/                      # working capstone and tried-out exercises; delete once built
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md
@@ -69,3 +75,11 @@ Two files for the human are in the repo root: `BOOTSTRAP.md` (one-time setup) an
 It is not a copy-paste of Clojure, because the languages teach different things.
 `haskell/ASPECTS.md` has a section of authoring rules that replaces the
 Clojure-specific parts of the spec.
+
+## Prolog
+
+Its theme is a contrast with Haskell: Haskell declares what values are, and Prolog declares
+what relations hold. Six exercises marked `[contrast]` make that concrete. Like Haskell's,
+`prolog/ASPECTS.md` has authoring rules that replace the Clojure-specific parts of the spec.
+Read its notes on time limits, blanks and names first. Each one describes a way for a test
+to pass or hang when it shouldn't.

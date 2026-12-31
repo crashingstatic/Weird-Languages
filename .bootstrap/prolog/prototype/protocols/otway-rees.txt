@@ -1,0 +1,8 @@
+# Otway-Rees, 1987. In step 5, A uses the key it was given.
+A -> B: M, A, B, {Na, M, A, B}k(A,S)
+B -> S: M, A, B, {Na, M, A, B}k(A,S), {Nb, M, A, B}k(B,S)
+S -> B: M, {Na, Kab}k(A,S), {Nb, Kab}k(B,S)
+B -> A: M, {Na, Kab}k(A,S)
+A -> B: {Text}Kab
+
+secret Text of A

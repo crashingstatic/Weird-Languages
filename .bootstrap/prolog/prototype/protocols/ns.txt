@@ -1,0 +1,8 @@
+# Needham-Schroeder public key, 1978
+A -> B: {Na, A}pk(B)
+B -> A: {Na, Nb}pk(A)
+A -> B: {Nb}pk(B)
+
+secret Nb of B
+B trusts A on Nb
+A trusts B on Na
