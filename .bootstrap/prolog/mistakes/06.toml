@@ -1,0 +1,124 @@
+# Wrong answers that the tests for aspect 06 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "calculates with is"
+old = "N #> 0, N #= N0 + 1, size(Xs, N0)."
+new = "size(Xs, N0), N is N0 + 1."
+
+[[mistake]]
+exercise = "01"
+why = "adds 32 before getting rid of the division"
+old = "5 * F #= 9 * C + 160"
+new = "5 * F #= 9 * C + 32"
+
+[[mistake]]
+exercise = "02"
+why = "lets two letters be the same digit"
+old = "all_different(Letters),\n"
+new = ""
+
+[[mistake]]
+exercise = "02"
+why = "lets numbers begin with 0"
+old = "S #\\= 0, M #\\= 0,\n"
+new = ""
+
+[[mistake]]
+exercise = "03"
+why = "doubles the wrong digits"
+old = "Twice #= 2 * D2,"
+new = "Twice #= 2 * D1,"
+also = [["Total #= D1 + Counts + Rest", "Total #= D2 + Counts + Rest"]]
+
+[[mistake]]
+exercise = "03"
+why = "doesn't add up the two digits"
+old = "Counts #= Twice // 10 + Twice mod 10"
+new = "Counts #= Twice"
+
+[[mistake]]
+exercise = "04"
+why = "allows two neighboring runs of the same item"
+old = "run(X, 0, [Y|Ys], [Y|Ys]) :- dif(X, Y)."
+new = "run(_, 0, [Y|Ys], [Y|Ys])."
+
+[[mistake]]
+exercise = "04"
+why = "is off by one"
+old = "N #>= 1, N #= More + 1,\n    run"
+new = "N #>= 0, N #= More,\n    run"
+
+[[mistake]]
+exercise = "05"
+why = "forgets the blocks"
+old = "blocks(R1, R2, R3), blocks(R4, R5, R6), blocks(R7, R8, R9),\n"
+new = ""
+
+[[mistake]]
+exercise = "05"
+why = "forgets the columns"
+old = "transpose(Rows, Columns), maplist(all_distinct, Columns),\n"
+new = ""
+
+[[mistake]]
+exercise = "06"
+why = "forgets the diagonals"
+old = "abs(Q - Q1) #\\= Distance,\n"
+new = ""
+
+[[mistake]]
+exercise = "06"
+why = "only looks at neighbors on the diagonal"
+old = "safe_from(Qs, Q, Next)"
+new = "safe_from(Qs, Q, 1), Next > 0"
+
+[[mistake]]
+exercise = "07"
+why = "numbers the digits from 0"
+old = "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+new = "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+
+[[mistake]]
+exercise = "07"
+why = "mixes up the first two digits"
+old = "K0 #= K1 + 7"
+new = "K1 #= K0 + 7"
+
+[[mistake]]
+exercise = "08"
+why = "gives the discount one order too late"
+old = "N #>= From,"
+new = "N #> From,"
+also = [["N #< From,", "N #=< From,"]]
+
+[[mistake]]
+exercise = "08"
+why = "takes every order that hasn't been made"
+old = "Price1 =\\= Price2"
+new = "\\+ member(N-_, Receipts), Price1 > 0, Price2 > 0"
+
+[[mistake]]
+exercise = "09"
+why = "forgets that some jobs need others"
+old = "in_order(Jobs, Jobs, Starts),\n"
+new = ""
+
+[[mistake]]
+exercise = "09"
+why = "takes any plan and not the shortest"
+old = "labeling([min(End)], [End|Times])"
+new = "labeling([max(End)], [End|Times])"
+
+[[mistake]]
+exercise = "10"
+why = "forgets that the events are in order"
+old = "T in 0..1440, T #>= Now,"
+new = "T in 0..1440, Now #>= 0,"
+
+[[mistake]]
+exercise = "10"
+why = "mixes up at least and at most"
+old = "T2 - T1 #>= Min."
+new = "T2 - T1 #=< Min."
