@@ -1,0 +1,4 @@
+#!/bin/sh
+# Load an exercise, and ask it questions. Try: ./ask 01/01
+command -v swipl >/dev/null || { echo "'swipl' isn't installed here. Are you in the container? See \"Setting up\" in README.md." >&2; exit 2; }
+exec swipl -f none --stack-limit=128m -g ask "$(dirname "$0")/course/kit.pl" -- "$@"

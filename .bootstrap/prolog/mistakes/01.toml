@@ -1,0 +1,160 @@
+# Wrong answers that the tests for aspect 01 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "writes a course with a capital letter, which makes it a hole"
+old = "teaches(alan, chess)."
+new = "teaches(alan, Chess)."
+
+[[mistake]]
+exercise = "01"
+why = "gives a course to the wrong teacher"
+old = "teaches(grace, networks)."
+new = "teaches(ada, networks)."
+
+[[mistake]]
+exercise = "01"
+why = "swaps the two arguments"
+old = "teaches(alan, chess)."
+new = "teaches(chess, alan)."
+
+[[mistake]]
+exercise = "02"
+why = "doesn't tie the student to the course"
+old = "teaches(Teacher, Course), takes(Student, Course)"
+new = "teaches(Teacher, _), takes(Student, _)"
+
+[[mistake]]
+exercise = "02"
+why = "swaps the arguments of book"
+old = "book(Course, Book)."
+new = "book(Book, Course)."
+
+[[mistake]]
+exercise = "03"
+why = "answers the question with the same question"
+old = "next_to(X, Y) :- border(Y, X)."
+new = "next_to(X, Y) :- next_to(Y, X)."
+
+[[mistake]]
+exercise = "03"
+why = "forgets that the ferry comes back"
+old = "; ferry(X, Y) ; ferry(Y, X)."
+new = "; ferry(X, Y)."
+
+[[mistake]]
+exercise = "03"
+why = "uses \"and\" for \"or\""
+old = "ferry(X, Y) ; ferry(Y, X)."
+new = "ferry(X, Y), ferry(Y, X)."
+
+[[mistake]]
+exercise = "04"
+why = "lets anything read a public file, so the answer is a hole"
+old = "public(File), user(User)."
+new = "public(File), user(_), User = User."
+
+[[mistake]]
+exercise = "04"
+why = "shares with every group"
+old = "in_group(User, Group), shared_with(File, Group)."
+new = "in_group(User, _), shared_with(File, _)."
+
+[[mistake]]
+exercise = "04"
+why = "forgets the owner"
+old = "can_read(User, File) :- owner(File, User).\n"
+new = ""
+
+[[mistake]]
+exercise = "05"
+why = "lets people share a birthday with themselves"
+old = "dif(A, B), born(A, Day)"
+new = "born(A, Day)"
+
+[[mistake]]
+exercise = "05"
+why = "doesn't compare the days"
+old = "born(B, Day).\n\n% needs"
+new = "born(B, _).\n\n% needs"
+
+[[mistake]]
+exercise = "06"
+why = "forgets the single flight"
+old = "reachable(X, Y) :- flight(X, Y).\n"
+new = ""
+
+[[mistake]]
+exercise = "06"
+why = "stops after two flights"
+old = "flight(X, Stop), reachable(Stop, Y)."
+new = "flight(X, Stop), flight(Stop, Y)."
+
+[[mistake]]
+exercise = "07"
+why = "puts the general rule first, so the answers come in the wrong order"
+old = "ancestor(A, D) :- parent(A, D).\nancestor(A, D) :- parent(P, D), ancestor(A, P)."
+new = "ancestor(A, D) :- parent(P, D), ancestor(A, P).\nancestor(A, D) :- parent(A, D)."
+
+[[mistake]]
+exercise = "07"
+why = "fixes only one of the two"
+old = "in(Thing, Other), inside(Other, Box)."
+new = "inside(Other, Box), in(Thing, Other)."
+
+[[mistake]]
+exercise = "08"
+why = "only looks one level up"
+old = "manages(Manager, Person), over(Boss, Manager)."
+new = "manages(Manager, Person), manages(Boss, Manager)."
+
+[[mistake]]
+exercise = "08"
+why = "lets someone be their own peer"
+old = "peers(A, B) :- dif(A, B), manages"
+new = "peers(A, B) :- manages"
+
+[[mistake]]
+exercise = "08"
+why = "gets a fact wrong"
+old = "manages(max, pia)."
+new = "manages(nora, pia)."
+
+[[mistake]]
+exercise = "09"
+why = "only checks bookings"
+old = "problem(key(P, R)) :- key(P, R), \\+ person(P).\n"
+new = ""
+also = [["problem(key(P, R)) :- key(P, R), \\+ room(R).", ""]]
+
+[[mistake]]
+exercise = "09"
+why = "only reports a fact when both names are wrong"
+old = "booking(P, R, Day), \\+ person(P)."
+new = "booking(P, R, Day), \\+ person(P), \\+ room(R)."
+also = [["booking(P, R, Day), \\+ room(R).", "booking(P, R, Day), \\+ room(R), \\+ person(P)."]]
+
+[[mistake]]
+exercise = "09"
+why = "asks before the room is known"
+old = "key(P, R), \\+ room(R)."
+new = "\\+ room(R), key(P, R)."
+
+[[mistake]]
+exercise = "10"
+why = "forgets that the machines must be connected"
+old = "step(A, B) :- connected(A, B), runs(B, Program)"
+new = "step(_, B) :- runs(B, Program)"
+
+[[mistake]]
+exercise = "10"
+why = "only takes one step"
+old = "step(A, B), takeover(B, C)."
+new = "step(A, B), step(B, C)."
+
+[[mistake]]
+exercise = "10"
+why = "needs a flaw and a password"
+old = "flawed(Program).\nstep(A, B) :- connected(A, B), password_on(A, B)."
+new = "flawed(Program), password_on(A, B)."

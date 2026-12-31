@@ -1,0 +1,153 @@
+# Wrong answers that the tests for aspect 03 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "only looks at the first two items"
+old = "[_|Rest]) :- in_list(X, Rest)."
+new = "[_|Rest]) :- Rest = [X|_]."
+
+[[mistake]]
+exercise = "01"
+why = "allows only lists with exactly two items"
+old = "second(X, [_, X|_])."
+new = "second(X, [_, X])."
+
+[[mistake]]
+exercise = "02"
+why = "drops the second list"
+old = "joined([], Ys, Ys)."
+new = "joined([], _, [])."
+
+[[mistake]]
+exercise = "02"
+why = "swaps the two lists on the way"
+old = "joined(Xs, Ys, Zs)."
+new = "joined(Ys, Xs, Zs)."
+
+[[mistake]]
+exercise = "03"
+why = "only finds neighbors at the end"
+old = "joined(_, [A, B|_], List)"
+new = "joined(_, [A, B], List)"
+
+[[mistake]]
+exercise = "03"
+why = "only finds neighbors at the start"
+old = "joined(_, [A, B|_], List)"
+new = "joined([A, B], _, List)"
+
+[[mistake]]
+exercise = "04"
+why = "lets a part contain the separator"
+old = "joined(Part, [Separator|Rest], List),\n    without(Separator, Part),"
+new = "joined(Part, [Separator|Rest], List),"
+
+[[mistake]]
+exercise = "04"
+why = "doesn't check the last part"
+old = "fields([Part], Separator, Part) :- without(Separator, Part)."
+new = "fields([Part], _, Part)."
+
+[[mistake]]
+exercise = "04"
+why = "loses the separator when joining"
+old = "joined(Part, [Separator|Rest], List)"
+new = "( var(List) -> joined(Part, Rest, List) ; joined(Part, [Separator|Rest], List) )"
+
+[[mistake]]
+exercise = "05"
+why = "counts from 1"
+old = "size(List, 0, N)"
+new = "size(List, 1, N)"
+
+[[mistake]]
+exercise = "05"
+why = "checks the list, but doesn't use an accumulator"
+old = "total([], Sum, Sum).\ntotal([X|Xs], Sum0, Sum) :- Sum1 is Sum0 + X, total(Xs, Sum1, Sum)."
+new = "total([], Sum, Sum).\ntotal([X|Xs], Sum0, Sum) :- total(Xs, Sum0, Sum1), Sum is Sum1 + X."
+
+[[mistake]]
+exercise = "06"
+why = "counts from 1"
+old = "nth0(Address, All, Label)"
+new = "nth1(Address, All, Label)"
+
+[[mistake]]
+exercise = "06"
+why = "lets a jump go to a line without a label"
+old = "dif(Label, none), nth0"
+new = "nth0"
+
+[[mistake]]
+exercise = "06"
+why = "doesn't know how long the program is"
+old = "same_length(Program, Code),\n"
+new = ""
+
+[[mistake]]
+exercise = "07"
+why = "invents an item in an empty queue"
+old = "Items \\== Hole, Items = [X|Rest]"
+new = "Items = [X|Rest]"
+
+[[mistake]]
+exercise = "07"
+why = "adds at the front"
+old = "add_last(X, Items-[X|Hole], Items-Hole)."
+new = "add_last(X, Items-Hole, [X|Items]-Hole)."
+
+[[mistake]]
+exercise = "08"
+why = "stops a group too early"
+old = "run(X, [Y|Ys], [], [Y|Ys]) :- dif(X, Y)."
+new = "run(_, [Y|Ys], [], [Y|Ys])."
+
+[[mistake]]
+exercise = "08"
+why = "uses \\= where it's too early to know"
+old = ":- dif(X, Y)."
+new = ":- X \\= Y."
+
+[[mistake]]
+exercise = "09"
+why = "puts the green house before the ivory one"
+old = "neighbors(home(ivory, _, _, _, _), home(green, _, _, _, _), Houses)"
+new = "neighbors(home(green, _, _, _, _), home(ivory, _, _, _, _), Houses)"
+
+[[mistake]]
+exercise = "09"
+why = "only looks to the right for \"next to\""
+old = "next_to(A, B, Houses) :- neighbors(B, A, Houses)."
+new = "next_to(A, B, Houses) :- neighbors(A, B, [_|Houses])."
+
+[[mistake]]
+exercise = "09"
+why = "forgets the third color"
+old = "in_list(house(_, _, zebra), Houses),\n    in_list(house(green, _, _), Houses)."
+new = "in_list(house(_, _, zebra), Houses)."
+
+[[mistake]]
+exercise = "10"
+why = "lets a thread take any of its steps next"
+old = "next_step([[Step|Steps]|Threads], Step, [Steps|Threads])."
+new = "next_step([Thread|Threads], Step, [Steps|Threads]) :- select(Step, Thread, Steps)."
+
+[[mistake]]
+exercise = "10"
+why = "moves the thread that ran to the end, so the places change"
+old = "next_step([[Step|Steps]|Threads], Step, [Steps|Threads])."
+new = "next_step([[Step|Steps]|Threads], Step, Rest) :- append(Threads, [Steps], Rest)."
+
+[[mistake]]
+exercise = "10"
+why = "writes onto the current balance and not the remembered one"
+old = "[write(Who, Amount)|Order], Memory, _, End) :-"
+new = "[write(Who, Amount)|Order], Memory, Seen, End) :-"
+also = [["once(member(Who-Seen, Memory)),\n", "once(member(Who-_, Memory)),\n"]]
+
+[[mistake]]
+exercise = "10"
+why = "forgets that some threads may not be finished"
+old = "finished([[]|Threads]) :- finished(Threads)."
+new = "finished([_|Threads]) :- finished(Threads)."

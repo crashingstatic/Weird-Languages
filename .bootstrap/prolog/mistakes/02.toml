@@ -1,0 +1,152 @@
+# Wrong answers that the tests for aspect 02 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "leaves the hole in 6 unfilled"
+old = "g(b)"
+new = "g(_)"
+
+[[mistake]]
+exercise = "01"
+why = "takes the first of two different values in 5"
+old = "answer(5, no)."
+new = "answer(5, 1)."
+
+[[mistake]]
+exercise = "02"
+why = "uses = for the area"
+old = "Area is Width * Height"
+new = "Area = Width * Height"
+
+[[mistake]]
+exercise = "02"
+why = "calculates the formula"
+old = "Formula = Width * Height"
+new = "Formula is Width * Height"
+
+[[mistake]]
+exercise = "03"
+why = "compares the heights"
+old = "vertical(line(point(X, _), point(X, _)))."
+new = "vertical(line(point(_, Y), point(_, Y)))."
+
+[[mistake]]
+exercise = "03"
+why = "gives both points the same height too"
+old = "vertical(line(point(X, _), point(X, _)))."
+new = "vertical(line(point(X, Y), point(X, Y)))."
+
+[[mistake]]
+exercise = "03"
+why = "doesn't reverse anything"
+old = "reversed(line(A, B), line(B, A))."
+new = "reversed(line(A, B), line(A, B))."
+
+[[mistake]]
+exercise = "04"
+why = "finds the key again later in the chain"
+old = "dif(Key, Other), look(Key, Rest, Value)"
+new = "look(Key, Rest, Value)"
+
+[[mistake]]
+exercise = "04"
+why = "adds a new entry in front of a different key"
+old = "look(Key, entry(Other, _, Rest), Value) :- dif(Key, Other), look(Key, Rest, Value)."
+new = "look(Key, entry(_, _, entry(Key, Value, _)), Value)."
+
+[[mistake]]
+exercise = "05"
+why = "says that a number is less than itself"
+old = "added(A, s(_), B)"
+new = "added(A, _, B)"
+
+[[mistake]]
+exercise = "05"
+why = "loses one at every step"
+old = "added(s(A), B, s(C)) :- added(A, B, C)."
+new = "added(s(A), B, C) :- added(A, B, C)."
+
+[[mistake]]
+exercise = "05"
+why = "starts from 1"
+old = "added(z, B, B)."
+new = "added(s(z), B, s(B))."
+
+[[mistake]]
+exercise = "06"
+why = "forgets the carry that passes through"
+old = "or_gate(Both, Passed, CarryOut)"
+new = "or_gate(Both, 0, CarryOut), and_gate(Passed, 0, 0)"
+
+[[mistake]]
+exercise = "06"
+why = "gets a row of XOR wrong"
+old = "xor_gate(1, 1, 0)."
+new = "xor_gate(1, 1, 1)."
+
+[[mistake]]
+exercise = "06"
+why = "swaps the high and the low bit"
+old = "add(bits(A1, A0), bits(B1, B0), bits(Carry, S1, S0)) :-"
+new = "add(bits(A0, A1), bits(B0, B1), bits(Carry, S1, S0)) :-"
+
+[[mistake]]
+exercise = "07"
+why = "uses dif for \"ruled out\""
+old = "\\+ Description = Bag.\n\n% other"
+new = "dif(Description, Bag).\n\n% other"
+
+[[mistake]]
+exercise = "07"
+why = "says that two descriptions are the same if they fit"
+old = "A == B."
+new = "\\+ \\+ A = B."
+
+[[mistake]]
+exercise = "08"
+why = "doesn't check whether a type contains itself"
+old = "unify_with_occurs_check(Type0, Type)"
+new = "Type0 = Type"
+
+[[mistake]]
+exercise = "08"
+why = "lets an outer x answer for the inner one"
+old = "dif(Name, Other), in_scope(Outer, Name, Type)"
+new = "in_scope(Outer, Name, Type), Other = Other"
+
+[[mistake]]
+exercise = "08"
+why = "doesn't compare the argument with the parameter"
+old = "type_in(Scope, Argument, A)."
+new = "type_in(Scope, Argument, _), A = A."
+
+[[mistake]]
+exercise = "09"
+why = "sends back a new number instead of the one that arrived"
+old = "[ recv(enc(pair(PartnersNonce, Partner), pk(Me))),"
+new = "[ recv(enc(pair(_, Partner), pk(Me))),"
+
+[[mistake]]
+exercise = "09"
+why = "doesn't check that her own number came back"
+old = "recv(enc(pair(MyNonce, PartnersNonce), pk(Me)))"
+new = "recv(enc(pair(_, PartnersNonce), pk(Me)))"
+
+[[mistake]]
+exercise = "09"
+why = "locks the reply for himself"
+old = "pk(Partner))),\n      recv(enc(MyNonce"
+new = "pk(Me))),\n      recv(enc(MyNonce"
+
+[[mistake]]
+exercise = "10"
+why = "makes new holes, but gives both runs the same number"
+old = "new_run(Template, 1, Steps1), new_run(Template, 2, Steps2)."
+new = "new_run(Template, 1, Steps1), new_run(Template, 1, Steps2)."
+
+[[mistake]]
+exercise = "10"
+why = "doesn't number Bob's secret"
+old = "n(nb, Id)"
+new = "nb, integer(Id)"
