@@ -2,24 +2,38 @@
 
 ## What you're learning
 
-Dynamic vars (`^:dynamic`) provide thread-local state that can be rebound with
-`binding`. A macro can wrap `binding` + `try`/`finally` to ensure cleanup.
+A web server logs the request's id with every line. Passing it through forty functions is tedious, and a
+global variable is wrong as soon as two requests run at once. Clojure has a third way.
 
 ## The problem
 
-Implement:
+Write
 
-1. A dynamic var `*log-context*` (initially `{}`)
-2. `get-context` — returns the current context map
-3. `with-log-context` macro — merges bindings into the context, evaluates body,
-   restores context on exit (even on exception)
+1. a dynamic var `*log-context*`, `{}` at first.
+2. `get-context`, which gives the current context.
+3. `with-log-context`, a macro that adds to the context while its body runs. Afterwards the old one is
+   back, also if the body throws. Two threads never see each other's context.
+
+When the tests pass, try this in a REPL and explain what you see:
 
 ```clojure
+(with-log-context {:user "ana"}
+  (map (fn [_] (get-context)) [1 2]))
+```
+
+## The interface
+
+```clojure
+(get-context)                                ;=> {}
+
 (with-log-context {:request-id "abc"}
   (with-log-context {:user "alice"}
-    (get-context)))
-;=> {:request-id "abc" :user "alice"}
+    (get-context)))                          ;=> {:request-id "abc" :user "alice"}
 ```
+
+## Hints
+
+- Search for: clojure dynamic var binding.
 
 ## Run the tests
 

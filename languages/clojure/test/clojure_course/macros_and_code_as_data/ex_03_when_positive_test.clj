@@ -6,28 +6,32 @@
 (use-fixtures :each (timeout-after 10000))
 
 (deftest positive-test
-  (testing "evaluates body when positive"
-    (is (= 10 (sut/when-positive 5 (+ 5 5))))))
+  (testing "the body can use the value under the name that the caller chose"
+    (is (= 50 (sut/when-positive [n (- 7 2)] (* n 10))))
+    (is (= 7 (sut/when-positive [what-is-left (+ 3 4)] what-is-left))))
+  (testing "all of the body runs, and the last value is the answer"
+    (let [seen (atom [])]
+      (is (= :done (sut/when-positive [n 1]
+                     (swap! seen conj n)
+                     (swap! seen conj (inc n))
+                     :done)))
+      (is (= [1 2] @seen)))))
 
-(deftest zero-test
-  (testing "returns nil when zero"
-    (is (nil? (sut/when-positive 0 :never)))))
+(deftest not-positive-test
+  (testing "zero and negative numbers give nil"
+    (is (nil? (sut/when-positive [n 0] [:never n])))
+    (is (nil? (sut/when-positive [n -3] [:never n]))))
+  (testing "the body doesn't run"
+    (let [runs (atom 0)]
+      (sut/when-positive [n -1] (swap! runs + n 2))
+      (is (= 0 @runs)))))
 
-(deftest negative-test
-  (testing "returns nil when negative"
-    (is (nil? (sut/when-positive -3 :never)))))
-
-(deftest multiple-body-forms-test
-  (testing "evaluates multiple body forms, returns last"
-    (let [a (atom 0)]
-      (is (= :done (sut/when-positive 1
-                      (swap! a inc)
-                      (swap! a inc)
-                      :done)))
-      (is (= 2 @a)))))
-
-(deftest no-eval-when-not-positive-test
-  (testing "does not evaluate body when not positive"
-    (let [a (atom 0)]
-      (sut/when-positive -1 (swap! a inc))
-      (is (= 0 @a)))))
+(deftest runs-once-test
+  (testing "the expression runs once if it's positive"
+    (let [runs (atom 0)]
+      (is (= [1 1] (sut/when-positive [n (swap! runs inc)] [n n])))
+      (is (= 1 @runs))))
+  (testing "and once if it isn't"
+    (let [runs (atom -5)]
+      (sut/when-positive [n (swap! runs inc)] n)
+      (is (= -4 @runs)))))

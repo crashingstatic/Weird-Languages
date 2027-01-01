@@ -2,21 +2,23 @@
 
 ## What you're learning
 
-`defmacro` defines a compile-time function that transforms code. The simplest
-macros rearrange their arguments into existing forms.
+A macro gets code and gives back code. That happens before the program runs.
 
 ## The problem
 
-Fill in the body of `unless`. It should expand to `if` with branches swapped:
+`unless` is `if` with its two answers swapped. Only the chosen one may be evaluated.
+
+Before you fill in the macro, write it as a *function* and call
+`(unless-fn true (println "boom") :fine)`. What does it print, and why can't any function do better?
+
+## The interface
 
 ```clojure
-(unless condition then-expr else-expr)
-;; expands to: (if condition else-expr then-expr)
+(unless condition then else)   ;; then, if the condition is false or nil
+
+(unless false :then :else)     ;=> :then
+(unless 42 :then :else)        ;=> :else
 ```
-
-## Hints
-
-- `` `(if ~condition ~else-expr ~then-expr) ``
 
 ## Run the tests
 

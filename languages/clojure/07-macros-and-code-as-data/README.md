@@ -11,10 +11,15 @@ write a macro.**
 
 ## Why it matters
 
-Every other language has a fixed grammar. In Clojure, you can add new syntactic
-forms. This is genuinely something you can't do in any C-family language.
-It's also the hardest aspect to teach because the temptation to use macros for
-things functions can do is overwhelming, and resisting it is the actual lesson.
+C's preprocessor rewrites text, and Rust's macros rewrite tokens. Here a program
+is made of the lists, vectors and symbols that you've used since aspect 02, and a
+macro is a function on them.
+
+That makes macros easy to write, and the temptation to use them for things that
+functions can do is overwhelming. Resisting it is the actual lesson.
+
+In the Haskell module, `unless` is an ordinary function. Exercise 02 shows why it
+can't be one here.
 
 ## SICP mapping
 
@@ -23,7 +28,7 @@ completes the SICP Chapter 4 arc.
 
 ## Prerequisites
 
-Aspects 01-04. Aspect 06 helps for the `with-resource`-style examples.
+Aspects 01–06.
 
 ## Vocabulary
 
@@ -34,31 +39,33 @@ Aspects 01-04. Aspect 06 helps for the `with-resource`-style examples.
 | `unquote` / `~` | Inside syntax-quote, evaluates the form |
 | `unquote-splicing` / `~@` | Evaluates and splices a sequence into the parent |
 | `defmacro` | Defines a macro — a compile-time function on code |
-| `gensym` | Generates a unique symbol to avoid variable capture |
+| `gensym` | Makes a symbol that nobody else has |
 | `macroexpand` / `macroexpand-1` | Shows what a macro expands to |
+| `clojure.walk/macroexpand-all` | The same, for everything inside as well |
+| dynamic var | A global name whose value a thread can replace for a while |
+| `binding` | Replaces the value of a dynamic var while its body runs |
 
 ## Exercises
 
-| # | Slug | Tier | Key concept |
-|---|------|------|-------------|
-| 01 | quote-and-unquote | T1 | Syntax-quote, unquote, splicing |
-| 02 | unless-macro | T1 | `defmacro` with `if` branch swap |
-| 03 | when-positive | T1 | `defmacro` with conditional body |
-| 04 | when-not-from-scratch | T2 | Macro that doesn't evaluate body when truthy |
-| 05 | infix-macro | T2 | Operator precedence in macro expansion |
-| 06 | with-timing | T2 | `gensym` to avoid variable capture |
-| 07 | cond-thread | T2 | Simplified `cond->` macro |
-| 08 | log-context | T3 | Dynamic var + `try`/`finally` in a macro |
-| 09 | state-machine-dsl | T3 | Declarative DSL compiled by a macro |
-| 10 | when-not-to-write-a-macro | T3 | Anti-pattern identification |
+1. **Quote and Unquote** — build code from templates
+2. **Unless Macro** — an `if` the other way round
+3. **When Positive** — give the caller a name
+4. **When-Not from Scratch** — keep the decision out of the macro
+5. **Infix Macro** — arithmetic with precedence
+6. **With Timing** — measure time without taking names
+7. **Cond Thread** — pass a value through some steps
+8. **Log Context** — a context that follows the call
+9. **State Machine DSL** — a table that's checked first
+10. **When Not to Write a Macro** — show what a macro breaks
 
 ## When you're done
 
 You should be able to:
 
 - Read and write syntax-quoted templates with `~` and `~@`.
-- Implement simple control-flow macros.
-- Use `gensym` to write hygienic macros.
+- Write small control-flow macros whose parts run once, or not at all.
+- Write macros that don't touch their caller's names.
+- Keep a macro thin: a function decides, and the macro only hands the code over.
 - Articulate when a function is better than a macro.
 
 ## Where to go deeper

@@ -2,27 +2,28 @@
 
 ## What you're learning
 
-`gensym` (or auto-gensym with `#` suffix) generates unique symbols to avoid
-variable capture — the macro equivalent of "don't shadow the user's variables."
+A template's own names land in the middle of somebody else's code.
 
 ## The problem
 
-Implement `with-timing`:
+`with-timing` runs its body and gives back a map: `:result` is the last value of the body, and
+`:elapsed-ms` is how long it took.
+
+It has to work wherever it's used, also where the caller has variables called `start` and `result`.
+
+## The interface
 
 ```clojure
-(with-timing (+ 1 2))
-;=> {:result 3 :elapsed-ms 0.042}
+(with-timing body...)
+
+(with-timing (+ 1 2))   ;=> {:result 3 :elapsed-ms 0.042}
 ```
-
-Returns a map with `:result` (the body's value) and `:elapsed-ms`.
-
-Use auto-gensym (`start#`, `result#`) to avoid capturing user variables named
-`start` or `result`.
 
 ## Hints
 
 - `(System/nanoTime)` returns nanoseconds.
 - Divide by `1e6` to get milliseconds.
+- Search for: clojure auto-gensym.
 
 ## Run the tests
 

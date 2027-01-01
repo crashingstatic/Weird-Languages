@@ -19,9 +19,11 @@
 
 (deftest measures-time-test
   (testing "measures actual elapsed time"
-    (let [r (sut/with-timing (Thread/sleep 50))]
+    (let [before (System/nanoTime)
+          r      (sut/with-timing (Thread/sleep 50))
+          all-ms (/ (- (System/nanoTime) before) 1e6)]
       (is (nil? (:result r)))
-      (is (>= (:elapsed-ms r) 40)))))
+      (is (<= 40 (:elapsed-ms r) all-ms) "in milliseconds"))))
 
 (deftest multiple-body-forms-test
   (testing "evaluates multiple body forms"

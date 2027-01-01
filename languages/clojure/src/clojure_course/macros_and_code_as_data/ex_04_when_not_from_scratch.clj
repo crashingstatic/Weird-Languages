@@ -1,8 +1,10 @@
 (ns clojure-course.macros-and-code-as-data.ex-04-when-not-from-scratch)
 
-;; TASK: Implement `my-when-not` from scratch.
-;; (my-when-not condition body1 body2 ...) evaluates the body forms
-;; only when `condition` is false/nil. Returns nil otherwise.
+(defn when-not-fn
+  "Calls f, a function without arguments, if the condition is false or nil. Otherwise gives nil."
+  [condition f]
+  (throw (ex-info "not implemented" {})))
 
+;; Runs the body if the condition is false or nil, and leaves the decision to `when-not-fn`.
 (defmacro my-when-not [condition & body]
   nil)

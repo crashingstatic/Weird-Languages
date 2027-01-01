@@ -2,23 +2,30 @@
 
 ## What you're learning
 
-Macros with `& body` accept multiple body forms. `~@body` splices them into
-the expansion.
+A macro can do something that no function can: introduce a name for the caller's code.
 
 ## The problem
 
-Fill in the body of `when-positive`:
+`(when-positive [name expression] body...)` computes the expression, gives the value that name, and runs
+the body if it's positive. The answer is the last value of the body. If the value isn't positive, the
+answer is `nil`, and the body doesn't run.
+
+The expression may be slow, or take something from a queue. So it runs once.
+
+## The interface
 
 ```clojure
-(when-positive n body1 body2 ...)
-```
+(when-positive [n (- 7 2)]
+  (println n "left")
+  (* n 10))                 ;=> 50
 
-Evaluates the body forms only if `n` is positive. Returns nil otherwise.
+(when-positive [n (- 2 7)]
+  (* n 10))                 ;=> nil
+```
 
 ## Hints
 
-- `pos?` tests if a number is positive.
-- `` `(when (pos? ~n) ~@body) ``
+- `(macroexpand-1 '(when-positive [n 5] n))` shows what you've built.
 
 ## Run the tests
 

@@ -2,24 +2,29 @@
 
 ## What you're learning
 
-Macros rearrange code. The simplest rewrite: take `(infix a op b)` and produce
-`(op a b)`.
+A macro can give a few lines of your program a syntax of their own.
 
 ## The problem
 
-Implement an `infix` macro:
+`infix` turns ordinary arithmetic into Clojure, with the usual rules: `*` and `/` first, then `+` and
+`-`, then `=`, `<`, `>`, `<=` and `>=`. On the same level, it goes from left to right.
+
+Between two operators there's always one Clojure expression, such as `7`, `x` or `(count xs)`.
+
+Where does the work belong: in the macro, or in an ordinary function that turns one list into another?
+
+## The interface
 
 ```clojure
-(infix 1 + 2)   ;=> 3
-(infix 3 * 4)   ;=> 12
-(infix 5 = 5)   ;=> true
+(infix 1 + 2)               ;=> 3
+(infix 1 + 2 * 3)           ;=> 7
+(infix 10 - 3 - 2)          ;=> 5
+(infix 2 * 3 + 4 * 5 = 26)  ;=> true
 ```
-
-Only handles simple three-element expressions (no precedence needed).
 
 ## Hints
 
-- `(list op left right)` builds a prefix form from the three arguments.
+- In `1 + 2 * 3`, which operator is applied *last*?
 
 ## Run the tests
 

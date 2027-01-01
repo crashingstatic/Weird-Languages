@@ -29,3 +29,12 @@
   (testing "empty args"
     (let [form (sut/make-sum-form [])]
       (is (= '(clojure.core/+) form)))))
+
+(deftest make-let-form-test
+  (testing "the symbol, the value and the body are in their places"
+    (is (= '(clojure.core/let [x 5] (inc x))
+           (sut/make-let-form 'x 5 '(inc x))))
+    (is (= '(clojure.core/let [total (+ 1 2)] total)
+           (sut/make-let-form 'total '(+ 1 2) 'total))))
+  (testing "what comes out is code that runs"
+    (is (= 6 (eval (sut/make-let-form 'x 5 '(inc x)))))))

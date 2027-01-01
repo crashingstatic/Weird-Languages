@@ -2,14 +2,22 @@
 
 ## What you're learning
 
-`cond->` threads a value through conditional steps. Implementing it requires
-generating a chain of `let` bindings at macro-expansion time.
+Clojure's `cond->` passes a value through the steps whose test is true. What does your macro's expansion
+look like with many steps?
 
 ## The problem
 
-Implement `my-cond->`:
+Write `my-cond->` without `cond->`. It gets a value, and then pairs of a test and a form. If the test is
+true, the value goes through the form as its second element, like in `->`. If not, the form is skipped.
+The next pair goes on with what came out.
+
+Each test and each form runs at most once.
+
+## The interface
 
 ```clojure
+(my-cond-> value test form test form ...)
+
 (my-cond-> 1
   true  (+ 1)    ;; applied: 2
   false (* 100)  ;; skipped: still 2
@@ -17,13 +25,11 @@ Implement `my-cond->`:
 ;=> 3
 ```
 
-Clauses come in pairs: `test form`. When test is truthy, thread the value
-through form (like `->`, inserting as second element).
-
 ## Hints
 
 - `(partition 2 clauses)` groups pairs.
-- Generate a `let` chain where each step conditionally applies the form.
+- `(clojure.walk/macroexpand-all '(my-cond-> 1 a inc b inc c inc))` shows the code that you've made. Count
+  how often each step occurs in it.
 
 ## Run the tests
 

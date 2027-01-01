@@ -5,6 +5,15 @@
 
 (use-fixtures :each (timeout-after 10000))
 
+(deftest when-not-fn-test
+  (testing "calls the function if the condition is false or nil"
+    (is (= :yes (sut/when-not-fn false (fn [] :yes))))
+    (is (= :yes (sut/when-not-fn nil (fn [] :yes)))))
+  (testing "leaves it alone otherwise"
+    (let [calls (atom 0)]
+      (is (nil? (sut/when-not-fn 42 #(swap! calls inc))))
+      (is (= 0 @calls)))))
+
 (deftest returns-body-when-falsy-test
   (testing "returns body value when condition is false"
     (is (= :yes (sut/my-when-not false :yes))))
@@ -31,3 +40,13 @@
                       (swap! a inc)
                       :done)))
       (is (= 2 @a)))))
+
+(deftest macro-leaves-the-decision-to-the-function-test
+  (testing "with another when-not-fn, the macro does something else"
+    (with-redefs [sut/when-not-fn (fn [condition f] [condition (f)])]
+      (is (= [true :ran] (sut/my-when-not true :ran)))))
+  (testing "the function can decide not to run the body"
+    (let [runs (atom 0)]
+      (with-redefs [sut/when-not-fn (fn [_ _] :refused)]
+        (is (= :refused (sut/my-when-not false (swap! runs inc))))
+        (is (= 0 @runs))))))

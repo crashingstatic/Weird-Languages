@@ -2,12 +2,11 @@
 
 ## What you're learning
 
-Macros can define domain-specific languages. `defstate-machine` takes a
-declarative definition and emits a function that runs the state machine.
+A macro sees your program before it runs. So it can refuse one that makes no sense.
 
 ## The problem
 
-Implement `defstate-machine`:
+`defstate-machine` gets a name and a table, and defines a function:
 
 ```clojure
 (defstate-machine turnstile
@@ -18,8 +17,21 @@ Implement `defstate-machine`:
 ;=> :unlocked
 ```
 
-The generated function takes an initial state and a sequence of events. For each
-event, it looks up the transition; if none exists, the state is unchanged.
+The function takes the first state and the events, one after the other, and gives the state at the end.
+An event that the current state's row doesn't list changes nothing.
+
+Every state has a row in the table. A table that leads to a state without one is a typo.
+`defstate-machine` rejects it before the program runs, and the message names the state. For example, it
+rejects `{:on {:push :of}, :off {:push :on}}`, and the message contains `:of`.
+
+## The interface
+
+```clojure
+(defstate-machine name table)
+(name state events)             ;; the state after all events
+```
+
+The table is always written out, as a map in the source code.
 
 ## Run the tests
 

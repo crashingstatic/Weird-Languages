@@ -1,7 +1,6 @@
 (ns clojure-course.macros-and-code-as-data.ex-05-infix-macro)
 
-;; TASK: Implement `infix` so that (infix 2 + 3) expands to (+ 2 3).
-;; Use `list` to construct the output form.
-
-(defmacro infix [left op right]
+;; Ordinary arithmetic, such as (infix 1 + 2 * 3). `*` and `/` come first, then `+` and `-`, then the
+;; comparisons. On the same level, it goes from left to right.
+(defmacro infix [& form]
   nil)

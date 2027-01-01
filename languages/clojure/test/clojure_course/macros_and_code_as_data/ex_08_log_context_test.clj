@@ -1,7 +1,8 @@
 (ns clojure-course.macros-and-code-as-data.ex-08-log-context-test
   (:require [clojure.test :refer [deftest is testing use-fixtures]]
             [clojure-course.test-timeout :refer [timeout-after]]
-            [clojure-course.macros-and-code-as-data.ex-08-log-context :as sut]))
+            [clojure-course.macros-and-code-as-data.ex-08-log-context :as sut])
+  (:import (java.util.concurrent CyclicBarrier TimeUnit)))
 
 (use-fixtures :each (timeout-after 10000))
 
@@ -32,3 +33,16 @@
 (deftest returns-body-value-test
   (testing "returns the body's value"
     (is (= 42 (sut/with-log-context {:k "v"} 42)))))
+
+(deftest two-requests-at-once-test
+  (testing "two threads are inside at the same time, and each sees only its own context"
+    (let [gate     (CyclicBarrier. 2)
+          meet     #(.await gate 5 TimeUnit/SECONDS)     ; waits until both threads are here
+          request  (fn [user]
+                     (future (sut/with-log-context {:user user}
+                               (meet)
+                               (let [seen (sut/get-context)]
+                                 (meet)
+                                 seen))))
+          requests (mapv request ["ana" "ben"])]
+      (is (= [{:user "ana"} {:user "ben"}] (mapv deref requests))))))

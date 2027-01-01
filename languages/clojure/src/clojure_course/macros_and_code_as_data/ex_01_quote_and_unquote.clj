@@ -1,18 +1,21 @@
 (ns clojure-course.macros-and-code-as-data.ex-01-quote-and-unquote)
 
-;; TASK: Fill in each function body using quote, syntax-quote,
-;; unquote (~), and unquote-splicing (~@).
+;; TASK: Fill in each ___. All four give back code as data.
 
 (def ^:private ___ nil)
 
-;; Return the symbol 'hello (not the string, the symbol)
+;; The symbol hello, and not a string.
 (defn quoted-symbol []
   ___)
 
-;; Given x, return a list like (inc <x>) as DATA, not evaluated
+;; The code that adds 1 to x.
 (defn make-inc-form [x]
   ___)
 
-;; Given a vector of args, return (+ arg1 arg2 ...) as data
+;; The code that adds up all the args.
 (defn make-sum-form [args]
+  ___)
+
+;; A `let` that binds the symbol to the value, around the body.
+(defn make-let-form [sym value body]
   ___)

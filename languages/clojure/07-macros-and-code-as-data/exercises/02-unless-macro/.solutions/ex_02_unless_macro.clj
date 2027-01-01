@@ -1,4 +1,6 @@
 (ns clojure-course.macros-and-code-as-data.ex-02-unless-macro)
 
-(defmacro unless [condition then-expr else-expr]
-  `(if ~condition ~else-expr ~then-expr))
+;; A function gets values, so somebody has evaluated both answers before it starts. A macro gets the
+;; code of both, and can leave one out.
+(defmacro unless [condition then else]
+  `(if ~condition ~else ~then))

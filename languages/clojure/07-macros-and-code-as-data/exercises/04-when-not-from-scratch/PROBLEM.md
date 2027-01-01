@@ -2,20 +2,27 @@
 
 ## What you're learning
 
-The "killer test" for a conditional macro is proving it does NOT evaluate its
-body when it shouldn't. If you accidentally implement `when-not` as a function,
-both branches get evaluated before the function even runs.
+How little can a macro do? Most of the time, the work fits in a function, and only one small thing is
+left over.
 
 ## The problem
 
-Implement `my-when-not` as a macro:
+1. `when-not-fn` is an ordinary function. It gets a condition and a function without arguments. If the
+   condition is false or `nil`, it calls the function and gives its answer. Otherwise it gives `nil`.
+2. `my-when-not` is the macro. It doesn't decide anything: there's no `if`, `when` or `cond` in its
+   expansion. It calls `when-not-fn`, and the body still doesn't run when it shouldn't.
+
+The test swaps `when-not-fn` for another function, to see whether your macro uses it.
+
+## The interface
 
 ```clojure
-(my-when-not condition body1 body2 ...)
-```
+(defn when-not-fn [condition f])
+(my-when-not condition body...)      ;; the macro
 
-Evaluates body forms only when condition is falsy. The test uses a side-effecting
-body to prove the body is not evaluated when the condition is truthy.
+(when-not-fn false (fn [] :yes))     ;=> :yes
+(my-when-not (> 1 2) :a :b)          ;=> :b
+```
 
 ## Run the tests
 

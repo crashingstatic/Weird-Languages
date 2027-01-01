@@ -1,11 +1,6 @@
 (ns clojure-course.macros-and-code-as-data.ex-07-cond-thread)
 
-;; TASK: Implement `my-cond->`.
-;; (my-cond-> val
-;;   test1 form1
-;;   test2 form2)
-;; Works like clojure.core/cond->: threads val through each form
-;; whose corresponding test is truthy.
-
-(defmacro my-cond-> [val & clauses]
+;; (my-cond-> value test form test form ...) passes the value through each form whose test is true, as
+;; its second element. Like clojure.core/cond->, and without using it.
+(defmacro my-cond-> [value & clauses]
   nil)

@@ -2,24 +2,28 @@
 
 ## What you're learning
 
-The most important macro lesson: **when not to write one.** If a function can do
-the job, a function is always better — it composes, it can be passed as a value,
-and it doesn't have compile-time evaluation surprises.
+If a function can do the job, don't write a macro. This exercise is about what you'd lose.
 
 ## The problem
 
-The starter file provides an over-engineered `apply-transforms-macro`. Your tasks:
+The starter has a macro that passes a value through some functions, one after the other. It works, as
+long as you're careful.
 
-**(a)** Write `apply-transforms` — the simplest function that applies a sequence
-of functions to a value. (Hint: `reduce`.)
+**(a)** Write `apply-transforms`, the simplest *function* that does the same.
 
-**(b)** The tests verify your function works with runtime-computed transform
-sequences — something the macro cannot do.
+**(b)** Find arguments for which your function is right and the macro isn't, and put them into
+`failing-args`, as quoted data. For example, `'(1 [inc inc])` isn't an answer, because both give 3. The
+macro is wrong if it throws, and also if it gives something else.
 
-**(c)** In a comment in your solution, explain in 2 sentences why the macro
-version is wrong.
+**(c)** In a comment, explain in two sentences why the macro is the wrong tool here. No test checks
+this part.
 
-**NOTE:** Part (c) is human-reviewed. There is no automated test for it.
+## The interface
+
+```clojure
+(defn apply-transforms [val transforms])   ;; (apply-transforms 1 [inc -]) is -2
+(def failing-args)                         ;; '(value transforms)
+```
 
 ## Run the tests
 

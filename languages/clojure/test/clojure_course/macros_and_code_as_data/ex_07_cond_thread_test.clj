@@ -15,7 +15,16 @@
   (testing "skips forms with falsy conditions"
     (is (= 2 (sut/my-cond-> 1
                true (+ 1)
-               false (+ 100))))))
+               false (+ 100)))))
+  (testing "goes on after a falsy condition"
+    (is (= 3 (sut/my-cond-> 1
+               true (+ 1)
+               false (* 100)
+               true (+ 1))))
+    (is (= 3 (sut/my-cond-> 1
+               false (* 100)
+               nil (* 100)
+               true (+ 2))))))
 
 (deftest all-falsy-test
   (testing "returns initial value when all conditions falsy"
@@ -34,3 +43,18 @@
 (deftest no-clauses-test
   (testing "no clauses returns the value"
     (is (= 42 (sut/my-cond-> 42)))))
+
+(deftest runs-once-test
+  (testing "the value, each test and each form run once"
+    (let [runs  (atom [])
+          note! (fn [what answer] (swap! runs conj what) answer)]
+      (is (= 11 (sut/my-cond-> (note! :value 1)
+                  (note! :test-1 true)  (+ (note! :form-1 10))
+                  (note! :test-2 false) (+ (note! :form-2 100)))))
+      (is (= {:value 1, :test-1 1, :form-1 1, :test-2 1} (frequencies @runs))))))
+
+(deftest many-steps-test
+  (testing "13 steps, which is only a page of code if no step is copied"
+    ;; `eval` compiles this while the test runs. Otherwise a macro that makes too much code would keep
+    ;; the whole file from loading.
+    (is (= 13 (eval (list* `sut/my-cond-> 0 (mapcat identity (repeat 13 [true `inc]))))))))
