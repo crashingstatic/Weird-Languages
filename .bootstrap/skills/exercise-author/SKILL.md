@@ -37,6 +37,9 @@ Follow the format in section 4 of `.bootstrap/COURSE_AUTHORING_SPEC.md`.
 Required sections, in order: title, "What you're learning", "The problem",
 "The interface", "Constraints" (if any), "Hints" (optional), "Run the tests".
 
+**It's a puzzle, not an explanation.** Show notation, but don't give the idea away. See "Puzzles,
+not exposition" in section 3 of the spec.
+
 Be concrete about inputs and outputs. The student should be able to
 understand what they're supposed to build without reading any other file.
 Match the tone: direct, technical, no filler.
@@ -51,7 +54,7 @@ them.
 Create the starter file with the correct namespace declaration matching the
 exercise's path. Apply the appropriate scaffolding tier for this exercise's
 position in the course (see the spec table). T1 exercises use `___` blanks
-with adjacent comments. T2 exercises have signature + docstring with a
+with comments that say what the program must do, not what goes in. T2 exercises have signature + docstring with a
 sentinel-throwing body. T3 exercises have just the namespace and a function
 listing comment.
 

@@ -72,6 +72,8 @@ starter, solution and mistakes without touching the real files. For Haskell and 
   starting the next.
 - **Three checks for every exercise you add or change.** Its test passes on the solution,
   fails on the unmodified starter, and fails on a plausible mistake.
+- **Puzzles, not exposition.** The student has to find the idea. Show notation, and give a term to
+  search for instead of a recipe. See section 3 of the spec.
 - **Tests check behavior.** Never read or search the student's source in a test. Every
   test needs a timeout.
 - **Keep starters unsolved.** For Clojure and Haskell, `starter.*` and `test.*` in an exercise

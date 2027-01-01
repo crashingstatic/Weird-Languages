@@ -131,7 +131,7 @@ monotonically across tiers and across aspects.
 
 | Tier | Exercises | Help level |
 |---|---|---|
-| **T1** | 01–03 | Fill-in-the-blank with explanatory comments next to each blank |
+| **T1** | 01–03 | Fill-in-the-blank. Comments say what the program must do, not what goes in the blank |
 | **T2** | 04–07 | Function signature + docstring provided, body empty (or stub) |
 | **T3** | 08–10 | PROBLEM.md describes behavior; student picks signatures and decomposition |
 
@@ -147,6 +147,23 @@ Special cases:
   previous one's code. The starter for exercise N is the solution to
   exercise N-1 plus stubs for the new feature.
 
+### Puzzles, not exposition
+
+**Every exercise is a programming puzzle, including the fill-in ones.** The student has to
+find something out: an idea, a representation, or why the obvious answer is wrong.
+
+- Show notation, since nobody can guess it. Don't show the idea.
+- If a technique has a name, give the student something to **search for**, and not a recipe:
+  "Search for: fixed-point iteration."
+- A hint points in a direction. If the hints, read in order, are the algorithm, cut them.
+- "What you're learning" names the topic. It doesn't answer the question that comes next.
+- A blank needs thought. If the comment beside it, or the line above it, says what goes in, or
+  if the student only copies a value or a formula, it isn't a puzzle.
+- The explanation comes after the tests pass.
+
+Clojure, Haskell and Prolog were written before this rule. `reviews/` says for each of their
+exercises whether it's a puzzle, and the smallest change that makes it one.
+
 If you ever feel the need to add MORE help to a later exercise than an
 earlier one, the exercises are in the wrong order. Renumber them.
 
@@ -160,7 +177,7 @@ Required sections in this order:
 # Exercise NN: <Title>
 
 ## What you're learning
-<one paragraph: the concept this exercise teaches and how it builds on prior exercises>
+<one paragraph: the topic, and how it builds on prior exercises. Don't give the idea away>
 
 ## The problem
 <concrete description of what the function(s) should do — inputs, outputs, edge cases>
@@ -178,7 +195,7 @@ in T3 exercises — without it the test won't find their code. Example:
 <omit this section if there are no constraints>
 
 ## Hints
-<2-4 bullets, optional, decreasing in number as exercises progress>
+<2-4 bullets, optional, decreasing in number as exercises progress. Prefer "Search for: ...">
 <T1 exercises usually have hints; T3 exercises usually have none>
 
 ## Run the tests

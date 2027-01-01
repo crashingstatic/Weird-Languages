@@ -13,7 +13,8 @@ agents: the spec, a brief for each language, skills and prompts.
 - **v3, Prolog: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. See "Prolog" below.
 - **v4, Erlang: a draft, waiting for review.** `erlang/ASPECTS.md` has the goals and all 8 aspects, and
-  a sketch of the capstone, a system that stays up while its machines fail.
+  a sketch of the capstone, a system that stays up while its machines fail. The human has
+  approved the aspects. The capstone has changed since.
 
 ## What's in here
 
@@ -43,6 +44,7 @@ agents: the spec, a brief for each language, skills and prompts.
 ├── erlang/
 │   ├── ASPECTS.md                      # draft: goals, all 8 aspects, authoring rules
 │   └── prototype/                      # the code behind its ✔ marks; delete once the module is built
+├── reviews/                            # which exercises aren't puzzles yet, and how to change them
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md

@@ -24,7 +24,7 @@ Write `problem(Fact)`, which finds every such fact, and gives the whole fact as 
 
 ```
 ?- problem(Fact).
-Fact = booking(ann, libary, monday) ;
+Fact = booking(ann, libary, tuesday) ;
 ...
 ```
 
