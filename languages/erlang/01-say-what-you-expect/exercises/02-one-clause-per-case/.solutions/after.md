@@ -1,5 +1,11 @@
-Each clause is simple because of what the ones above have taken away. The second clause of `leap`
-says "every 100 years", and not "every 100 years, except every 400".
+Two things were wrong, and each is fine in Prolog.
 
-People explain it the other way around: first the rule, and then the exceptions. That's why the
-newspaper's order had to be turned on its head.
+- **The order.** People say the rule first, and then the exceptions. Here, the first clause that fits
+  is the only one. It's as if each clause had a cut, right after its guard.
+- **The tests.** `Age >= 65, 8` isn't "if Age is at least 65". It works out `true` or `false`, throws
+  that away, and the result is 8. A test only decides something in a guard, or if you claim that
+  it's true: `true = Age >= 65`. And then a wrong one stops the program. It never goes on to the next
+  clause.
+
+So whatever decides between clauses must be in front of the arrow. Erlang only allows simple tests
+there, which can't change anything and can't run forever.

@@ -1,12 +1,8 @@
 -module(test).
 -export([questions/0]).
--import(one_clause_per_case, [leap/1, price/2]).
+-import(one_clause_per_case, [price/2]).
 
 questions() -> [
-    {"An ordinary year", fun() -> leap(2023) end, false},
-    {"Every fourth year", fun() -> leap(2024) end, true},
-    {"The start of a century", fun() -> leap(1900) end, false},
-    {"Every 400 years", fun() -> leap(2000) end, true},
     {"An ordinary ticket", fun() -> price(friday, 30) end, 12},
     {"The day before the 65th birthday", fun() -> price(friday, 64) end, 12},
     {"The 65th birthday", fun() -> price(friday, 65) end, 8},

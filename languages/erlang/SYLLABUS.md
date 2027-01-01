@@ -15,7 +15,7 @@ There's no time estimate, because nobody has worked through this module yet.
 evidence. You'll say what you expect and nothing about the rest, undo changes without undoing
 anything, and cut bytes from a network into messages.
 
-**Prerequisites:** None.
+**Prerequisites:** The Prolog module, and the two before it.
 
 ---
 

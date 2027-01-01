@@ -7,13 +7,13 @@ then.
 
 ## Notation
 
-Nothing new, except for how to read a crash. This is exercise 03 in `./ask`, with an atom instead
-of a list:
+Nothing new, except for how to read a crash. This is exercise 03 in `./ask`, with a number instead
+of text:
 
 ```
-1> squeeze(off).
+1> strip(42).
 ** exception error: no function clause matching
-                    first_and_rest:squeeze(off) (starter.erl:5)
+                    skip_the_comments:strip(42) (starter.erl:5)
 ```
 
 It says what was wrong, which call it was, with its arguments, and the line where the function

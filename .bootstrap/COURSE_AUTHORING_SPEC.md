@@ -21,6 +21,12 @@ explain what a function is, what immutability is in the abstract, or why
 testing is good. **Do** explain what the *Clojure* take on these things is
 and how it differs from what the student already knows.
 
+**Students do the modules in order: Clojure, Haskell, Prolog, Erlang.** What an
+earlier module taught counts as known, and text may refer to it. Each module's
+tools still work on their own. `COURSE_MAP.md` has the rules for references,
+what students can do when they reach each module, and where the modules meet.
+Read it before you write or change any text that students see.
+
 Tone in PROBLEM.md and aspect READMEs: direct, technical, slightly opinionated.
 Short sentences. Concrete examples over hand-waving. Assume the reader will
 be annoyed by filler.
@@ -131,7 +137,7 @@ monotonically across tiers and across aspects.
 
 | Tier | Exercises | Help level |
 |---|---|---|
-| **T1** | 01–03 | Fill-in-the-blank. Comments say what the program must do, not what goes in the blank |
+| **T1** | 01–03 | Fill-in-the-blank, or a few lines to repair. Comments say what the program must do, not what goes in the blank |
 | **T2** | 04–07 | Function signature + docstring provided, body empty (or stub) |
 | **T3** | 08–10 | PROBLEM.md describes behavior; student picks signatures and decomposition |
 
@@ -160,9 +166,7 @@ find something out: an idea, a representation, or why the obvious answer is wron
 - A blank needs thought. If the comment beside it, or the line above it, says what goes in, or
   if the student only copies a value or a formula, it isn't a puzzle.
 - The explanation comes after the tests pass.
-
-Clojure, Haskell and Prolog were written before this rule. `reviews/` says for each of their
-exercises whether it's a puzzle, and the smallest change that makes it one.
+- Something the student has already built, in this module or an earlier one, isn't a puzzle again.
 
 If you ever feel the need to add MORE help to a later exercise than an
 earlier one, the exercises are in the wrong order. Renumber them.
@@ -285,13 +289,13 @@ Required sections in this order:
 <2-3 sentences>
 
 ## Why it matters
-<2-4 sentences contrasting with the C-family toolkit the student arrives with>
+<2-4 sentences contrasting with what the student arrives with: C-family languages, and the earlier modules>
 
 ## SICP mapping
 <which SICP chapters this aspect tracks, or "Clojure-specific" if none>
 
 ## Prerequisites
-<which earlier aspects must be completed first>
+<which earlier aspects must be completed first. For aspect 01: the modules before this one>
 
 ## Vocabulary introduced
 <the Clojure-specific symbols, special forms, and concepts this aspect adds>

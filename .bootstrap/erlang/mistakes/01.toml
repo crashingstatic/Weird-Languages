@@ -3,39 +3,59 @@
 
 [[mistake]]
 exercise = "01"
-why = "takes the street for the city"
-old = "{_, City}"
-new = "{City, _}"
-
-[[mistake]]
-exercise = "01"
 why = "takes whatever is there, also if it isn't paid"
-old = "{paid, How}"
-new = "{_, How}"
+old = '''{paid, How}'''
+new = '''{_, How}'''
 
 [[mistake]]
 exercise = "01"
 why = "doesn't compare the two names"
-old = "{ship_to, Who, _}"
-new = "{ship_to, _, _}"
+old = '''{ship_to, Who, _}'''
+new = '''{ship_to, _, _}'''
 
 [[mistake]]
 exercise = "01"
 why = "doesn't look at the number"
-old = "{order, Number, _, _, _} = Order"
-new = "{order, _Number, _, _, _} = Order"
+old = '''{order, Number, _, _, _} = Order'''
+new = '''{order, _Number, _, _, _} = Order'''
+
+[[mistake]]
+exercise = "01"
+why = "writes Name into the claim, as in Prolog"
+old = '''{ship_to, _, Address}'''
+new = '''{ship_to, Name, Address}'''
+
+[[mistake]]
+exercise = "01"
+why = "returns the order as it was"
+old = '''    {order, Number, Buyer, {ship_to, _, Address}, Payment} = Order,
+    {order, Number, Buyer, {ship_to, Name, Address}, Payment}.'''
+new = '''    {order, _, _, {ship_to, _, _}, _} = Order,
+    setelement(1, Order, element(1, {order, Name})).'''
 
 [[mistake]]
 exercise = "02"
-why = "forgets that every 400 years are an exception"
-old = "Year rem 400 =:= 0 -> true"
-new = "Year rem 400 =:= 0 -> false"
+why = "turns the order around, and leaves the tests in the bodies"
+old = '''price(_, Age) when Age < 6 -> 0;'''
+new = '''price(_, Age) -> Age < 6, 0;'''
 
 [[mistake]]
 exercise = "02"
-why = "forgets the centuries"
-old = "Year rem 100 =:= 0 -> false"
-new = "Year rem 100 =:= 0 -> true"
+why = "moves the tests into guards, and keeps the newspaper's order"
+old = '''price(_, Age) when Age < 6 -> 0;
+price(monday, _) -> 5;
+price(_, Age) when Age >= 65 -> 8;
+price(_, _) -> 12.'''
+new = '''price(_, _) -> 12;
+price(_, Age) when Age >= 65 -> 8;
+price(monday, _) -> 5;
+price(_, Age) when Age < 6 -> 0.'''
+
+[[mistake]]
+exercise = "02"
+why = "claims that the test is true, so everyone else crashes"
+old = '''price(_, Age) when Age < 6 -> 0;'''
+new = '''price(_, Age) -> true = Age < 6, 0;'''
 
 [[mistake]]
 exercise = "02"
@@ -56,26 +76,38 @@ price(_, Age) when Age < 6 -> 0;'''
 [[mistake]]
 exercise = "02"
 why = "is off by one year"
-old = "Age >= 65"
-new = "Age > 65"
+old = '''Age >= 65'''
+new = '''Age > 65'''
 
 [[mistake]]
 exercise = "03"
-why = "forgets the one that's repeated"
-old = "squeeze([X, X | Rest]) -> squeeze([X | Rest])"
-new = "squeeze([X, X | Rest]) -> [X | squeeze(Rest)]"
+why = "never leaves the comment"
+old = '''comment("*/" ++ Rest) -> strip(Rest);'''
+new = '''comment("*/" ++ Rest) -> comment(Rest);'''
 
 [[mistake]]
 exercise = "03"
-why = "drops both"
-old = "squeeze([X | Rest]);"
-new = "squeeze(Rest);"
+why = "keeps what's in the comment"
+old = '''comment([_ | Rest]) -> comment(Rest).'''
+new = '''comment([Char | Rest]) -> [Char | comment(Rest)].'''
 
 [[mistake]]
 exercise = "03"
-why = "doesn't compare the two"
-old = "[X, X | Rest]"
-new = "[_, X | Rest]"
+why = "leaves the comment after one character"
+old = '''comment([_ | Rest]) -> comment(Rest).'''
+new = '''comment([_ | Rest]) -> strip(Rest).'''
+
+[[mistake]]
+exercise = "03"
+why = "ends a comment at a star or a slash"
+old = '''comment("*/" ++ Rest) -> strip(Rest);'''
+new = '''comment("*" ++ Rest) -> strip(tl(Rest));'''
+
+[[mistake]]
+exercise = "03"
+why = "drops everything after the first comment"
+old = '''comment("*/" ++ Rest) -> strip(Rest);'''
+new = '''comment("*/" ++ Rest) -> Rest;'''
 
 [[mistake]]
 exercise = "04"

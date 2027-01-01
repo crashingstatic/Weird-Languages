@@ -2,18 +2,19 @@
 
 ## What this teaches
 
-In the languages you know, you take a value and then check it. In Erlang, you say what it must look
-like. If it does, you have all its parts. If it doesn't, the program stops on that line, and shows
-you what it got.
+You know patterns from Haskell, and terms with holes from Prolog. Erlang's look the same. What's
+different is what happens when something doesn't fit: nothing catches it, and no search goes on. The
+program stops on that line, and shows you what it got.
 
 ## Why it matters
 
-You've learned to write programs that don't stop: check, catch, log, go on. This aspect is the
-first step toward programs that stop at the right moment. A crash at the first wrong value is
+Haskell's compiler tries to prove that nothing unexpected can happen. Erlang assumes that it will. This
+aspect is the first step toward programs that stop at the right moment. A crash at the first wrong value is
 useful. A crash three functions later isn't, and a made-up default is the worst of all.
 
-There are no processes yet. This is one program that does one thing after the other, and you can
-get used to the language first.
+There are no processes yet. This is one program that does one thing after the other. Erlang was first
+written in Prolog, and still looks like it, so most of the notation is familiar. Watch out for what
+looks the same and isn't.
 
 ## SICP mapping
 
@@ -22,18 +23,14 @@ state can be seen as the sequence of everything that has happened.
 
 ## Prerequisites
 
-None. Do the setup in the [module README](../README.md) first.
+The three modules before this one. Do the setup in the [module README](../README.md) first.
 
 ## Vocabulary introduced
 
-- **Atom**: a name that stands for itself, such as `ok`
 - **Tuple**: a fixed number of values, such as `{ok, 8080}`
-- **List**: `[a, b, c]`, or `[First | Rest]`
-- **Pattern**: a value with holes in it, such as `{ok, Port}`
-- **Clause**: one case of a function. **Guard**: what follows `when`
 - **Map**: keys and values, such as `#{ann => 31}`
 - **Binary**: a row of bytes, such as `<<1, 7, "hi">>`
-- **Fun**: a function as a value. **Fold**: go through a list with a fun and a result so far
+- **Fun**: a function as a value
 - `badmatch`, `function_clause`: nothing fit. The two crashes that you'll see most
 
 ## Exercises
@@ -41,8 +38,8 @@ None. Do the setup in the [module README](../README.md) first.
 Each brings at most one new piece of notation, and 08 and 10 bring none.
 
 1. **Equals Is a Claim:** take an order apart
-2. **One Clause per Case:** leap years, and the prices of a museum
-3. **First and Rest:** there are no loops
+2. **One Clause per Case:** a translation from Prolog, and everyone pays 12
+3. **Skip the Comments:** two functions that call each other
 4. **Nobody Planned for This:** an entry that nobody has told you about
 5. **Missing or Broken:** a program that ran for three days with the wrong password
 6. **All or Nothing:** the third payment of a batch is impossible. And now?

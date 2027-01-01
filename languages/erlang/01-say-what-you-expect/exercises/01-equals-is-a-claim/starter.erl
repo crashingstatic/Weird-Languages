@@ -1,12 +1,7 @@
 -module(equals_is_a_claim).
--export([city/1, paid_by/1, own_order/1, must_be/2]).
+-export([paid_by/1, own_order/1, must_be/2, send_to/2]).
 
 %% Replace each ?___. PROBLEM.md shows what an order looks like.
-
-%% The city that it goes to.
-city(Order) ->
-    ?___ = Order,
-    City.
 
 %% How it was paid. An unpaid order stops the program.
 paid_by(Order) ->
@@ -22,3 +17,8 @@ own_order(Order) ->
 must_be(Number, Order) ->
     ?___ = Order,
     ok.
+
+%% The same order, but it goes to Name.
+send_to(Name, Order) ->
+    ?___ = Order,
+    ?___.

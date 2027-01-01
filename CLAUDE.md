@@ -18,7 +18,7 @@ is for agents working on the repo.
 
 | Task | Read |
 |------|------|
-| Anything under `languages/` | `.bootstrap/COURSE_AUTHORING_SPEC.md` |
+| Anything under `languages/` | `.bootstrap/COURSE_AUTHORING_SPEC.md`, and `.bootstrap/COURSE_MAP.md` for text that students see |
 | Add or change an exercise | Also `.bootstrap/skills/exercise-author/SKILL.md` |
 | Write Clojure tests | Also `.bootstrap/skills/clojure-testing/SKILL.md` |
 | Anything in Haskell | Also `.bootstrap/haskell/ASPECTS.md`. Its section "Rules for writing the exercises" replaces the Clojure-specific parts of the spec. |
@@ -62,16 +62,16 @@ cd languages/erlang                  # needs Erlang/OTP 29
 ./check --solution 01                 # the reference solutions; everything passes
 ./ask 01/03                           # try an exercise out in the shell
 
-python3 .bootstrap/haskell/gates.py 01   # from the repo root: the three checks below
+python3 .bootstrap/clojure/gates.py 01   # from the repo root: the three checks below
+python3 .bootstrap/haskell/gates.py 01   # the same
 python3 .bootstrap/haskell/gates.py capstone
 python3 .bootstrap/prolog/gates.py 01    # the three checks, and that the old way fails
 python3 .bootstrap/prolog/gates.py capstone
 python3 .bootstrap/erlang/gates.py 01    # the same four checks
 ```
 
-For Clojure, `VERIFICATION_CHECKLIST.md` has the commands that test an exercise's
-starter, solution and mistakes without touching the real files. For Haskell, Prolog and Erlang,
-`gates.py` does the same.
+`gates.py 01 05 07` checks only those exercises. The scripts never change the real files. In
+Clojure, some exercises have no mistakes listed yet: add one when you change the exercise.
 
 ## Rules
 
@@ -86,7 +86,10 @@ starter, solution and mistakes without touching the real files. For Haskell, Pro
 - **Keep starters unsolved.** For Clojure and Haskell, `starter.*` and `test.*` in an exercise
   folder are links into `src/` and `test/`, so writing to one changes the real file. Try
   solutions in a temporary copy. For Prolog and Erlang, use `./check --file <your copy> 01/03`.
-- **No forward references.** An exercise uses only what it, or an earlier one, teaches.
+- **The modules are done in order:** Clojure, Haskell, Prolog, Erlang. Text takes the earlier ones as
+  known and may refer to them. Tools stand alone: nothing that runs may need another module.
+- **No forward references.** An exercise uses only what it, an earlier one, or an earlier module
+  teaches.
 - **Solutions stay visible** in `.solutions/`, committed to git.
 - **Report what you ran.** Show real test output, and say what you didn't check.
 - **Don't read `HUMAN_NOTES.md`.** It's for people only. `.claude/settings.json` blocks

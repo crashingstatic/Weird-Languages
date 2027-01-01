@@ -1,10 +1,5 @@
 -module(equals_is_a_claim).
--export([city/1, paid_by/1, own_order/1, must_be/2]).
-
-%% The city that it goes to.
-city(Order) ->
-    {order, _, _, {ship_to, _, {_, City}}, _} = Order,
-    City.
+-export([paid_by/1, own_order/1, must_be/2, send_to/2]).
 
 %% How it was paid. An unpaid order stops the program.
 paid_by(Order) ->
@@ -20,3 +15,8 @@ own_order(Order) ->
 must_be(Number, Order) ->
     {order, Number, _, _, _} = Order,
     ok.
+
+%% The same order, but it goes to Name. With Name in the first line, only Name's own orders fit.
+send_to(Name, Order) ->
+    {order, Number, Buyer, {ship_to, _, Address}, Payment} = Order,
+    {order, Number, Buyer, {ship_to, Name, Address}, Payment}.

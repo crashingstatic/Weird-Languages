@@ -231,15 +231,20 @@ toolkit doesn't give you.
 
 | Module | Paradigm focus | Status |
 |--------|---------------|--------|
-| [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | In progress |
-| [Haskell](languages/haskell/) | Type-driven design, purity, lazy evaluation | Ready |
-| [Prolog](languages/prolog/) | Logic programming: relations, unification, built-in search | Ready |
-| [Erlang](languages/erlang/) | Processes that share nothing, failure and recovery, distribution | In progress: aspect 01 |
+| 1. [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | Ready |
+| 2. [Haskell](languages/haskell/) | Type-driven design, purity, lazy evaluation | Ready |
+| 3. [Prolog](languages/prolog/) | Logic programming: relations, unification, built-in search | Ready |
+| 4. [Erlang](languages/erlang/) | Processes that share nothing, failure and recovery, distribution | In progress: aspect 01 |
 | Others | TBD | TBD |
 
-Modules are self-contained and can be done in any order, but **Clojure first
-is recommended** — its syntax is minimal, so the paradigm shift isn't hiding
-behind grammar you're also learning.
+**Do the modules in this order.** Each one takes what the earlier ones taught as
+known, and often compares: the same problem comes back, and the new language
+changes what the problem is. Clojure comes first because its syntax is minimal,
+so the paradigm shift isn't hiding behind grammar you're also learning.
+
+Only the text builds on earlier modules. The tools don't: each module has its
+own container, tests and commands, so you can delete one container before you
+build the next.
 
 For Haskell, Prolog and Erlang, follow the same steps in `languages/haskell/`, `languages/prolog/`
 or `languages/erlang/`. Their READMEs ([Haskell](languages/haskell/README.md),

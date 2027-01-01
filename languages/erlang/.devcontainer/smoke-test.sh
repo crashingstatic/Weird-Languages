@@ -23,14 +23,14 @@ check() {
 }
 
 version() { cat "$(erl -noshell -eval 'io:put_chars(code:root_dir()), halt().')/releases/29/OTP_VERSION"; }
-ask_03() { printf 'squeeze([a, a, b]).\nq().\n' | ./ask --solution 01/03; }
+ask_03() { printf 'strip("a /* b */ c").\nq().\n' | ./ask --solution 01/03; }
 
 # These use the reference solutions, so your own work isn't read or changed.
 echo "=== Erlang student container ==="
 check "Erlang is version $EXPECTED" "$EXPECTED" version
 check "exercise 01/01 passes with its solution" "tests pass." ./check --solution 01/01
 check "all of aspect 01 passes with its solutions" "10 of 10 exercises pass." ./check --solution 01
-check "./ask answers a question" "[a,b]" ask_03
+check "./ask answers a question" "\"a  c\"" ask_03
 echo
 
 if [ "$failed" -gt 0 ]; then

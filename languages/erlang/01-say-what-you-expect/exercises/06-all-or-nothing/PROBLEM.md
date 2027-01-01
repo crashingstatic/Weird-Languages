@@ -2,16 +2,8 @@
 
 ## What you're learning
 
-A list of changes, and the third one turns out to be impossible. In a database, you'd write
-`ROLLBACK`. In Java, you get this far:
-
-```java
-for (Payment p : batch) {
-    if (accounts.get(p.from()) < p.amount()) { /* and now? */ }
-    accounts.merge(p.from(), -p.amount(), Integer::sum);
-    accounts.merge(p.to(), p.amount(), Integer::sum);
-}
-```
+A list of changes, and the third one turns out to be impossible. In Clojure and in Haskell, you put
+such changes into a transaction, and it took care of that. Erlang has none.
 
 ## Notation
 
@@ -42,7 +34,7 @@ run([[{ann, bob, 30}, {bob, cat, 500}],     % Bob doesn't have 500
     #{ann => 100, bob => 0, cat => 0})      % #{ann => 95, bob => 0, cat => 5}
 ```
 
-Two lines above, the Java version has to answer "and now?". What's your answer?
+When you find out that Bob doesn't have 500, Ann has already paid him 30. And now?
 
 ## The interface
 
@@ -50,7 +42,7 @@ Two lines above, the Java version has to answer "and now?". What's your answer?
 run(Batches, Accounts)   % the accounts afterward. Amounts are whole numbers above 0
 ```
 
-Search for: persistent data structure.
+Search for: Erlang map expressions.
 
 ## Run the tests
 

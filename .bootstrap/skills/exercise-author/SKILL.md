@@ -19,7 +19,9 @@ Before authoring, read in this order:
 2. `.bootstrap/clojure/ASPECTS.md` — the brief for the aspect you're working on
 3. The `paradigm-course-spec` skill — directory layout, file conventions,
    T1/T2/T3 tiers
-4. The `clojure-testing` skill — Clojure-specific test idioms (only when
+4. `.bootstrap/COURSE_MAP.md` — what students already know from the earlier
+   modules, and how to refer to them
+5. The `clojure-testing` skill — Clojure-specific test idioms (only when
    working on Clojure)
 
 If any of those are missing from the repo, stop and tell the human — the
@@ -41,7 +43,9 @@ Required sections, in order: title, "What you're learning", "The problem",
 not exposition" in section 3 of the spec.
 
 Be concrete about inputs and outputs. The student should be able to
-understand what they're supposed to build without reading any other file.
+understand what they're supposed to build without reading any other file. They
+have done the earlier modules, so don't explain those again. If one matters
+here, show the few lines that count: its files aren't in this container.
 Match the tone: direct, technical, no filler.
 
 The "The interface" section names the exact functions and signatures the

@@ -2,8 +2,10 @@
 
 ## What you're learning
 
-In C, `=` is an order: put this value there. In Erlang, `=` is a claim: **these two sides are the
-same.** If that can be true, the program goes on. If it can't, the program stops on that line.
+In C, `=` stores a value. In Haskell, it defines one. In Prolog, it asks a question, and if the
+answer is no, the search goes back and tries something else. In Erlang, there's no search to go
+back to. `=` is a claim: **these two sides are the same.** If it's wrong, the program stops on that
+line.
 
 ## Notation
 
@@ -12,13 +14,9 @@ same.** If that can be true, the program goes on. If it can't, the program stops
 {ok, Port} = {error, no_host}.  % can't be true, so the program stops here
 ```
 
-- `ok` and `no_host` are **atoms**: names that stand for themselves, like the constants of an
-  `enum`. They start with a small letter, and nobody has to declare them.
-- `Port` is a **variable**. It starts with a capital letter, gets a value once, and keeps it.
+- Atoms, variables, `_`, commas and the dot at the end look as they do in Prolog.
 - `{ok, 8080}` is a **tuple**: a fixed number of values. They can be tuples, too.
-- `_` fits anything.
-- In a function, a comma ends each line but the last. That one ends with a dot, and its value is
-  the result.
+- The last line of a function is its result.
 
 ## The problem
 
@@ -34,17 +32,18 @@ This one is a present for Bob, and Ann hasn't paid yet:
 {order, 4712, {buyer, ann}, {ship_to, bob, {"Dock Road 8", oslo}}, {unpaid, invoice}}
 ```
 
-The starter has four functions. In each, one side of a claim is missing. Nothing else is: you don't
-need `==`, `if` or another line.
+The starter has four functions with blanks. You don't need `==`, `if` or another line.
+
+In Prolog, `send_to` would be a single fact. Here it has two lines. Why?
 
 ## The interface
 
 | Function | Result | When it must stop |
 |----------|--------|-------------------|
-| `city(Order)` | The city that it goes to | |
 | `paid_by(Order)` | How it was paid, such as `card` | It hasn't been paid |
 | `own_order(Order)` | Who bought it for themselves | It's for someone else |
 | `must_be(Number, Order)` | `ok` | The order has another number |
+| `send_to(Name, Order)` | The same order, but it goes to Name | |
 
 Search for: Erlang pattern matching.
 

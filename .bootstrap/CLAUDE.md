@@ -23,13 +23,16 @@ agents: the spec, a brief for each language, skills and prompts.
 .bootstrap/
 ├── CLAUDE.md                           # this file
 ├── COURSE_AUTHORING_SPEC.md            # canonical project contract — agents read this first
+├── COURSE_MAP.md                       # the order of the modules, what students know by then, and how to refer to it
 ├── skills/
 │   ├── paradigm-course-spec/           # directory layout, file conventions, scaffolding tiers
 │   ├── exercise-author/                # the write→test→verify loop
 │   └── clojure-testing/                # Clojure-specific test idioms
 ├── clojure/
 │   ├── ASPECTS.md                      # all 8 aspects with 10-exercise progressions
-│   └── CAPSTONE.md                     # mini-Datalog spec (8 milestones)
+│   ├── CAPSTONE.md                     # mini-Datalog spec (8 milestones)
+│   ├── gates.py                        # checks each exercise's solution, starter and mistakes
+│   └── mistakes/                       # wrong answers the tests must reject
 ├── haskell/
 │   ├── ASPECTS.md                      # goals, all 8 aspects, Haskell authoring rules
 │   ├── CAPSTONE.md                     # mini symbolic executor spec (8 milestones)
@@ -69,6 +72,8 @@ Two files for the human are in the repo root: `BOOTSTRAP.md` (one-time setup) an
 
 ## Design constraints these files encode
 
+- **Order:** students do Clojure, Haskell, Prolog and Erlang in this order. Text relies on the
+  earlier modules. Tools don't. `COURSE_MAP.md` has the details.
 - **Audience:** undergrad CS + ~3 years C-family experience. No babying.
 - **SICP alignment:** aspects track SICP chapters where the mapping is natural.
   A capstone is not another evaluator (Clojure's aspect 8 already is one).

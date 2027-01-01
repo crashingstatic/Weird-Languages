@@ -1,9 +1,9 @@
 # Erlang Module
 
-This module teaches you to build systems that go on when something breaks, through Erlang. In every
-language you've used, the parts of a program share their memory and their fate. So you defend every
-line: check, catch, log, go on. Erlang assumes that your program has bugs that you don't know
-about, and asks what happens next.
+This is the fourth module. It teaches you to build systems that go on when something breaks, through
+Erlang. In every language you've used, the parts of a program share their memory and their fate.
+Haskell answers that by proving as much as it can before the program runs. Erlang assumes that your
+program has bugs that you don't know about, and asks what happens next.
 
 A program is thousands of small processes that share nothing. When something makes no sense, one of
 them dies on the spot. Another one, whose state is still clean, is told about it and decides what
@@ -18,13 +18,12 @@ When that happens, read the question again.
 
 ## Prerequisites
 
-- An undergraduate CS degree or equivalent systems knowledge.
-- About three years of professional experience in C-family languages.
-- Comfort with recursion, and with unit tests.
+- The Clojure, Haskell and Prolog modules. This one uses what you learned there, and often compares.
+  Erlang's notation comes from Prolog, so you can read most of it already.
 - [Docker](https://www.docker.com/products/docker-desktop/) and a text editor. You can also
   install Erlang yourself, without Docker.
 
-You don't need any Erlang, and you don't need to have done the other modules.
+You don't need any Erlang. And you don't need the other modules' containers: this one has everything.
 
 ## Setting up
 
@@ -90,8 +89,8 @@ Each question stops after 5 seconds, or when it needs more than 256 MB of memory
 
 ```
 $ ./ask --solution 01/03
-1> squeeze([a, a, b]).
-[a,b]
+1> strip("a /* b */ c").
+"a  c"
 ```
 
 - End each line with a dot. If nothing happens, you probably forgot it.
@@ -115,7 +114,7 @@ $ ./ask --solution 01/03
 | 08 | More Than One Machine | 3.4.2 | Planned |
 | | Capstone: Carry On | none | Planned |
 
-Each aspect has 10 exercises. In 01–03 you fill in blanks. In 04–07 you get the names and write
+Each aspect has 10 exercises. In 01–03 you fill in blanks, or repair a few lines. In 04–07 you get the names and write
 the rest. In 08–10 you write everything.
 
 ## How exercises work
@@ -152,8 +151,8 @@ time, from top to bottom: the questions that don't reach a blank already work.
   a missing comma, or for a dot that should be a semicolon.
 - **`function balance/1 already defined`**: there's a dot between two clauses, where a semicolon
   belongs.
-- **`"\a\b\t"`** where you expected `[7, 8, 9]`: text is a list of numbers in Erlang, and the shell
-  guesses. It's the same list.
+- **`"\a\b\t"`** where you expected `[7, 8, 9]`: text is a list of codes, and the shell guesses.
+  It's the same list.
 
 ### About solutions
 

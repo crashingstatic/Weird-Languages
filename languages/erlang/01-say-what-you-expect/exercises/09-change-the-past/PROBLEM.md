@@ -6,18 +6,18 @@ Most programs keep the result: the balance is 70. This one keeps what has happen
 
 ## Notation
 
-`fun(X) -> X * 2 end` is a function without a name, and you can pass it to others. The module
-`lists` has many that take one:
+`fun(X) -> X * 2 end` is a function without a name. To pass one that has a name, write
+`fun longer/2`. The module `lists` has the functions that you'd expect, and some that you wouldn't.
+This is Clojure's `reduce`, but the function gets the element first:
 
 ```erlang
 lists:foldl(fun(Word, Longest) -> max(length(Word), Longest) end, 0, ["to", "have", "a"])   % 4
 ```
 
-`foldl` starts with the 0. It calls the function for each element, with that element and the last
-result, and returns the one at the end. To pass a function that has a name, write `fun longer/2`.
+Comprehensions are Haskell's, with another sign in the middle:
 
 ```erlang
-[X * 2 || X <- [1, 5, 7], X > 3]   % [10, 14], like a comprehension in Python
+[X * 2 || X <- [1, 5, 7], X > 3]   % [10, 14]
 ```
 
 ## The problem

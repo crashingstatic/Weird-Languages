@@ -1,7 +1,7 @@
 # Erlang Aspects
 
 **Status: the human has approved the aspects. Aspect 01 is built in `languages/erlang/`, and waits
-for review. Aspects 02–08 are still a plan, and the capstone is a sketch.**
+for review. Its first three exercises changed after that, when the order of the modules was fixed. Aspects 02–08 are still a plan, and the capstone is a sketch.**
 
 This is the brief for the Erlang module: what it teaches, why Erlang, and 80 exercises in order.
 Claims marked ✔ were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` and
@@ -121,20 +121,20 @@ are small puzzles without an old way, and have no row.
 
 ## How it fits with the other modules
 
-Any module can be done first, so nothing here assumes the others.
+Students have done the other three, and `PROBLEM.md` relies on it. `../COURSE_MAP.md` has the rules.
 
 - **SICP.** Chapter 3 is about state and time, and its section 3.4 ends where this module gets
   going: several things happen at once, and nobody agrees on the order. Aspects 04, 06 and 07 have
   no counterpart there. SICP never asks what happens if a part breaks.
 - **Prolog.** Erlang was first written in Prolog, and it shows: atoms, variables with a capital
   letter, clauses, and a dot at the end. But `=` fills holes only on its left side, and there's no
-  way back to another choice. Whoever comes from Prolog can read Erlang, and has to unlearn the
-  search.
+  way back to another choice. Students come straight from there. They can read Erlang, and have to
+  unlearn the search. 01/01 to 01/03 are built on that.
 - **Clojure and Haskell.** Both have shared state that's safe, with atoms and transactions. Here,
   nothing is shared. Seven exercises marked **[contrast]** show what that changes.
-  `.solutions/after.md` describes the other answer in a few lines, for people who haven't done
-  that module, and ends with one question to think about. It isn't in `PROBLEM.md`, because it
-  often gives the answer away.
+  `PROBLEM.md` may remind them of the old exercise, and begin where that one ended. What's different
+  here belongs in `.solutions/after.md`, because it often gives the answer away. It ends with one
+  question to think about.
 
 | Problem | There | Here | Exercise | There in |
 |---------|-------|------|----------|----------|
@@ -191,31 +191,30 @@ exercises use the student's own code, and `--use-solutions` swaps in the referen
 with the evidence. Say what you expect, and nothing about the rest.
 **Why it matters:** "Let it crash" begins here. A crash at the first wrong value is useful. A
 crash three functions later, or a made-up default, isn't.
-**Prerequisites:** None.
-**Vocabulary:** atom, tuple, list, `{ok, V}`, pattern, clause, guard, `badmatch`,
-`function_clause`, tail call, `case`, map, binary, fun, fold.
+**Prerequisites:** The Prolog module.
+**Vocabulary:** tuple, `{ok, V}`, `badmatch`, `function_clause`, `case`, map, binary, fun.
 
-**Keep it gentle.** This is the student's first Erlang, and perhaps their first language without
-loops and assignment. So each exercise brings at most one new piece of notation, and three bring
-none. There are no processes yet. Binaries come late and only in whole bytes: one header with a
+**Keep it gentle.** This is the student's first Erlang. They know atoms, holes, clauses and
+`[H | T]` from Prolog, and guards from Haskell, so 01 to 03 are about what looks the same and isn't.
+Each exercise brings at most one new piece of notation, and three bring none. There are no processes yet. Binaries come late and only in whole bytes: one header with a
 worked example, and nothing else until the last exercise. Fields of a few bits are an aside for
 the curious, after 07.
 
 | | New here | | New here |
 |---|---|---|---|
-| 01 | Atoms, tuples, variables, `=` | 06 | Maps |
-| 02 | Clauses and guards | 07 | Binaries, in whole bytes |
-| 03 | Lists, and recursion instead of a loop | 08 | Nothing |
+| 01 | Tuples, and an `=` that stops | 06 | Maps |
+| 02 | Clauses without a way back | 07 | Binaries, in whole bytes |
+| 03 | Text in patterns | 08 | Nothing |
 | 04 | Nothing: how to read a crash | 09 | Funs, folds and comprehensions |
 | 05 | `case`, and `{ok, V}` | 10 | Nothing |
 
-1. **[T1] equals-is-a-claim** — Four functions with one side of `=` missing, which take an order
-   apart. One has to say "the same person" without `==`, and one has a variable that already has a
-   value.
-2. **[T1] one-clause-per-case** — Leap years in three clauses, and a museum's price list in four.
-   The order does the work, and it's not the one in the text.
-3. **[T1] first-and-rest** — Squeeze repeated neighbors: `[a, a, a, b, a]` is `[a, b, a]`. Fill in
-   two clauses. What must stay in the list?
+1. **[T1] equals-is-a-claim** — Four functions with blanks, which take an order apart. One is a
+   single fact in Prolog, and takes two lines here, because only the left side of `=` has holes.
+2. **[T1] one-clause-per-case** — A museum's prices, translated word for word from Prolog. Everyone
+   pays 12. Two things are wrong: the order, and tests that stand in the body.
+3. **[T1] skip-the-comments** — Strip the comments from a C program with two functions that call each
+   other. Where does the program remember that it's inside one? This prepares 02, where a process
+   remembers things in the same way.
 4. **[T2] nobody-planned-for-this** — The balance after a list of deposits and withdrawals. The
    student decides nothing about other entries, and that's the solution.
 5. **[T2] missing-or-broken [contrast]** — A setting that isn't there is an answer. Damaged

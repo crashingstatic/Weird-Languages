@@ -45,8 +45,23 @@ For each spot-checked exercise:
 - [ ] The failure message in the previous step is something a student could act on,
       not "java.lang.NullPointerException" with no context
 
-Run these from `languages/clojure/`. They work in a temporary copy: `starter.clj` is a
-link, so copying a solution over it would overwrite the real starter in `src/`.
+One command runs all three checks for a whole aspect, and never changes the real files.
+(Prolog's and Erlang's also check that the old way fails.) Then look at what a student sees when a
+test fails:
+
+```bash
+python3 .bootstrap/clojure/gates.py 01
+python3 .bootstrap/haskell/gates.py 01
+(cd languages/haskell && ./check 01/05)
+python3 .bootstrap/prolog/gates.py 01        # needs SWI-Prolog 11.0.4
+(cd languages/prolog && ./check 01/05)
+python3 .bootstrap/erlang/gates.py 01        # needs Erlang/OTP 29
+(cd languages/erlang && ./check 01/05)
+```
+
+To try an answer of your own in Clojure, run these from `languages/clojure/`. They work in a
+temporary copy: `starter.clj` is a link, so copying a solution over it would overwrite the real
+starter in `src/`.
 
 ```bash
 EX=03-recursion-and-recur/exercises/05-my-length
@@ -59,20 +74,6 @@ cp "$EX"/.solutions/*.clj "$WORK/$SRC"
 (cd "$WORK" && clojure -M:test -n "$NS")     # solution → must PASS
 # Now edit "$WORK/$SRC" to contain a plausible mistake:
 (cd "$WORK" && clojure -M:test -n "$NS")     # mistake  → must FAIL
-```
-
-For Haskell, Prolog and Erlang, one command runs all three checks for a whole aspect. (Prolog's
-and Erlang's also check that the old way fails.) Then look at what a student sees when a test fails:
-
-```bash
-python3 .bootstrap/haskell/gates.py 01
-(cd languages/haskell && ./check 01/05)
-
-python3 .bootstrap/prolog/gates.py 01        # needs SWI-Prolog 11.0.4
-(cd languages/prolog && ./check 01/05)
-
-python3 .bootstrap/erlang/gates.py 01        # needs Erlang/OTP 29
-(cd languages/erlang && ./check 01/05)
 ```
 
 ### Difficulty curve
@@ -89,7 +90,7 @@ python3 .bootstrap/erlang/gates.py 01        # needs Erlang/OTP 29
 - [ ] Read every solution.clj quickly. Note any Clojure feature or function you don't
       recognize.
 - [ ] For each unfamiliar feature, check whether it was introduced in this aspect's
-      vocabulary or in a prior aspect's. If not, it's a forward reference. Reject and
+      vocabulary, in a prior aspect's, or in an earlier module. If not, it's a forward reference. Reject and
       have the agent fix it.
 
 ### Aspect README
