@@ -13,7 +13,7 @@ agents: the spec, a brief for each language, skills and prompts.
 - **v3, Prolog: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. See "Prolog" below.
 - **v4, Erlang: a draft, waiting for review.** `erlang/ASPECTS.md` has the goals and all 8 aspects, and
-  a sketch of the capstone.
+  a sketch of the capstone, a system that stays up while its machines fail.
 
 ## What's in here
 

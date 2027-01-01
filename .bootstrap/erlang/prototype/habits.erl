@@ -46,16 +46,24 @@ exercises() -> [
    batch => fun(Cs, T) -> [ets:update_counter(T, K, N) || {add, K, N} <- Cs], T end},
  fun(#{new := N, read := R, batch := B}) -> R(a, B([{add, a, 5}], N([{a, 1}, {b, 2}]))) =:= 6 end,
  fun(#{new := N, read := R, batch := B}) -> S = N([{a, 1}, {b, 2}]), true = crashes(fun() -> B([{add, a, 5}, {add, z, 1}], S) end), is({R(a, S), R(b, S)}, {1, 2}) end},
-{"01/08 frames", fun frames_new/2, fun frames_old/2,
+{"01/07 read-a-header",
+ fun(<<1, T, L:16, B:L/binary>>) -> {ok, T, B}; (_) -> error end,
+ fun(B) when byte_size(B) < 4 -> error; (B) -> L = binary:at(B, 2) * 256 + binary:at(B, 3), case binary:at(B, 0) =:= 1 andalso byte_size(B) >= 4 + L of true -> {ok, binary:at(B, 1), binary:part(B, 4, L)}; false -> error end end,
+ fun(R) -> {R(<<1, 7, 0, 2, "hi">>), R(<<1, 7, 0, 9, "hi">>), R(<<1>>)} =:= {{ok, 7, <<"hi">>}, error, error} end,
+ fun(R) -> is(R(<<1, 7, 0, 2, "hi", "xyz">>), error) end},
+{"01/08 states-not-flags",
+ fun(new, {hello, N}) -> {ready, N, []}; ({ready, N, Said}, {say, T}) -> {ready, N, [{N, T} | Said]}; ({ready, _, Said}, bye) -> {closed, Said} end,
+ fun(new, E) -> flags(#{ready => false, closed => false, said => []}, E); (S, E) -> flags(S, E) end,
+ fun(Step) -> S = lists:foldl(fun(E, A) -> Step(A, E) end, new, [{hello, ann}, {say, hi}, bye]), said(S) =:= [{ann, hi}] andalso crashes(fun() -> Step(S, {say, more}) end) andalso crashes(fun() -> Step(new, {say, hi}) end) end,
+ fun(Step) -> S = lists:foldl(fun(E, A) -> Step(A, E) end, new, [{hello, ann}, bye]), try Step(S, {hello, bob}) of X -> {went_on, X} catch _:_ -> true end end},
+{"01/09 change-the-past",
+ fun(N, E, Es) -> balance(lists:sublist(Es, N - 1) ++ [E | lists:nthtail(N, Es)]) end,
+ fun(N, {in, New}, Es) -> {in, Was} = lists:nth(N, Es), balance(Es) + New - Was end,
+ fun(Fix) -> Fix(1, {in, 90}, [{in, 100}, {out, 30}]) =:= 60 end,
+ fun(Fix) -> is(Fix(2, {in, 10}, [{in, 100}, {in, 50}, {out, 120}]), 110) end},
+{"01/10 frames", fun frames_new/2, fun frames_old/2,
  fun(Feed) -> element(1, Feed(<<2, "hi", 3, "you">>, <<>>)) =:= [<<"hi">>, <<"you">>] end,
  fun(Feed) -> {Fs, _} = lists:foldl(fun(B, {Acc, S}) -> {F, S1} = Feed(<<B>>, S), {Acc ++ F, S1} end, {[], <<>>}, binary_to_list(<<2, "hi", 3, "you">>)), Fs =:= [<<"hi">>, <<"you">>] end},
-{"01/09 repeatable-luck", fun(Run, L) -> element(1, lists:mapfoldl(fun(X, S) -> {N, S1} = rand:uniform_s(256, S), {X bxor (N - 1), S1} end, rand:seed_s(exsss, Run), L)) end,
- fun(_Run, L) -> case get(seeded) of undefined -> put(seeded, yes), rand:seed(exsss, 1); _ -> ok end, [X bxor (rand:uniform(256) - 1) || X <- L] end,
- fun(M) -> length(M(1, [1, 2, 3])) =:= 3 end,
- fun(M) -> All = both([fun() -> lists:last([M(R, [1, 2, 3, 4]) || R <- lists:seq(1, 17)]) end, fun() -> M(17, [1, 2, 3, 4]) end]), hd(All) =:= lists:last(All) end},
-{"01/10 smaller-crash", fun(F, L) -> shrink(F, L, fun(A, B) -> A =:= B end) end, fun(F, L) -> shrink(F, L, fun(_, _) -> true end) end,
- fun(Sh) -> length(Sh(fun(L) -> [1 div X || X <- L] end, [1, 2, 0, 3])) < 4 end,
- fun(Sh) -> is(Sh(fun(L) -> _ = hd(L), [1 div X || X <- L] end, [1, 2, 0, 3]), [0]) end},
 %% 02
 {"02/04 one-owner",
  #{start => fun(B) -> server(B, fun({take, N}, F, S) when N =< S -> reply(F, ok), S - N; ({take, _}, F, S) -> reply(F, no), S end) end, take => fun(P, N) -> call(P, {take, N}) end},
@@ -122,6 +130,15 @@ exercises() -> [
 %% 05
 {"05/04 death-notice", fun(P, Q) -> R = monitor(process, P), P ! {self(), R, Q}, receive {R, A} -> demonitor(R, [flush]), A; {'DOWN', R, _, _, _} -> gone end end, fun(P, Q) -> case call(P, Q, 1000) of timeout -> gone; A -> A end end,
  fun(C) -> C(server(0, fun(Q, F, S) -> reply(F, Q), S end), hi) =:= hi end, fun(C) -> P = spawn(fun() -> receive _ -> exit(bug) end end), {T, gone} = timer:tc(fun() -> C(P, hi) end), T < 300000 orelse {ms, T div 1000} end},
+{"05/08 no-process-needed",
+ fun(Run) -> element(1, lists:mapfoldl(fun(_, S) -> {N, S1} = rand:uniform_s(4, S), {lists:nth(N, [open, put, close, look]), S1} end, rand:seed_s(exsss, Run), lists:seq(1, 6))) end,
+ fun(_Run) -> case get(seeded) of undefined -> put(seeded, yes), rand:seed(exsss, 1); _ -> ok end, [lists:nth(rand:uniform(4), [open, put, close, look]) || _ <- lists:seq(1, 6)] end,
+ fun(Calls) -> lists:any(fun(Run) -> why(fun door/1, Calls(Run)) =/= none end, lists:seq(1, 200)) end,
+ fun(Calls) -> All = both([fun() -> lists:last([Calls(R) || R <- lists:seq(1, 17)]) end, fun() -> Calls(17) end]), hd(All) =:= lists:last(All) orelse other_calls end},
+{"05/09 smaller-failure",
+ fun(F, L) -> shrink(F, L, fun(A, B) -> A =:= B end) end, fun(F, L) -> shrink(F, L, fun(_, _) -> true end) end,
+ fun(Sh) -> length(Sh(fun door/1, [look, open, put, look, close, put, look])) < 7 end,
+ fun(Sh) -> is(Sh(fun door/1, [look, open, put, look, close, put, look]), [open, close, put]) end},
 %% 06
 {"06/05 stale-partner", rest_for_one, one_for_one, fun(St) -> with_tree(St, fun() -> call(a, hi, 200) =:= {b_says, hi} end) end,
  fun(St) -> with_tree(St, fun() -> Old = whereis(b), exit(Old, kill), wait_until(fun() -> is_pid(whereis(b)) andalso whereis(b) =/= Old end), timer:sleep(30), is(call(a, hi, 200), {b_says, hi}) end) end},
@@ -136,7 +153,23 @@ exercises() -> [
 {"07/05 say-no-early", fun(Now, Q) -> case lists:dropwhile(fun(T) -> Now - T > 10 end, Q) of [] -> none; [T | R] -> {T, R} end end, fun(_, []) -> none; (_, [T | R]) -> {T, R} end,
  fun(Next) -> in_time(Next, fun(_) -> 1 end) =:= 300 end, fun(Next) -> in_time(Next, fun(T) when T =< 100 -> 2; (_) -> 1 end) >= 280 orelse in_time(Next, fun(T) when T =< 100 -> 2; (_) -> 1 end) end},
 {"07/09 pool", fun pool_pull/3, fun pool_robin/3, fun(Pool) -> lists:sort(Pool([1, 2, 3, 4], fun(X) -> X * 2 end, 2)) =:= [2, 4, 6, 8] end,
- fun(Pool) -> T = self(), spawn(fun() -> Pool([0 | lists:seq(1, 9)], fun(0) -> forever(0); (X) -> T ! {did, X} end, 2) end), timer:sleep(100), is(count_did(), 9) end}
+ fun(Pool) -> T = self(), spawn(fun() -> Pool([0 | lists:seq(1, 9)], fun(0) -> forever(0); (X) -> T ! {did, X} end, 2) end), timer:sleep(100), is(count_did(), 9) end},
+%% 08
+{"08/04 did-it-happen",
+ fun(Line, Bank) -> Id = make_ref(), again(fun() -> Line(Bank, {pay, Id, 10}) end) end,
+ fun(Line, Bank) -> again(fun() -> Line(Bank, {pay, make_ref(), 10}) end) end,
+ fun(Pay) -> B = bank(), Pay(lossy(request), B), call(B, paid) =:= 10 end,
+ fun(Pay) -> B = bank(), Pay(lossy(answer), B), is(call(B, paid), 10) end},
+{"08/06 two-bosses",
+ fun() -> server({0, none}, fun(read, F, S = {_, V}) -> reply(F, V), S; ({write, E, V}, F, {E0, _}) when E >= E0 -> reply(F, ok), {E, V}; (_, F, S) -> reply(F, no), S end) end,
+ fun() -> server(none, fun(read, F, V) -> reply(F, V), V; ({write, _, V}, F, _) -> reply(F, ok), V end) end,
+ fun(Store) -> S = Store(), call(S, {write, 1, a}), call(S, {write, 2, b}), call(S, read) =:= b end,
+ fun(Store) -> S = Store(), call(S, {write, 1, a}), call(S, {write, 2, b}), call(S, {write, 1, late}), is(call(S, read), b) end},
+{"08/08 two-of-three",
+ #{put => fun(Cs, V) -> {N, _} = lists:max(two(Cs, read)), two(Cs, {write, {N + 1, V}}) end, get => fun(Cs) -> element(2, lists:max(two(Cs, read))) end},
+ #{put => fun(Cs, V) -> [call(C, {write, {0, V}}) || C <- Cs, C =/= away] end, get => fun(Cs) -> element(2, call(hd([C || C <- Cs, C =/= away]), read)) end},
+ fun(#{put := P, get := G}) -> [A, B, C] = copies(), P([A, B, C], old), P([A, B, away], new), {G([A, B, C]), G([away, B, C])} =:= {new, new} end,
+ fun(#{put := P, get := G}) -> [A, B, C] = copies(), P([A, B, C], old), P([away, B, C], new), is(G([A, B, away]), new) end}
 ].
 
 %% ---------------------------------------------------------------- solutions that need more room
@@ -229,3 +262,19 @@ give([J | Js], N, Rs) -> receive {next, W} -> W ! {job, J}, give(Js, N, Rs); {re
 give([], N, Rs) -> receive {result, R} -> give([], N - 1, [R | Rs]) end.
 pool_robin(Jobs, F, N) -> T = self(), Ws = list_to_tuple([spawn_link(fun() -> robin(T, F) end) || _ <- lists:seq(1, N)]), [element(I rem N + 1, Ws) ! {job, J} || {I, J} <- lists:enumerate(0, Jobs)], [receive {result, R} -> R end || _ <- Jobs].
 robin(T, F) -> receive {job, J} -> T ! {result, F(J)}, robin(T, F) end.
+
+%% ---------------------------------------------------------------- 01, 05 and 08
+flags(S, {hello, N}) -> S#{ready := true, name => N};
+flags(S = #{ready := true, name := N, said := L}, {say, T}) -> S#{said := [{N, T} | L]};
+flags(S, bye) -> S#{ready := false, closed := true}.
+said({closed, L}) -> L; said(#{said := L}) -> L.
+%% A withdrawal is refused if there isn't enough, so a change in the past changes what comes after it.
+balance(Es) -> lists:foldl(fun({in, N}, B) -> B + N; ({out, N}, B) when N =< B -> B - N; (_, B) -> B end, 0, Es).
+%% It has two bugs: one shows at once, and the other takes three calls.
+door(Calls) -> lists:foldl(fun(open, _) -> open; (look, S) -> S; (close, open) -> closed; (close, S) -> S; (put, open) -> open; (put, closed) -> error(put_after_close); (put, new) -> error(never_opened) end, new, Calls).
+bank() -> server({#{}, 0}, fun(paid, F, S = {_, N}) -> reply(F, N), S; ({pay, Id, _}, F, S = {Seen, _}) when is_map_key(Id, Seen) -> reply(F, ok), S; ({pay, Id, X}, F, {Seen, N}) -> reply(F, ok), {Seen#{Id => x}, N + X} end).
+%% It loses the first request, or the first answer.
+lossy(What) -> fun(P, Q) -> case {put(lost, yes), What} of {undefined, request} -> timeout; {undefined, answer} -> call(P, Q), timeout; _ -> call(P, Q) end end.
+again(F) -> case F() of timeout -> again(F); A -> A end.
+copies() -> [server({0, none}, fun(read, F, S) -> reply(F, S), S; ({write, V}, F, _) -> reply(F, ok), V end) || _ <- [1, 2, 3]].
+two(Cs, Q) -> As = [call(C, Q) || C <- Cs, C =/= away], true = length(As) >= 2, As.

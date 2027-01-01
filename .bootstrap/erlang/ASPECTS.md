@@ -3,8 +3,9 @@
 **Status: draft, waiting for review. Nothing in `languages/erlang/` exists yet.**
 
 This is the brief for the Erlang module: what it teaches, why Erlang, and 80 exercises in order.
-Claims marked ✔ were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` for the
-exercises and `platform.erl` for the rest. Everything else is still only an idea.
+Claims marked ✔ were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` for
+the exercises, `carry.erl` for the capstone, and `platform.erl` for the rest. Everything else is
+still only an idea.
 
 ---
 
@@ -61,9 +62,10 @@ problem costs in a language the student knows, then asks for the Erlang version.
 | Free a lock when its holder is gone | Timeouts and leases, because `finally` doesn't run if you're killed | The lock watches its holder | 04/05 |
 | Survive a bug that you don't know about | Catch everything, and hope that the state is still right | Die, and start again from a state that was right | 04/04, 06/10 |
 | Handle events that come too early | Buffers, flags and replays | Leave them in the mailbox until you want them | 03/01, 05/07 |
+| Finish a job that takes three days, on machines that may stop at any time | A table of states, a queue, a scheduler, and code to match them up after a crash | A process is told everything in messages. Write down the answers, and any machine can carry on | Capstone |
 | Find the sick part of a running system | Add logging, deploy, and wait for it to happen again | Ask any process what it's doing, and trace any function | 07/06, 07/08 |
 | Change a program while it runs | Drain, restart, reconnect everyone | Load the new code, and hand it the old state | 07/07 |
-| Cut a binary message into fields | Shifts, masks and byte order | The header's diagram is the pattern | 01/03, 01/08 |
+| Cut a binary message into fields | Offsets, shifts and byte order | The header's diagram is the pattern | 01/07, 01/10 |
 
 ### What is unique to Erlang, and what isn't
 
@@ -74,7 +76,8 @@ The audience may know Go, and Java has virtual threads, so lessons must not over
 - **Unique among the languages this audience is likely to know:** nothing is shared, so any piece
   can be killed at any time. Death is a message that says why. Reading a mailbox out of order is
   part of the language. Supervision, tracing and live code changes come with the platform. Elixir
-  has all of this too, since it runs on the same one.
+  has all of this too, since it runs on the same one. It also hides more of it behind macros and
+  tools, and here the student should see it.
 
 A goroutine shares its memory with the others, can't be stopped from outside, and takes the whole
 program down if it panics and nobody recovers. That's why this module isn't about Go.
@@ -85,7 +88,7 @@ Say this plainly in the module. Nothing checks types before you run it, so a mis
 simply another atom. Number crunching is slow. A mailbox has no limit (07/04), and two processes
 that wait for each other still wait forever (03/09). Messages are copied, which costs time if
 they're large. And **processes protect you from bugs, not from attackers**: any process can kill
-any other, a connected machine can run anything on yours (08/08), and creating too many atoms ends
+any other, a connected machine can run anything on yours (08/01), and creating too many atoms ends
 the whole system at once. ✔
 
 ### Making the old way fail
@@ -99,11 +102,11 @@ question in a new direction. Here, **the test does something to the program**: i
 halfway through, lets two clients meet at the worst moment, answers too late, or sends 50,000 jobs
 at once. The tables below name the habit and what the test does.
 
-I wrote both versions of 26 exercises, and ran the same test on each. All 26 new versions pass,
-and all 26 old ones answer the ordinary question and fail the other. ✔ Those rows are marked. For
-two more (05/09 and 07/08), I only checked that the old way fails. The other 28 of the 56 rows are
-untested, so expect some of them to change. Exercises 01–03 of each aspect only teach notation,
-and have no row.
+I wrote both versions of 32 exercises, and ran the same test on each. All 32 new versions pass,
+and all 32 old ones answer the ordinary question and fail the other. ✔ Those rows are marked. For
+one more (07/08), I only checked that the old way fails. The other 23 of the 56 rows are untested,
+so expect some of them to change. Exercises 01–03 of each aspect only teach notation, and have no
+row.
 
 ---
 
@@ -126,44 +129,45 @@ Any module can be done first, so nothing here assumes the others.
 | Problem | There | Here | Exercise | There in |
 |---------|-------|------|----------|----------|
 | A value may be missing | The type makes every caller deal with it | Expected absence is an answer, and anything else is a crash | 01/05 | Haskell 02/05 |
-| A connection's states | Impossible states don't compile | Impossible states crash where they appear | 01/07 | Haskell 02/04 |
+| A connection's states | Impossible states don't compile | Impossible states crash where they appear | 01/08 | Haskell 02/04 |
 | Change shared state with a function | `swap!` may run your function several times | Its owner runs it once | 02/05 | Clojure 06/01 |
 | A transfer between two accounts | One transaction over both | No moment when both are locked, and none when both are sure | 03/09 | Clojure 06/06, Haskell 08/06 |
 | Find the bug that takes three steps | Random calls to an interface | The same, but the process is gone, because the core never needed one | 05/08 | Haskell 05/08 |
 | Is this system right? | *Every* small case | A kill at *every* step | 06/10 | Prolog 08/09 |
 | Combine two results in any order | A law about a type | The only way for two halves of a network to agree | 08/07 | Haskell 05/03 |
 
-- **Capstones.** Clojure's finds bad patterns in code (the idea behind CodeQL), Haskell's finds
-  inputs by reasoning (KLEE and angr), and Prolog's finds flaws in a design. This one finds
-  crashes by trying, without a pause and on several machines: the idea behind AFL and ClusterFuzz.
+- **Capstones.** The other three are tools that examine something else: code, a program's inputs,
+  or a protocol. This one is a system that has to keep running.
 
 ---
 
 ## How the exercises build on each other
 
-Two threads run through the module. One is a small **relay**, a chat server with its own binary
-protocol. The other is the machinery to **break** such programs, which becomes the capstone.
+Two threads run through the module, and meet in the capstone. One is a small **relay**, a chat
+server with its own binary protocol, which learns to survive. The other is the machinery to
+**break** such programs, again and again in the same way.
 
 ```
-01 Frames ──► 03 Conversation ──► 05 Relay ──► 06 Kill everything ──► 08 Spare machine
-                                     │                │                     │
-01 Luck, smaller crash ──┐           ▼                ▼                     ▼
-04 Same bug, cage ───────┼─────► 07 Watch, pool, recorder ───────────► CAPSTONE
-02 Are we done ──────────┘           ▲                                      ▲
-03 Clock ─────────────────► 06 Supervisor, log ─────────────────────────────┘
+SURVIVE   01 past, frames ──► 03 clock, conversation ──► 04 cage ──► 05 relay ──┐
+                                                                                ▼
+             CAPSTONE ◄── 08 once, epochs, two of three ◄── 07 pool ◄── 06 log, supervisor
+                 ▲
+BREAK            └── 08 bad network ◄── 06 kill everything ◄── 05 luck, smaller failure
 ```
 
 | Core piece | Built in | Used by |
 |------------|----------|---------|
-| `frames`: read and write messages, in pieces of any size | 01/08 | 03/10, 05/10, 06/09, 08 |
-| `luck`, `shrink`: repeatable random changes, smaller crashes | 01/09–10 | 05/08, 07/10, 08/09, capstone |
-| `crawl`: work that creates more work | 02/10 | 07/09, capstone |
-| `clock`: time that the test controls | 03/06 | 03/07, 06, 07/05, 08 |
-| `same_bug`, `cage` | 04/09–10 | 06/08, 07, capstone |
-| `relay` | 05/10 | 06/10, 07/06–07, 08/10 |
+| `past`: the state is what the events make of it | 01/09 | 06/09, 07/10, capstone |
+| `frames`: read and write messages, in pieces of any size | 01/10 | 03/10, 05/10, 06/09 |
+| `crawl`: work that creates more work | 02/10 | 07/09 |
+| `clock`: time that the test controls | 03/06 | 03/07, 06, 07/05, 08, capstone |
+| `same_bug`, `cage` | 04/09–10 | 06/08, 07/09, capstone |
+| `luck`, `shrink`: repeatable random calls, smaller failures | 05/08–09 | 07/10, 08/09, capstone |
+| `relay` | 05/10 | 06/10, 07/07, 08/10, capstone |
 | `log`: state that survives a kill at any byte | 06/09 | 08/10, capstone |
 | `monkey`: kill everything once | 06/10 | 08/09, capstone |
-| `reached`, `pool` | 07/08–09 | capstone |
+| `pool` | 07/09 | capstone |
+| `once`, `epoch`, `two_of_three` | 08/04, 08/06, 08/08 | 08/10, capstone |
 
 The three rules from the other modules apply here too: core pieces come late in each aspect, later
 exercises use the student's own code, and `--use-solutions` swaps in the reference versions.
@@ -172,42 +176,58 @@ exercises use the student's own code, and `--use-solutions` swaps in the referen
 
 ## Aspect 01 — Say What You Expect
 
-**SICP:** 1.1.6, 1.2.1, 2.2, 2.3.4
+**SICP:** 1.1.6, 1.2.1, 2.2, 3.5.3
 **Big idea:** `=` is a claim that two things match. If it's false, the program stops right there,
 with the evidence. Say what you expect, and nothing about the rest.
 **Why it matters:** "Let it crash" begins here. A crash at the first wrong value is useful. A
 crash three functions later, or a made-up default, isn't.
 **Prerequisites:** None.
-**Vocabulary:** atom, tuple, `{ok, V}`, pattern, clause, guard, `badmatch`, `function_clause`,
-tail call, binary, segment, map, fun, `try`.
+**Vocabulary:** atom, tuple, list, `{ok, V}`, pattern, clause, guard, `badmatch`,
+`function_clause`, tail call, `case`, map, binary, fun, fold.
+
+**Keep it gentle.** This is the student's first Erlang, and perhaps their first language without
+loops and assignment. So each exercise brings at most one new piece of notation, and three bring
+none. There are no processes yet. Binaries come late and only in whole bytes: one header with a
+worked example, and nothing else until the last exercise. Fields of a few bits are an aside for
+the curious, after 07.
+
+| | New here | | New here |
+|---|---|---|---|
+| 01 | Atoms, tuples, variables, `=` | 06 | Maps |
+| 02 | Clauses and guards | 07 | Binaries, in whole bytes |
+| 03 | Lists, and recursion instead of a loop | 08 | Nothing |
+| 04 | Nothing: how to read a crash | 09 | Funs, and folding a list |
+| 05 | `case`, and `{ok, V}` | 10 | Nothing |
 
 1. **[T1] equals-is-a-claim** — Fill in patterns. Then make a false claim, and read what the crash
    says.
 2. **[T1] one-clause-per-case** — Fill in the heads for three kinds of events. Order matters.
-3. **[T1] bits-in-a-pattern** — Fill in the sizes: 4 bits, 12 bits, a length, and that many bytes.
+3. **[T1] first-and-rest** — Fill in the two clauses that go through a list: nothing left, and one
+   more.
 4. **[T2] nobody-planned-for-this** — The balance after a list of deposits and withdrawals. The
    student decides nothing about other entries, and that's the solution.
 5. **[T2] missing-or-broken [contrast]** — A name that isn't in the table is an answer. A table
    that's damaged is not. Keep the two apart.
 6. **[T2] all-or-nothing [payoff]** — Apply a batch of changes. If one of them crashes, the caller
    still has the old state, although nobody wrote any code for that.
-7. **[T2] states-not-flags [contrast]** — A connection as `step(State, Event)`, with one clause
+7. **[T2] read-a-header [payoff]** — Version, type, length, body. `PROBLEM.md` shows the pattern
+   for another header, next to its diagram and the same thing in C.
+8. **[T3] states-not-flags [contrast]** — A connection as `step(State, Event)`, with one clause
    for each thing that can happen.
-8. **[T3] frames [core] [payoff]** — Write messages with a length in front, and read them back
-   from pieces that were cut anywhere.
-9. **[T3] repeatable-luck [core]** — Change random bytes of an input, with the randomness as an
-   argument. Run 17 must be the same today, tomorrow, and without the 16 before it.
-10. **[T3] smaller-crash [core]** — Given an input that crashes a function, find a smaller one.
+9. **[T3] change-the-past [core]** — A balance is what its history makes of it. Now one of the old
+   entries turns out to be wrong.
+10. **[T3] frames [core]** — Messages with a length in front, in pieces that were cut anywhere.
+    *Uses 07.*
 
 | | First instinct | What the test does |
 |---|---|---|
 | 04 | A default branch that skips or logs | Adds an entry that nobody planned for. It must stop, and say which |
 | 05 | Catch everything, and return "not found" | Breaks the table itself |
 | 06 | Change a table in place | Lets the second change crash, and looks at the first ✔ |
-| 07 | `connected`, `ready` and `closing` as flags | Sends data before the greeting |
-| 08 | One read is one message | Sends one byte at a time ✔ |
-| 09 | Seed the generator once, at the start | Asks for run 17 alone ✔ |
-| 10 | Keep any smaller input that crashes | Checks that it's still the same crash ✔ |
+| 07 | Read the length, and take that many bytes | Sends three bytes too many ✔ |
+| 08 | `ready` and `closed` as flags | Says hello again after goodbye ✔ |
+| 09 | Keep the balance, and add the difference | Has a later withdrawal that should have been refused ✔ |
+| 10 | One read is one message | Sends one byte at a time ✔ |
 
 ---
 
@@ -274,7 +294,7 @@ time enters, and with it answers that are late, endless or never come.
 8. **[T3] urgent-first** — Stop now, even if 10,000 jobs came first.
 9. **[T3] two-transfers-meet [contrast]** — Alice pays Bob while Bob pays Alice (SICP 3.4.2).
 10. **[T3] conversation [core] [payoff]** — The relay's greeting: name, question, answer, welcome.
-    One process for each client, and the code reads like the script. *Uses 01/08.*
+    One process for each client, and the code reads like the script. *Uses 01/10.*
 
 | | First instinct | What the test does |
 |---|---|---|
@@ -296,7 +316,7 @@ Die, and let someone decide who still has a clean state.
 **Why it matters:** This is what Erlang is known for, and it's hard to believe until you've seen
 it work.
 **Prerequisites:** Aspects 01–03.
-**Vocabulary:** exit reason, `monitor`, `'DOWN'`, `link`, exit signal, `trap_exit`, `kill`,
+**Vocabulary:** exit reason, `monitor`, `'DOWN'`, `link`, exit signal, `trap_exit`, `kill`, `try`,
 orphan, stack trace.
 
 1. **[T1] watch-someone-die** — Fill in `monitor`, and read the reason.
@@ -311,8 +331,8 @@ orphan, stack trace.
 7. **[T2] everyone-goes** — Ten processes work on parts of one answer. If one fails, or if the
    caller dies, nobody keeps working.
 8. **[T3] first-good-answer** — Ask three mirrors. One crashes, one hangs, and one is slow.
-9. **[T3] same-bug [core]** — Sort 1,000 crashes into the bugs that caused them, with what the
-   stack traces have in common.
+9. **[T3] same-bug [core]** — 1,000 crash reports came in overnight. Sort them into the bugs that
+   caused them, with what the stack traces have in common.
 10. **[T3] cage [core] [payoff]** — Run anything with limits on time and memory, and say how it
     ended. Leave nothing behind, including what it started itself. *Uses 06.*
 
@@ -350,11 +370,13 @@ it without any. And what you add to the general half, every server gets.
 6. **[T2] swap-the-rules [payoff]** — Give a running server other callbacks. It keeps its state.
 7. **[T2] not-now [payoff]** — A door with states, and events that come too early. Put them off
    until they make sense.
-8. **[T3] no-process-needed [contrast]** — Find a bug in a server that takes three calls to show,
-   with random calls and without starting it. *Uses 01/09–10.*
-9. **[T3] what-strangers-send** — Turn bytes from the network into values. The standard library
-   has a function for this, with an option called `safe`. It isn't enough.
-10. **[T3] relay [core]** — The server for the conversation in 03/10, over TCP. *Uses 03/10.*
+8. **[T3] no-process-needed [core] [contrast]** — Find a bug in a server that takes three calls to
+   show, with random calls and without starting it. Run 17 must be the same today, tomorrow, and
+   without the 16 before it.
+9. **[T3] smaller-failure [core]** — A run of 40 calls fails. Find the few that matter.
+10. **[T3] relay [core]** — The server for the conversation in 03/10, over TCP. Explains why
+    `binary_to_term`, the easy way to turn bytes into values, isn't for bytes from strangers.
+    *Uses 03/10.*
 
 | | First instinct | What the test does |
 |---|---|---|
@@ -362,8 +384,8 @@ it without any. And what you add to the general half, every server gets.
 | 05 | `try` in each callback | Brings its own callbacks, without any |
 | 06 | Stop the old one, and start a new one | Asks for the count from before |
 | 07 | Answer "not ready" | Sends the data first, and the greeting second |
-| 08 | A few calls to the real server | Has a bug that needs three steps in the right order |
-| 09 | `binary_to_term(Bytes, [safe])` | Sends a function instead of data, and `safe` accepts it ✔ |
+| 08 | Seed the generator once, at the start | Asks for run 17 alone ✔ |
+| 09 | Drop calls as long as anything still fails | Checks that it's still the same failure ✔ |
 | 10 | One loop for all connections | Has one client that sends garbage, and one that stops in the middle of a frame |
 
 ---
@@ -390,7 +412,7 @@ intensity, permanent, transient, temporary, error kernel.
    get lost. Put them in different processes.
 8. **[T3] poison-job** — One of 100 jobs kills every worker that touches it. *Uses 04/10.*
 9. **[T3] cut-anywhere [core]** — Keep the state in a file, as a log. The power may fail in the
-   middle of any byte. *Uses 01/08.*
+   middle of any byte. *Uses 01/09–10.*
 10. **[T3] kill-everything [core] [payoff] [contrast]** — Write a monkey: it kills each process of
     a system once, at each step, and checks what the system promised. Then find which of five
     systems breaks its promise, and make the relay pass. *Uses 05/10.*
@@ -429,12 +451,12 @@ current code.
    One leaks, one is stuck, and two wait for each other.
 7. **[T2] change-the-engine [payoff]** — Give the running relay a new version whose state has
    another shape. Nobody gets disconnected. *Uses 05/10.*
-8. **[T3] watch-from-outside [core]** — Which functions does this input reach? Find out without
-   changing the program, for two inputs at the same time.
+8. **[T3] watch-from-outside** — What did this request cause? Find out which functions it reached,
+   without changing the program, for two requests at the same time.
 9. **[T3] pool [core]** — Workers that fetch their jobs. Some jobs never end, and some kill the
    worker. *Uses 02/10, 04/10.*
 10. **[T3] flight-recorder [core]** — Record what a server is told. After a crash, play it back
-    without the server, and shrink it to the few messages that matter. *Uses 01/10, 05/08.*
+    without the server, and shrink it to the few messages that matter. *Uses 01/09, 05/08–09.*
 
 | | First instinct | What the test does |
 |---|---|---|
@@ -442,7 +464,7 @@ current code.
 | 05 | First come, first served | Counts the answers that arrive in time after the rush: 0 of 300 ✔ |
 | 06 | Add logging | Gives you only the compiled system |
 | 07 | Start the new version, and have everyone reconnect | Has someone in the middle of a conversation |
-| 08 | The coverage tool, which counts for all processes together | Runs two inputs at once, and wants them apart ✔ |
+| 08 | The coverage tool, which counts for all processes together | Runs two requests at once, and wants them apart ✔ |
 | 09 | Hand out the jobs in turns | Has one job that never ends. What about those behind it? ✔ |
 | 10 | Log lines | Asks for the shortest way to repeat the crash |
 
@@ -467,51 +489,101 @@ merge.
 4. **[T2] did-it-happen [core]** — You sent a payment, and no answer came. Do you send it again?
 5. **[T2] bad-line** — Messages get lost, doubled and mixed up. Deliver each one once, in order.
    *Uses 03/06.*
-6. **[T2] two-bosses** — The boss is silent, so a new one takes over. Then the old one wakes up.
+6. **[T2] two-bosses [core]** — The boss is silent, so a new one takes over. Then the old one
+   wakes up.
 7. **[T2] apart-and-together [payoff] [contrast]** — Two halves of a network count visitors on
    their own, and meet again. Nobody may be counted twice or forgotten.
-8. **[T3] signed-and-fresh** — Any node that's let in can run anything. So don't let it in: take
-   signed orders, and only these. *Uses 01/08.*
+8. **[T3] two-of-three [core]** — A value with three copies. Any one machine may be gone, and it
+   needn't be the same one tomorrow. Nobody may ever read an old value after a new one was
+   confirmed.
 9. **[T3] bad-network [core]** — Five nodes and a network, all in one process, with repeatable
-   luck. Find the delays and splits that break three well-known mistakes. *Uses 01/09–10.*
+   luck. Find the delays and splits that break three well-known mistakes. *Uses 05/08–09.*
 10. **[T3] spare-machine [core]** — The relay keeps its log on a second node, which takes over.
     Your own bad network tests it. *Uses 05/10, 06/09.*
 
 | | First instinct | What the test does |
 |---|---|---|
-| 04 | Send it again until an answer comes | Loses the answer, not the payment |
+| 04 | Send it again until an answer comes | Loses the answer, not the payment: paid twice ✔ |
 | 05 | Assume that what's sent arrives, in order | Drops every third message |
-| 06 | If there's no heartbeat, take over | Brings the old one back, with a write that it's had all along |
+| 06 | If there's no heartbeat, take over | Brings the old one back, with a write that it's had all along ✔ |
 | 07 | Add up both counts | Lets them meet twice |
-| 08 | A secret in the message, or a signature | Sends the same signed order again |
+| 08 | Write to all copies that answer, and read from the first | Brings a copy back that missed the last write ✔ |
 | 09 | A few tests, in which the network works | Has a mistake that needs a split between two particular messages |
 | 10 | Copy the state every second | Stops the first machine right after it said "done" |
 
 ---
 
-## Capstone: Crash Farm (a sketch)
+## Capstone: Carry On (a sketch)
 
 It gets its own `CAPSTONE.md` once the aspects are approved.
 
-Give it a program that reads bytes. It runs the program on changed inputs, on all cores, and keeps
-those that reach something new. It collects the crashes, sorts them into bugs, and shrinks one
-input for each. That's how fuzzers such as AFL work. What makes it a capstone for *this* language:
-**everything in it may die at any time.** The targets do it on purpose. The workers do it because
-of the targets. And the tests kill everything else, including the machine that it runs on.
+The student writes an engine for programs that must finish. Such a program is an ordinary
+function:
+
+```erlang
+trip(Who) ->
+    Seat = step({reserve, Who}),
+    step({charge, Who}),
+    case wait_for(confirm, days(3)) of
+        confirm -> step({ticket, Seat});
+        timeout -> step({refund, Who}), step({release, Seat})
+    end.
+```
+
+It runs on three machines. Pull the plug on one of them, at any time, even in the middle of
+`charge`. Another machine carries on **with the next line**, and Ann has paid exactly once.
+Nothing in the function says how. In the languages you know, this is a table of states, a queue, a
+scheduler, and code that compares them after a crash.
+
+**How it works.** Whatever a program learns from outside comes back from `step` or `wait_for`. So
+the engine writes down each answer, on two of the three machines. To carry on, another machine
+runs the function from the top, and the steps that are in the log return their old answers without
+doing anything.
+
+**What it can't do.** If the machine dies after charging and before writing that down, the next
+one charges again. That's only safe if the bank recognizes the repeated request by its number. No
+engine gets around this, and 08/04 is where the student finds out.
+
+**Why it's the capstone for this language.** High availability is what Erlang was made for, and
+here it's the whole task. Each process already gets everything through messages, so there's one
+place to record them. And thousands of programs can wait for days, a process each.
 
 | # | Milestone | Starts from |
 |---|-----------|-------------|
-| 1 | Run a target that crashes, hangs or eats memory, and say what happened | 04/09–10 |
-| 2 | Change inputs, and keep the interesting ones | 01/09, 07/08 |
-| 3 | Workers that fetch their work | 02/10, 07/09 |
-| 4 | Who restarts whom, and which state is precious | 06/05–08 |
-| 5 | Never lose a crash, even if the power fails | 06/09 |
-| 6 | One small input for each bug | 01/10, 04/09 |
-| 7 | Look inside and change the engine while it runs, and add a second machine | 07/06–07, 08 |
-| 8 | The monkey kills every part at every step, and no crash is lost | 06/10, 08/09 |
+| 1 | Write down each step. After a crash, run the function again without repeating them | 01/09, 06/09 |
+| 2 | The crash comes between doing a step and writing it down. Ann pays once | 08/04 |
+| 3 | Wait for an answer from outside, or for three days, whichever comes first | 03/06, 05/10 |
+| 4 | Steps that crash, hang or never work: try again, give up, and undo what was done | 04/10, 06/06, 06/08 |
+| 5 | 10,000 programs at once, and more work than the machines can do | 07/04–05, 07/09 |
+| 6 | Three machines. One dies, or is only cut off, and comes back believing that it's still in charge | 08/06, 08/08, 08/10 |
+| 7 | 300 programs hit the same bug. They don't fail, they wait. Load the repaired code, and they carry on from that line | 04/09, 07/06–07 |
+| 8 | Find the smallest combination of kills, delays and splits that breaks an engine. Five broken ones are given, and the student's own must survive | 05/09, 06/10, 08/09 |
 
-The targets are written in Erlang, with planted bugs. Tracing one input takes about 1.5
-milliseconds, ✔ which is slow for a fuzzer and fast enough here. It isn't another evaluator.
+**Tried** (`prototype/carry.erl`): an engine with milestones 1 to 3 and 6, in about 50 lines. ✔
+- I stopped the program above at each point where it does something or writes something down, and
+  the machine that took over at each such point too. That's 22 × 22 runs, which covers every pair.
+  All 484 end correctly, and so they do if the trip is never confirmed.
+- If the first machine was only slow and wakes up later, all 484 are right as well.
+- **The old ways fail.** Saving a status after each step works if the crash comes between two
+  steps. But in 87 of the 484 runs, a step is done twice, and in 28 of them Ann pays twice. Taking
+  over after a timeout, without epochs, goes wrong in 22: one machine cancels the trip, and the
+  other says that Ann travels.
+- On three real nodes, with 3,000 programs, one node was killed. All of them finished, and nobody
+  paid twice.
+
+Not tried: the other milestones, adding a new machine for good, real splits between nodes, and
+answers from outside that arrive while a machine is down.
+
+**This exists.** Temporal and Restate are products with this idea. Say so, and compare at the end.
+The point isn't to compete with them, but that the student has every part of one in hand.
+
+**Considered and dropped:**
+
+| Idea | Why not |
+|------|---------|
+| A fuzzer that survives its targets | AFL is the standard. What counts there is speed, where Erlang is weak, and a worker that's lost costs nothing. What was good about it, repeatable luck and small failures, is now milestone 8: it changes *when things fail*, and not bytes. |
+| A chat service on several machines | It's the closest to Erlang's history, but a lost message is easily forgiven, so there's less to prove. The relay in the exercises covers it. |
+| A key-value store with Raft | That's a well-known course project in Go, and the algorithm would matter more than the language. |
 
 ---
 
@@ -539,15 +611,20 @@ kit must also kill what the student's code has started.
 
 **No real time in tests.** In one test, bytes arrive every 20 milliseconds, and the deadline is
 100. On a busy machine, the bytes were sometimes late, and then the old way passed: in 3 of 48
-runs. ✔ The other 25 pairs never failed. Whatever is about time takes a clock (03/06), and the
-test moves it. Until then, a test may wait for something, but never conclude anything from *how
-long* it took, unless the difference is a second or more.
+     runs. ✔ The other 25 pairs never failed. Whatever is about time takes a clock (03/06), and
+     the test moves it. Until then, a test may wait for something, but never conclude anything
+     from *how long* it took, unless the difference is a second or more. The same mistake in the
+     capstone's prototype made its tests hang, until time only passed when somebody was waiting
+     for it. ✔
 
 **Make the worst moment happen, don't wait for it.** 1,000 clients may or may not hit a race. Two
 tools hit it every time. ✔ Put a process in between, which holds back the first messages until all
 of them are there. Or stop a process with `erlang:suspend_process`, fill its mailbox, and let it
 go. For the first one to work, an answer must be recognized by its reference, and never by the pid
 of whoever was asked.
+
+**Choose the better exercise, not the one about security.** Security is welcome as a setting where
+it fits, and never a reason to prefer an exercise.
 
 **Make the old way fail.** As in Prolog: each T2 and T3 exercise has an `old-way.erl`, in the best
 style that the student already knows. It must answer the ordinary question, and fail another. Look
@@ -564,7 +641,8 @@ capstone.
 **Tracing.** Load a module before you trace it. Otherwise there's no error, and no trace either. ✔
 
 **Several nodes.** Start them with `peer`, and `connection => standard_io`. Otherwise a test that
-cuts the connection also stops the other node. ✔
+cuts the connection also stops the other node. ✔ If one connection is lost, Erlang's `global` cuts
+others by itself. To test a split, turn that off with `prevent_overlapping_partitions`. ✔
 
 **Avoid what's new or old.** `catch` without `try` is deprecated since OTP 29, and gives a
 warning. ✔ Native records are still experimental. Use maps and tuples.
