@@ -1,19 +1,17 @@
 (ns clojure-course.recursion-and-recur.ex-01-convert-to-recur)
 
-;; Here's the naive recursive version — it works but blows the stack on large n.
+;; This version works, until n is too large for the stack.
 ;; (defn factorial [n]
 ;;   (if (<= n 1)
 ;;     1
-;;     (* n (factorial (dec n)))))
+;;     (*' n (factorial (dec n)))))
 
-;; TASK: Rewrite factorial using loop/recur and an accumulator.
-;; Fill in the three blanks (___) below.
+(def ^:private ___ nil) ;; placeholder — do not modify this line
 
-(def ^:private ___ nil)
-
+;; TASK: The same function with loop/recur. Fill in the three blanks.
 (defn factorial [n]
   (loop [i   n
-         acc ___]          ;; <-- initial accumulator value
+         acc ___]
     (if (<= i 1)
       acc
-      (recur ___ ___))))   ;; <-- new i, new acc
+      (recur ___ ___))))   ;; the next i, the next acc

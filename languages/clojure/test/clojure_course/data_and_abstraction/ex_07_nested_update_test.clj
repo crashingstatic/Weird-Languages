@@ -10,37 +10,37 @@
           :bob   {:goals 1 :assists 2}}
    :blue {:carol {:goals 7 :assists 1}}})
 
-(deftest get-stat-test
-  (testing "existing stat"
-    (is (= 3 (sut/get-stat data :red :alice :goals))))
-  (testing "different stat"
-    (is (= 1 (sut/get-stat data :blue :carol :assists))))
-  (testing "missing player returns nil"
-    (is (nil? (sut/get-stat data :red :eve :goals)))))
+(deftest my-update-in-test
+  (testing "one key"
+    (is (= {:a 2 :b 1} (sut/my-update-in {:a 1 :b 1} [:a] inc))))
+  (testing "three levels down"
+    (is (= 4 (get-in (sut/my-update-in data [:red :alice :goals] inc)
+                     [:red :alice :goals]))))
+  (testing "everything else stays"
+    (is (= (assoc-in data [:red :alice :goals] 4)
+           (sut/my-update-in data [:red :alice :goals] inc))))
+  (testing "keys that aren't there are created"
+    (is (= {:a {:b {:c [nil]}}} (sut/my-update-in {} [:a :b :c] vector))))
+  (testing "keys can be anything"
+    (is (= {"x" {1 :done}} (sut/my-update-in {"x" {1 :new}} ["x" 1] (constantly :done))))))
 
 (deftest inc-stat-test
   (testing "increment goals"
-    (is (= 4 (sut/get-stat (sut/inc-stat data :red :alice :goals)
-                            :red :alice :goals))))
-  (testing "increment assists"
-    (is (= 3 (sut/get-stat (sut/inc-stat data :red :bob :assists)
-                            :red :bob :assists))))
-  (testing "other stats unchanged"
-    (let [updated (sut/inc-stat data :red :alice :goals)]
-      (is (= 5 (sut/get-stat updated :red :alice :assists)))
-      (is (= 1 (sut/get-stat updated :red :bob :goals)))))
-  (testing "other teams unchanged"
-    (let [updated (sut/inc-stat data :red :alice :goals)]
-      (is (= 7 (sut/get-stat updated :blue :carol :goals))))))
+    (is (= (assoc-in data [:red :alice :goals] 4)
+           (sut/inc-stat data :red :alice :goals))))
+  (testing "a stat that isn't there yet"
+    (is (= 1 (get-in (sut/inc-stat data :red :bob :saves) [:red :bob :saves]))))
+  (testing "a player who isn't there yet"
+    (is (= 1 (get-in (sut/inc-stat data :blue :dave :goals) [:blue :dave :goals]))))
+  (testing "no data at all"
+    (is (= {:green {:frank {:goals 1}}} (sut/inc-stat {} :green :frank :goals)))))
 
 (deftest add-player-test
   (testing "new player has zero stats"
-    (let [updated (sut/add-player data :red :eve)]
-      (is (= 0 (sut/get-stat updated :red :eve :goals)))
-      (is (= 0 (sut/get-stat updated :red :eve :assists)))))
-  (testing "existing players unchanged"
-    (let [updated (sut/add-player data :blue :dave)]
-      (is (= 7 (sut/get-stat updated :blue :carol :goals)))))
+    (is (= (assoc-in data [:red :eve] {:goals 0 :assists 0})
+           (sut/add-player data :red :eve))))
+  (testing "a player who's already there keeps their stats"
+    (is (= data (sut/add-player data :red :alice))))
   (testing "add to new team"
-    (let [updated (sut/add-player data :green :frank)]
-      (is (= 0 (sut/get-stat updated :green :frank :goals))))))
+    (is (= {:goals 0 :assists 0}
+           (get-in (sut/add-player data :green :frank) [:green :frank])))))

@@ -14,4 +14,6 @@
     (is (= 120 (sut/factorial 5)))
     (is (= 3628800 (sut/factorial 10))))
   (testing "larger input"
-    (is (= 2432902008176640000 (sut/factorial 20)))))
+    (is (= 2432902008176640000 (sut/factorial 20))))
+  (testing "10000 — must not blow the stack"
+    (is (= 35660 (count (str (sut/factorial 10000)))))))

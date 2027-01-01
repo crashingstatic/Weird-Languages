@@ -2,11 +2,9 @@
 
 ## What you're learning
 
-Not every recursion can be converted to `loop`/`recur`. Tree recursion — where
-a function makes multiple recursive calls per step — is the canonical
-counter-example. This exercise makes the boundary visible: `recur` handles
-linear processes; tree processes need actual stack frames (or an explicit stack
-you manage yourself).
+Not every recursion can be converted to a `loop` with an accumulator. In this one, a function
+calls itself several times per step. Before you write it, try to say what the
+accumulator would be, and what you'd `recur` with.
 
 ## The problem
 
@@ -29,9 +27,7 @@ anything that is sequential (satisfies `sequential?`).
 
 ## Constraints
 
-- Must use plain recursion (not `loop`/`recur`) — this is tree-recursive by
-  nature. Attempting to use `recur` here would require an explicit stack, which
-  defeats the pedagogical point.
+- Use plain recursion, not `loop`/`recur`. Exercise 08 comes back to that.
 
 ## Run the tests
 

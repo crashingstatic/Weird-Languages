@@ -4,8 +4,7 @@
 
 Building a real utility function from the tools you now have. Clojure's
 built-in `frequencies` returns a map from each distinct element to the number
-of times it appears. Implementing it yourself is a natural exercise in
-`reduce` — the accumulator is a map, and each step updates a count.
+of times it appears.
 
 ## The problem
 
@@ -23,6 +22,11 @@ Do not use the built-in `frequencies` or `group-by`.
 ```clojure
 (defn my-frequencies [coll] ...)  ;; returns a map of element → count
 ```
+
+## Hints
+
+- `{}` is a map without entries, and aspect 04 is about maps. For now, search for: clojure
+  update, fnil.
 
 ## Run the tests
 

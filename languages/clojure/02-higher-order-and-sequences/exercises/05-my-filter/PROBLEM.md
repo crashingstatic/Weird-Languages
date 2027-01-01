@@ -2,9 +2,7 @@
 
 ## What you're learning
 
-Like `map`, `filter` is a straightforward recursive function. The only
-difference: at each step you decide whether to include the current element
-based on the predicate's return value.
+`reduce` gave you numbers so far. But its result can be anything.
 
 ## The problem
 
@@ -16,8 +14,11 @@ Implement `(my-filter pred coll)` that behaves like Clojure's built-in
 - `(my-filter pos? [-1 0 1 2])` => `(1 2)`
 - `(my-filter even? [])` => `()`
 
+You could do it with the same steps as `my-map`. Do it with one call to `reduce` instead,
+and without calling `my-filter` itself.
+
 Laziness is **not** required. Do not use the built-in `filter`, `filterv`,
-`remove`, or `for`.
+`remove`, or `for`. A vector in place of a sequence is fine: `(= [2 4] '(2 4))` is true.
 
 ## The interface
 
@@ -27,8 +28,7 @@ Laziness is **not** required. Do not use the built-in `filter`, `filterv`,
 
 ## Hints
 
-- Same recursive skeleton as `my-map`, but with a conditional: if `(pred elem)`
-  is truthy, include it; otherwise skip it and recur on the rest.
+- Search for: clojure conj. Try it on a vector and on a list.
 
 ## Run the tests
 

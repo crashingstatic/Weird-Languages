@@ -34,14 +34,14 @@ None. This is the starting point.
 
 ## Exercises
 
-1. **Hello Values** — bind names to numbers and strings with `def`
-2. **Let Binding** — compute circle area using `let` for local bindings
-3. **Absolute Value** — write a conditional expression with `if`
-4. **Basic Arithmetic Functions** — implement `square`, `cube`, `average`, `distance-2d`
-5. **Newton's Square Root** — recursive square root via Newton's method (SICP 1.1.7)
-6. **Power (Recursive)** — compute `b^n` with simple recursion
-7. **GCD (Euclid)** — implement Euclid's algorithm
-8. **Fast Power** — compute `b^n` in O(log n) using square-and-halve
+1. **Hello Values** — bind names with `def`, and work out values in your head
+2. **Let Binding** — split a time, and find out what a second `x` does
+3. **Absolute Value** — an `if` in places where C wouldn't allow one
+4. **Basic Arithmetic Functions** — four small functions, and a puzzle from SICP
+5. **Newton's Square Root** — improve a guess until it's good enough (SICP 1.1.7, 1.7)
+6. **Power (Recursive)** — compute `b^n` with simple recursion, also for negative `n`
+7. **GCD (Euclid)** — read Euclid's algorithm from an example
+8. **Fast Power** — compute `b^n` in O(log n)
 9. **Fibonacci Two Ways** — tree-recursive vs. linear-iterative Fibonacci
 10. **Count Change** — SICP's coin-change counting problem
 

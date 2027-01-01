@@ -22,4 +22,7 @@
     (is (= "Hello, Bob!" (sut/greet {:name "Bob"}))))
   (testing "uses the person var"
     (is (= (str "Hello, " (:name sut/person) "!")
-           (sut/greet sut/person)))))
+           (sut/greet sut/person))))
+  (testing "someone without a name"
+    (is (= "Hello, stranger!" (sut/greet {})))
+    (is (= "Hello, stranger!" (sut/greet {:age 30})))))

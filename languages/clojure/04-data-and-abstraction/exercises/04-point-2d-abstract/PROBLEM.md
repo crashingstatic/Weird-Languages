@@ -3,22 +3,21 @@
 ## What you're learning
 
 Data abstraction barriers: a constructor creates the representation, selectors
-access it, and all other code uses only the constructor and selectors. If you
-later change the representation (e.g., from a vector to a map), only the
-barrier functions need to change — everything else stays the same.
+access it, and all other code uses only the constructor and selectors. Whoever uses your
+points can't tell what they're made of. So what do they have to be made of?
 
 ## The problem
 
-Implement a 2D point abstraction using vectors as the underlying
-representation. Provide:
+Implement a 2D point:
 
 - `make-point`: constructs a point from x and y coordinates.
 - `point-x`: returns the x coordinate.
 - `point-y`: returns the y coordinate.
-- `distance`: returns the Euclidean distance between two points.
+- `distance`: returns the Euclidean distance between two points. It uses only the other
+  three.
 
-The tests treat points as opaque — they only use your constructor and
-selectors, never peek at the representation directly.
+**A point must not be a vector, a map, a list or a set.** Atoms, Java objects and strings
+don't count either. What's left?
 
 ## The interface
 
@@ -28,6 +27,11 @@ selectors, never peek at the representation directly.
 (defn point-y [p])               ;; returns the y coordinate
 (defn distance [p1 p2])          ;; returns Euclidean distance between p1 and p2
 ```
+
+## Hints
+
+- What else can remember two values? You've known it since 01/02.
+- If you're stuck, search for: Church pair.
 
 ## Run the tests
 

@@ -18,14 +18,6 @@
   (testing "one"
     (is (= 1 (sut/square 1)))))
 
-(deftest cube-test
-  (testing "positive"
-    (is (= 27 (sut/cube 3))))
-  (testing "negative"
-    (is (= -8 (sut/cube -2))))
-  (testing "zero"
-    (is (= 0 (sut/cube 0)))))
-
 (deftest average-test
   (testing "two positives"
     (is (close? 3.0 (sut/average 2 4))))
@@ -47,3 +39,16 @@
     (is (close? 0.0 (sut/distance-2d 1 1 1 1))))
   (testing "negative coordinates"
     (is (close? 5.0 (sut/distance-2d -1 -1 2 3)))))
+
+(deftest two-largest-squared-test
+  (testing "the smallest can be anywhere"
+    (is (= 13 (sut/two-largest-squared 1 2 3)))
+    (is (= 13 (sut/two-largest-squared 2 1 3)))
+    (is (= 13 (sut/two-largest-squared 3 2 1))))
+  (testing "equal numbers"
+    (is (= 8 (sut/two-largest-squared 2 2 1)))
+    (is (= 5 (sut/two-largest-squared 1 1 2)))
+    (is (= 5 (sut/two-largest-squared 1 2 1)))
+    (is (= 18 (sut/two-largest-squared 3 3 3))))
+  (testing "the largest numbers, and not the largest squares"
+    (is (= 5 (sut/two-largest-squared -5 1 2)))))

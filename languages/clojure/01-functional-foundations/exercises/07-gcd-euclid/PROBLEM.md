@@ -3,16 +3,22 @@
 ## What you're learning
 
 Euclid's algorithm is one of the oldest known algorithms. It computes the
-greatest common divisor of two integers using repeated division. In Clojure,
-it's a clean example of recursion with a shrinking problem: each step replaces
-the larger number with the remainder, until the remainder is zero.
+greatest common divisor of two integers. Like `power`, it's a recursion with a shrinking
+problem. This time, both arguments change.
 
 ## The problem
 
-Implement `(gcd a b)` using Euclid's algorithm:
+Implement `(gcd a b)`. This is how Euclid's algorithm finds the greatest common divisor of
+1071 and 462, which is 21:
 
-- If `b` is zero, the GCD is `a`.
-- Otherwise, the GCD of `a` and `b` is the GCD of `b` and `(mod a b)`.
+```
+1071  462
+ 462  147
+ 147   21
+  21    0
+```
+
+What takes you from one line to the next?
 
 Handle the following edge cases:
 - Either argument may be zero (the GCD of 0 and n is n).
@@ -27,8 +33,7 @@ Handle the following edge cases:
 
 ## Hints
 
-- `mod` gives the remainder: `(mod 10 3)` is `1`.
-- Use `Math/abs` to handle negative inputs (or handle them at the start).
+- Search for: clojure mod, rem. Try both with a negative number.
 
 ## Run the tests
 

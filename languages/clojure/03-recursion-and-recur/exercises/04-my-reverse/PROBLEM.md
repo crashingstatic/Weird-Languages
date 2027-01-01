@@ -2,10 +2,7 @@
 
 ## What you're learning
 
-Using `loop`/`recur` with an accumulator to reverse a sequence. The accumulator
-naturally builds the result in reverse order — this is one of the cases where
-the accumulator pattern gives you the answer directly instead of requiring a
-final reversal.
+An accumulator can be a collection too. Then it matters how the collection grows.
 
 ## The problem
 

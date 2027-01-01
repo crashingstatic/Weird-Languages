@@ -19,4 +19,6 @@
   (testing "preserves order"
     (is (= '(10 20 30) (sut/my-map #(* % 10) [1 2 3]))))
   (testing "works on lists"
-    (is (= '(2 4 6) (sut/my-map #(* % 2) '(1 2 3))))))
+    (is (= '(2 4 6) (sut/my-map #(* % 2) '(1 2 3)))))
+  (testing "nil is an element like any other"
+    (is (= '(true false) (sut/my-map nil? [nil 1])))))

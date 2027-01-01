@@ -18,6 +18,10 @@
   (testing "add more stock to existing item"
     (let [inv (sut/add-stock stocked :widget 500 5 "Acme")]
       (is (= (+ (* 500 15) (* 1200 3) (* 250 20))
+             (sut/total-value inv)))))
+  (testing "the first price stays"
+    (let [inv (sut/add-stock stocked :widget 999 5 "Umbrella")]
+      (is (= (+ (* 500 15) (* 1200 3) (* 250 20))
              (sut/total-value inv))))))
 
 (deftest sell-item-test
@@ -45,6 +49,19 @@
   (testing "threshold 100 — all below"
     (is (= #{:widget :gadget :doohickey}
            (sut/low-stock-items stocked 100)))))
+
+(deftest suppliers-to-call-test
+  (testing "one item is low"
+    (is (= {"Globex" #{:gadget}} (sut/suppliers-to-call stocked 5))))
+  (testing "two items from one supplier"
+    (let [inv (sut/add-stock stocked :sprocket 100 2 "Globex")]
+      (is (= {"Globex" #{:gadget :sprocket}, "Acme" #{:widget}}
+             (sut/suppliers-to-call inv 10)))))
+  (testing "nothing is low"
+    (is (= {} (sut/suppliers-to-call stocked 0))))
+  (testing "the first supplier stays"
+    (let [inv (sut/add-stock stocked :gadget 1200 1 "Umbrella")]
+      (is (= {"Globex" #{:gadget}} (sut/suppliers-to-call inv 5))))))
 
 (deftest total-value-test
   (testing "empty inventory"

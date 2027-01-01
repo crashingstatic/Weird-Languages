@@ -2,9 +2,8 @@
 
 ## What you're learning
 
-Combining tree recursion (from exercise 07) with a counting accumulator to
-search an arbitrarily nested structure. This reinforces the idea that tree
-shapes require tree-recursive processes.
+Exercise 07 left the bookkeeping to the call stack: it remembered which branches weren't
+finished. The call stack has a limit. Your memory has a much larger one.
 
 ## The problem
 
@@ -19,11 +18,22 @@ For example:
 
 A "leaf" is anything that is not sequential.
 
+The nesting can be 100,000 levels deep. Your `tree-sum` from exercise 07 would end with a
+`StackOverflowError`. This one must not.
+
 ## The interface
 
 ```clojure
 (defn count-occurrences [target coll])  ;; returns the count of target in coll
 ```
+
+## Constraints
+
+- Don't use `flatten` or `tree-seq`.
+
+## Hints
+
+- Search for: depth-first search with an explicit stack.
 
 ## Run the tests
 

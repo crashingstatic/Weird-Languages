@@ -2,7 +2,12 @@
 
 (def ^:private ___ nil) ;; placeholder — do not modify this line
 
-;; TASK: Use `reduce` with `+` and an initial value to sum a collection.
+;; TASK: Add up all the numbers.
 (defn sum-all
   [xs]
   (reduce + ___ xs))
+
+;; TASK: How many elements are there?
+(defn count-all
+  [xs]
+  (reduce ___ 0 xs))

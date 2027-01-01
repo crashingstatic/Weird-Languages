@@ -2,9 +2,8 @@
 
 ## What you're learning
 
-`update-in` and `get-in` let you reach into deeply nested immutable maps and
-transform values without manually threading the intermediate maps. This is the
-standard tool for working with nested data in Clojure.
+Nothing can change a map. So what happens if you need to change a number that's three maps
+down?
 
 ## The problem
 
@@ -16,22 +15,35 @@ You're given a data structure representing teams of players with stats:
  :blue {:carol {:goals 7 :assists 1}}}
 ```
 
-Implement:
+Clojure has `update-in` for this. `(update-in data [:red :alice :goals] inc)` returns all of
+the data, with one more goal for Alice. **Write it yourself**, and then use it:
 
-- `get-stat`: given the data, a team, a player, and a stat keyword, return
-  the stat value.
+- `my-update-in`: given a map, a path, and a function, return the map with the function
+  applied to the value at the end of the path. The path has at least one key, and can have
+  any length. If a key isn't there, it's created, and the function gets `nil`.
 - `inc-stat`: given the data, a team, a player, and a stat keyword, return
-  the data with that stat incremented by 1.
+  the data with that stat incremented by 1. A stat, player or team that isn't there yet
+  starts at 0.
 - `add-player`: given the data, a team, and a player keyword, return the data
-  with a new player added to that team with `{:goals 0 :assists 0}`.
+  with a new player added to that team with `{:goals 0 :assists 0}`. If the player is already
+  there, nothing changes.
 
 ## The interface
 
 ```clojure
-(defn get-stat [data team player stat])
+(defn my-update-in [m path f])
 (defn inc-stat [data team player stat])
 (defn add-player [data team player])
 ```
+
+## Constraints
+
+- Don't use `update-in` or `assoc-in`.
+
+## Hints
+
+- If the path has only one key, this is `update`.
+- `(assoc nil :a 1)` is `{:a 1}`.
 
 ## Run the tests
 

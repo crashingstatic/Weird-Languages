@@ -23,4 +23,10 @@
   (testing "numbers"
     (is (= 4 (sut/count-occurrences 0 [0 [0] [[0] 1 [0 2]]]))))
   (testing "string target"
-    (is (= 2 (sut/count-occurrences "hi" ["hi" ["bye" ["hi"]]])))))
+    (is (= 2 (sut/count-occurrences "hi" ["hi" ["bye" ["hi"]]]))))
+  (testing "100,000 levels deep"
+    (let [deep (reduce (fn [inner _] [:a inner]) [] (range 100000))]
+      (is (= 100000 (sut/count-occurrences :a deep)))))
+  (testing "100,000 levels deep, with the leaf after the branch"
+    (let [deep (reduce (fn [inner _] [inner :a]) [] (range 100000))]
+      (is (= 100000 (sut/count-occurrences :a deep))))))

@@ -21,4 +21,8 @@
   (testing "index way beyond end throws"
     (is (thrown? IndexOutOfBoundsException (sut/my-nth [:a :b] 100))))
   (testing "empty sequence throws"
-    (is (thrown? IndexOutOfBoundsException (sut/my-nth [] 0)))))
+    (is (thrown? IndexOutOfBoundsException (sut/my-nth [] 0))))
+  (testing "nil is an element like any other"
+    (is (nil? (sut/my-nth [:a nil] 1))))
+  (testing "a sequence that never ends"
+    (is (= 1000 (sut/my-nth (range) 1000)))))

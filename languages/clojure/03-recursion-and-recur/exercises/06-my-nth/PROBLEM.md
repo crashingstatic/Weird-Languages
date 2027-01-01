@@ -2,9 +2,8 @@
 
 ## What you're learning
 
-Using `loop`/`recur` to walk a sequence to a specific index, with proper
-bounds checking. Unlike the previous exercises where you processed every
-element, here you stop early — the loop variable tracks how many steps remain.
+Until now, you went through every element. This time you have to stop at the right moment,
+and there are two of them.
 
 ## The problem
 
@@ -12,7 +11,10 @@ Implement `my-nth`: given a sequence `xs` and a zero-based index `n`, return
 the element at that position. If `n` is negative or beyond the end of the
 sequence, throw an `IndexOutOfBoundsException`.
 
-Do not use `clojure.core/nth`.
+The sequence may never end. `(range)` is all the numbers from 0 on, and
+`(my-nth (range) 1000)` is `1000`.
+
+To throw: `(throw (IndexOutOfBoundsException. "some message"))`.
 
 ## The interface
 

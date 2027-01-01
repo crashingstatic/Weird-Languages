@@ -5,15 +5,18 @@
 
 (use-fixtures :each (timeout-after 10000))
 
-(deftest sum-to-n-test
-  (testing "zero"
-    (is (= 0 (sut/sum-to-n 0))))
-  (testing "one"
-    (is (= 1 (sut/sum-to-n 1))))
-  (testing "small values"
-    (is (= 10 (sut/sum-to-n 4)))
-    (is (= 55 (sut/sum-to-n 10))))
-  (testing "formula check: n*(n+1)/2"
-    (is (= 5050 (sut/sum-to-n 100))))
+(deftest digits->number-test
+  (testing "no digits"
+    (is (= 0 (sut/digits->number []))))
+  (testing "one digit"
+    (is (= 7 (sut/digits->number [7]))))
+  (testing "a zero in the middle"
+    (is (= 402 (sut/digits->number [4 0 2]))))
+  (testing "a zero at the end"
+    (is (= 20 (sut/digits->number [2 0]))))
+  (testing "a zero at the start"
+    (is (= 7 (sut/digits->number [0 0 7]))))
+  (testing "a longer number"
+    (is (= 9876543210 (sut/digits->number [9 8 7 6 5 4 3 2 1 0]))))
   (testing "large input does not blow the stack"
-    (is (= 500000500000 (sut/sum-to-n 1000000)))))
+    (is (= 1 (sut/digits->number (concat (repeat 1000000 0) [1]))))))

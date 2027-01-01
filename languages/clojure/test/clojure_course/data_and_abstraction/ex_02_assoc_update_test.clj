@@ -26,10 +26,15 @@
   (testing "stacks"
     (is (= 32 (:age (sut/birthday (sut/birthday alice)))))))
 
-(deftest update-email-test
-  (testing "replaces email"
-    (is (= "bob@example.com" (:email (sut/update-email alice "bob@example.com")))))
-  (testing "preserves other fields"
-    (let [result (sut/update-email alice "new@email.com")]
-      (is (= "Alice" (:name result)))
-      (is (= 30 (:age result))))))
+(deftest move-key-test
+  (testing "the value moves, and the old key is gone"
+    (is (= {:name "Alice" :age 30 :mail "alice@example.com"}
+           (sut/move-key alice :email :mail))))
+  (testing "a key that isn't there"
+    (is (= alice (sut/move-key alice :phone :mobile))))
+  (testing "a value of nil moves too"
+    (is (= {:b nil} (sut/move-key {:a nil} :a :b))))
+  (testing "to the same key"
+    (is (= alice (sut/move-key alice :name :name))))
+  (testing "original unchanged"
+    (is (= "alice@example.com" (:email alice)))))

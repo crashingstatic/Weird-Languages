@@ -1,0 +1,119 @@
+[[mistake]]
+exercise = "01"
+why = "no default"
+old = '''(get p :name "stranger")'''
+new = "(:name p)"
+
+[[mistake]]
+exercise = "02"
+why = "takes the key out last, which loses it when both keys are the same"
+old = "(assoc (dissoc m from) to (get m from))"
+new = "(dissoc (assoc m to (get m from)) from)"
+
+[[mistake]]
+exercise = "02"
+why = "takes a value of nil for a missing key"
+old = "(contains? m from)"
+new = "(get m from)"
+
+[[mistake]]
+exercise = "03"
+why = "the two points are swapped with their coordinates"
+old = "{[x1 y1] :from, [x2 y2] :to}"
+new = "{[x1 x2] :from, [y1 y2] :to}"
+
+[[mistake]]
+exercise = "04"
+why = "the point is a vector"
+old = '''  (fn [coordinate]
+    (case coordinate
+      :x x
+      :y y)))'''
+new = "  [x y])"
+also = [["(defn point-x [p] (p :x))", "(defn point-x [p] (p 0))"], ["(defn point-y [p] (p :y))", "(defn point-y [p] (p 1))"]]
+
+[[mistake]]
+exercise = "05"
+why = "a negative denominator"
+old = "(if (neg? d) -1 1)"
+new = "1"
+also = [["(gcd (Math/abs n) d)", "(gcd (Math/abs n) (Math/abs d))"]]
+
+[[mistake]]
+exercise = "05"
+why = "doesn't reduce to lowest terms"
+old = "[(/ n g) (/ d g)]"
+new = "[n d]"
+
+[[mistake]]
+exercise = "06"
+why = "deals from the bottom"
+old = "[(vec (take n deck)) (vec (drop n deck))]"
+new = "[(vec (take-last n deck)) (vec (drop-last n deck))]"
+
+[[mistake]]
+exercise = "06"
+why = "asks the question the wrong way around"
+old = "(remove (set cards) (make-deck))"
+new = "(remove (set (make-deck)) cards)"
+
+[[mistake]]
+exercise = "07"
+why = "loses the other keys on the way"
+old = "(update m k my-update-in more f)"
+new = "{k (my-update-in (get m k) more f)}"
+
+[[mistake]]
+exercise = "07"
+why = "can't count what isn't there"
+old = "(my-update-in data [team player stat] (fnil inc 0))"
+new = "(my-update-in data [team player stat] inc)"
+
+[[mistake]]
+exercise = "07"
+why = "a player who's already there loses their stats"
+old = "#(or % {:goals 0 :assists 0})"
+new = "(constantly {:goals 0 :assists 0})"
+
+[[mistake]]
+exercise = "08"
+why = "builds the whole tree again"
+old = '''    (< val (:value tree))
+    (assoc tree :left (bst-insert (:left tree) val))'''
+new = '''    (< val (:value tree))
+    {:value (:value tree)
+     :left  (bst-insert (:left tree) val)
+     :right (let [copy (fn copy [t] (when t {:value (:value t) :left (copy (:left t)) :right (copy (:right t))}))]
+              (copy (:right tree)))}'''
+
+[[mistake]]
+exercise = "09"
+why = "lower times lower, and upper times upper"
+old = '''(make-interval (min p1 p2 p3 p4)
+                   (max p1 p2 p3 p4))'''
+new = "(make-interval p1 p4)"
+
+[[mistake]]
+exercise = "09"
+why = "divides by an interval that contains zero"
+old = "(when (contains-zero? b)"
+new = "(when false"
+
+[[mistake]]
+exercise = "09"
+why = "lower by lower, and upper by upper"
+old = '''(mul-interval a (make-interval (/ 1 (upper-bound b))
+                                 (/ 1 (lower-bound b))))'''
+new = "(make-interval (/ (lower-bound a) (lower-bound b)) (/ (upper-bound a) (upper-bound b)))"
+
+[[mistake]]
+exercise = "10"
+why = "the last price counts"
+old = "(update-in inv [item :qty] + qty)"
+new = "(-> inv (update-in [item :qty] + qty) (assoc-in [item :price] price))"
+
+[[mistake]]
+exercise = "10"
+why = "keeps one item for each supplier"
+old = "(fnil conj #{}) item)"
+new = "(fn [_] #{item}))"

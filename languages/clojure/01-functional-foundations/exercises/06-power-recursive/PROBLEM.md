@@ -9,24 +9,20 @@ function and a shrinking argument.
 
 ## The problem
 
-Implement `(power b n)` that computes `b` raised to the non-negative integer
-power `n`, using recursion. The definition:
+Implement `(power b n)`, which returns `b` raised to the power `n`. `n` is any integer,
+so it can be negative too:
 
-- `b^0 = 1` (base case)
-- `b^n = b * b^(n-1)` (recursive case)
+- `(power 2 10)` is `1024`.
+- `(power 2 -3)` is `1/8`.
+- `(power 0 0)` is `1`. You don't need to decide what `(power 0 -1)` is.
 
-Do not use `Math/pow`. Use multiplication and recursion.
+Use recursion, and don't use `Math/pow`.
 
 ## The interface
 
 ```clojure
-(defn power [b n] ...)  ;; returns b^n for non-negative integer n
+(defn power [b n] ...)  ;; returns b^n for any integer n
 ```
-
-## Hints
-
-- Think about what value to return when `n` is zero.
-- The recursive case multiplies `b` by the result of a smaller problem.
 
 ## Run the tests
 

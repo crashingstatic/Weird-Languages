@@ -19,6 +19,9 @@ Implement an immutable binary search tree where each node is a map
 Duplicate values should be ignored (inserting an existing value returns the
 tree unchanged).
 
+The old tree is still there after `bst-insert`, and still right. But it isn't copied: the new
+tree uses every part of the old one that didn't change. One test checks that.
+
 ## The interface
 
 ```clojure

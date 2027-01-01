@@ -1,22 +1,15 @@
 (ns clojure-course.data-and-abstraction.ex-03-destructure-args)
 
-;; TASK: Replace each ___ argument with a destructuring form.
-;;
-;; For full-name: use associative destructuring {:keys [first last]}
-;; so that `first` and `last` are bound from the person map.
-;;
-;; For midpoint: use sequential destructuring [x1 y1] and [x2 y2]
-;; so that coordinates are bound from each point vector.
-;;
-;; The function bodies reference `first`, `last`, `x1`, `y1`, `x2`, `y2`
-;; — they won't resolve until you supply the correct destructuring.
+(declare x1 y1 x2 y2) ;; lets the file load before you're done — do not modify this line
 
-(def ^:private ___ nil)
+;; The bodies are finished. Replace each ___ with a destructuring form, so that the
+;; names in the body get their values.
 
-(defn full-name [person]
-  ;; Replace this body: use destructuring in the arg list instead of get calls
-  ___)
+;; TASK: The argument is a map like {:first "Ada" :last "Lovelace"}.
+(defn full-name [___]
+  (str first " " last))
 
-(defn midpoint [p1 p2]
-  ;; Replace this body: use destructuring in the arg list
-  ___)
+;; TASK: The argument is a map like {:from [0 0] :to [2 4]}.
+(defn midpoint [___]
+  [(/ (+ x1 x2) 2.0)
+   (/ (+ y1 y2) 2.0)])

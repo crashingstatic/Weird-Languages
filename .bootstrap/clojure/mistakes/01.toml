@@ -1,0 +1,117 @@
+[[mistake]]
+exercise = "01"
+why = "a decimal number instead of a ratio"
+old = "7/2"
+new = "3.5"
+
+[[mistake]]
+exercise = "01"
+why = "comparing two numbers at a time, as C does"
+old = "(def value-2 false)"
+new = "(def value-2 true)"
+
+[[mistake]]
+exercise = "01"
+why = "subtracting only once"
+old = "(def value-3 10)"
+new = "(def value-3 14)"
+
+[[mistake]]
+exercise = "02"
+why = "minutes that go past 60"
+old = "(quot (- t (* h 3600)) 60)"
+new = "(quot t 60)"
+
+[[mistake]]
+exercise = "02"
+why = "treating the second x as an assignment"
+old = "(def what-f-returns 1)"
+new = "(def what-f-returns 2)"
+
+[[mistake]]
+exercise = "03"
+why = "the two functions are swapped"
+old = "(if (neg? b) - +)"
+new = "(if (neg? b) + -)"
+
+[[mistake]]
+exercise = "03"
+why = "min and max are swapped"
+old = "(max lo (min n hi))"
+new = "(min lo (max n hi))"
+
+[[mistake]]
+exercise = "04"
+why = "looking for the smallest square instead of the smallest number"
+old = "(square (min a b c))"
+new = "(min (square a) (square b) (square c))"
+
+[[mistake]]
+exercise = "04"
+why = "strict comparisons, which forget equal numbers"
+old = """(- (+ (square a) (square b) (square c))
+     (square (min a b c)))"""
+new = """(cond
+    (and (< a b) (< a c)) (+ (square b) (square c))
+    (and (< b a) (< b c)) (+ (square a) (square c))
+    :else                 (+ (square a) (square b)))"""
+
+[[mistake]]
+exercise = "05"
+why = "a fixed distance, as in SICP, which doesn't look at the size of n"
+old = "(* 0.00001 n)"
+new = "0.00001"
+
+[[mistake]]
+exercise = "05"
+why = "a tolerance that's small enough for the small numbers, so large ones never stop"
+old = "(* 0.00001 n)"
+new = "0.0000000001"
+
+[[mistake]]
+exercise = "06"
+why = "counting a negative power down, away from zero"
+old = "(neg? n)  (/ 1 (power b (- n)))"
+new = "(< n -100000)  1"
+
+[[mistake]]
+exercise = "08"
+why = "calling itself twice for each half"
+old = """(let [half (fast-power b (quot n 2))]
+               (*' half half))"""
+new = "(*' (fast-power b (quot n 2)) (fast-power b (quot n 2)))"
+
+[[mistake]]
+exercise = "08"
+why = "one multiplication per step"
+old = "(even? n)"
+new = "(< n 0)"
+
+[[mistake]]
+exercise = "07"
+why = "forgets that the arguments can be negative"
+old = '''  (let [a (Math/abs a)
+        b (Math/abs b)]'''
+new = "  (let []"
+
+[[mistake]]
+exercise = "09"
+why = "two calls per step"
+old = '''  (loop [a 0 b 1 count n]
+    (if (zero? count)
+      a
+      (recur b (+' a b) (dec count)))))'''
+new = "  (if (< n 2) n (+ (fib-iter (- n 1)) (fib-iter (- n 2)))))"
+
+[[mistake]]
+exercise = "10"
+why = "counts the same coins in another order as another way"
+old = '''(+ (cc (- amount (first coins)) coins)
+             (cc amount (rest coins)))'''
+new = "(reduce + (map (fn [c] (cc (- amount c) coins)) coins))"
+
+[[mistake]]
+exercise = "10"
+why = "uses each coin only once"
+old = "(cc (- amount (first coins)) coins)"
+new = "(cc (- amount (first coins)) (rest coins))"

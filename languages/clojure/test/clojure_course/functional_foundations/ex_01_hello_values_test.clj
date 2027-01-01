@@ -9,25 +9,21 @@
   (testing "pi is bound to 3.14159"
     (is (= 3.14159 sut/pi))))
 
-(deftest e-test
-  (testing "e is bound to 2.71828"
-    (is (= 2.71828 sut/e))))
-
 (deftest greeting-test
   (testing "greeting is the expected string"
     (is (= "Hello, Clojure!" sut/greeting))))
 
-(deftest answer-test
-  (testing "answer is 42"
-    (is (= 42 sut/answer))))
-
-(deftest golden-ratio-test
-  (testing "golden-ratio is bound to 1.6180339887"
-    (is (= 1.6180339887 sut/golden-ratio))))
-
 (deftest circle-area-test
-  (testing "circle-area computes pi * r * r"
+  (testing "the area of a circle"
     (is (< (Math/abs (- (sut/circle-area 1) 3.14159)) 1e-6))
     (is (< (Math/abs (- (sut/circle-area 0) 0.0)) 1e-6))
     (is (< (Math/abs (- (sut/circle-area 5) 78.53975)) 1e-4))
     (is (< (Math/abs (- (sut/circle-area 10) 314.159)) 1e-3))))
+
+(deftest values-test
+  (testing "the value of (/ 7 2)"
+    (is (= (/ 7 2) sut/value-1)))
+  (testing "the value of (< 1 5 3)"
+    (is (= (< 1 5 3) sut/value-2)))
+  (testing "the value of (* 2 (- 10 3 2))"
+    (is (= (* 2 (- 10 3 2)) sut/value-3))))

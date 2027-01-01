@@ -11,22 +11,23 @@ This exercise has you write small functions from scratch so the mechanics of
 
 Implement four functions:
 
-- `square` — returns `n * n`.
-- `cube` — returns `n * n * n`.
+- `square` — returns the square of `n`.
 - `average` — returns the arithmetic mean of `a` and `b`.
 - `distance-2d` — returns the Euclidean distance between points
-  `(x1, y1)` and `(x2, y2)`: `sqrt((x2-x1)^2 + (y2-y1)^2)`.
+  `(x1, y1)` and `(x2, y2)`. `Math/sqrt` gives you the square root.
+- `two-largest-squared` — takes three numbers, and returns the sum of the squares of
+  the two largest. `(two-largest-squared 3 1 2)` is `13`.
 
-Use `Math/sqrt` for the square root. You may use your own `square` function
-inside `distance-2d`.
+The last one is exercise 1.3 of SICP. You could compare the numbers until you know which
+two to take. Can you do it without ever finding out?
 
 ## The interface
 
 ```clojure
 (defn square [n] ...)
-(defn cube [n] ...)
 (defn average [a b] ...)
 (defn distance-2d [x1 y1 x2 y2] ...)
+(defn two-largest-squared [a b c] ...)
 ```
 
 ## Run the tests

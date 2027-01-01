@@ -2,27 +2,29 @@
 
 ## What you're learning
 
-The accumulator pattern: converting a computation that builds its result on the
-way *back up* the call stack (linear-recursive) into one that carries the
-partial result *forward* through an accumulator (linear-iterative). This is
-the prerequisite for using `recur`.
+The accumulator pattern: a computation that builds its result on the
+way *back up* the call stack (linear-recursive) becomes one that carries the
+partial result *forward* through an accumulator (linear-iterative). Often that's the price
+you pay for `recur`. Here the accumulator makes it easier.
 
 ## The problem
 
-Implement `sum-to-n`: given a non-negative integer `n`, return the sum
-`0 + 1 + 2 + ... + n`. The `loop`/`recur` skeleton is provided. Fill in
-the accumulator's initial value and the `recur` step.
+Implement `digits->number`: given a sequence of digits, return the number that they spell.
+`(digits->number [4 0 2])` is `402`.
+
+A recursive version would have to know how much the `4` is worth, and that depends on how many
+digits follow. Yours doesn't need to know.
 
 ## The interface
 
 ```clojure
-(defn sum-to-n [n])  ;; returns 0 + 1 + 2 + ... + n
+(defn digits->number [digits])  ;; returns a number; 0 for no digits
 ```
 
 ## Hints
 
-- The accumulator starts at 0 (the identity for addition).
-- Each step adds `i` to the accumulator and decrements `i`.
+- You've read `4`. What do you have? Now you read `0`. What do you have?
+- Search for: Horner's method.
 
 ## Run the tests
 

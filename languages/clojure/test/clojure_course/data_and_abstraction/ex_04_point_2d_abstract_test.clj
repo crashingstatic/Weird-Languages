@@ -22,6 +22,10 @@
       (is (= 0 (sut/point-x p)))
       (is (= 0 (sut/point-y p))))))
 
+(deftest not-a-collection-test
+  (testing "a point is not a vector, a map, a list or a set"
+    (is (not (coll? (sut/make-point 3 4))))))
+
 (deftest distance-test
   (testing "same point"
     (let [p (sut/make-point 1 1)]

@@ -5,11 +5,6 @@
   []
   (throw (ex-info "not implemented" {})))
 
-(defn shuffle-deck
-  "Return deck in random order."
-  [deck]
-  (throw (ex-info "not implemented" {})))
-
 (defn deal
   "Deal n cards from the top. Returns [hand remaining-deck]."
   [deck n]
@@ -18,4 +13,9 @@
 (defn cards-of-suit
   "Return only cards matching the given suit."
   [deck suit]
+  (throw (ex-info "not implemented" {})))
+
+(defn missing-cards
+  "Return the set of cards that a full deck has and `cards` doesn't."
+  [cards]
   (throw (ex-info "not implemented" {})))

@@ -28,5 +28,7 @@
   (testing "negative base"
     (is (= -8 (sut/fast-power -2 3)))
     (is (= 16 (sut/fast-power -2 4))))
-  (testing "large exponent completes quickly (O(log n) required)"
-    (is (some? (within 3000 sut/fast-power 2 1000000)))))
+  (testing "a large result"
+    (is (= 1000001 (.bitLength (biginteger (within 3000 sut/fast-power 2 1000000))))))
+  (testing "a million million needs about 50 multiplications, and not a million million"
+    (is (= 1 (within 3000 sut/fast-power 1 1000000000000)))))

@@ -14,11 +14,11 @@
     (is (= "Eve Lee" (sut/full-name {:first "Eve" :last "Lee" :age 25})))))
 
 (deftest midpoint-test
-  (testing "origin and point"
-    (is (= [1.0 1.0] (sut/midpoint [0 0] [2 2]))))
+  (testing "starting at the origin"
+    (is (= [1.0 2.0] (sut/midpoint {:from [0 0] :to [2 4]}))))
   (testing "same point"
-    (is (= [3.0 4.0] (sut/midpoint [3 4] [3 4]))))
+    (is (= [3.0 4.0] (sut/midpoint {:from [3 4] :to [3 4]}))))
   (testing "negative coordinates"
-    (is (= [0.0 0.0] (sut/midpoint [-5 -5] [5 5]))))
+    (is (= [0.0 0.0] (sut/midpoint {:from [-5 -5] :to [5 5]}))))
   (testing "fractional result"
-    (is (= [1.5 2.5] (sut/midpoint [1 2] [2 3])))))
+    (is (= [1.5 2.5] (sut/midpoint {:from [1 2] :to [2 3]})))))

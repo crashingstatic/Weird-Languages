@@ -50,4 +50,14 @@
       (is (= '(1 2 3 4 5 6 7) (seq (sut/bst-in-order t))))))
   (testing "duplicates don't appear twice"
     (let [t (reduce sut/bst-insert nil [3 1 3 2 1])]
-      (is (= '(1 2 3) (seq (sut/bst-in-order t)))))))
+      (is (= '(1 2 3) (seq (sut/bst-in-order t))))))
+  (testing "the old tree is still there"
+    (let [old (reduce sut/bst-insert nil [5 3 7])]
+      (sut/bst-insert old 1)
+      (is (= '(3 5 7) (seq (sut/bst-in-order old)))))))
+
+(deftest shared-branches-test
+  (testing "the side that didn't change is the same object, not a copy"
+    (let [old (reduce sut/bst-insert nil [5 3 7 6 8])
+          new (sut/bst-insert old 1)]
+      (is (identical? (:right old) (:right new))))))

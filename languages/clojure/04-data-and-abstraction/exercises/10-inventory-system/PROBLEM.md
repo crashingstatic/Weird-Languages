@@ -22,6 +22,9 @@ Implement:
   If the item doesn't exist or is out of stock, return the inventory unchanged.
 - `low-stock-items`: given inventory and a threshold `n`, return a set of item
   keywords whose quantity is <= `n`.
+- `suppliers-to-call`: given inventory and a threshold `n`, return a map with an entry for
+  each supplier of a low-stock item. The value is the set of those items:
+  `{"Globex" #{:gadget :sprocket}}`.
 - `total-value`: given inventory, return the sum of `(price * quantity)` for
   all items.
 
@@ -32,6 +35,7 @@ empty-inventory                              ;; the empty inventory value
 (defn add-stock [inv item price qty supplier])
 (defn sell-item [inv item])
 (defn low-stock-items [inv threshold])
+(defn suppliers-to-call [inv threshold])
 (defn total-value [inv])
 ```
 

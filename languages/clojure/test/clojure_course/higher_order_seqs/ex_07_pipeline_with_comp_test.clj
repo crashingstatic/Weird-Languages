@@ -15,15 +15,15 @@
 
 (deftest active-order-total-test
   (testing "west region — Alice + Dave, not Carol (inactive)"
-    (is (= 300 (sut/active-order-total "west" customers))))
+    (is (= 300 ((sut/active-order-total "west") customers))))
   (testing "east region — Bob + Eve"
-    (is (= 150 (sut/active-order-total "east" customers))))
+    (is (= 150 ((sut/active-order-total "east") customers))))
   (testing "north region — Frank only"
-    (is (= 500 (sut/active-order-total "north" customers))))
+    (is (= 500 ((sut/active-order-total "north") customers))))
   (testing "nonexistent region"
-    (is (= 0 (sut/active-order-total "south" customers))))
+    (is (= 0 ((sut/active-order-total "south") customers))))
   (testing "empty customer list"
-    (is (= 0 (sut/active-order-total "west" []))))
+    (is (= 0 ((sut/active-order-total "west") []))))
   (testing "customer with no orders"
-    (is (= 0 (sut/active-order-total "west"
+    (is (= 0 ((sut/active-order-total "west")
                [{:name "Ghost" :region "west" :active true :orders []}])))))

@@ -8,5 +8,10 @@
 (defn birthday [person]
   (update person :age inc))
 
-(defn update-email [person new-email]
-  (assoc person :email new-email))
+;; m itself never changes, so (get m from) still works after the dissoc. Taking the key
+;; out first also makes (move-key m :a :a) right. contains? asks for the key, so a key
+;; whose value is nil moves too.
+(defn move-key [m from to]
+  (if (contains? m from)
+    (assoc (dissoc m from) to (get m from))
+    m))

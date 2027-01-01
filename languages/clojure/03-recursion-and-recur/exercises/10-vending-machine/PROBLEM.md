@@ -19,12 +19,12 @@ The machine state is a map:
  :dispensed []}   ;; items dispensed this session
 ```
 
-Commands are two-element vectors `[action arg]`:
+A command is a vector that starts with an action:
 
 - `[:insert amount]` — add `amount` cents to `:balance`.
 - `[:select item]` — if `item` exists in inventory, has quantity > 0, and the
   balance covers the price: decrement quantity, subtract price from balance,
-  and conj `item` onto `:dispensed`. Otherwise, do nothing (no error).
+  and add `item` at the end of `:dispensed`. Otherwise, do nothing (no error).
 - `[:refund]` — set `:balance` to 0 (the customer gets their money back; in
   this model we don't track the physical coins, just reset balance).
 
@@ -33,6 +33,11 @@ Commands are two-element vectors `[action arg]`:
 ```clojure
 (defn run-machine [state commands])  ;; returns the final state map
 ```
+
+## Hints
+
+- Nothing changes a map. You make a new one from the old one. Aspect 04 is about that, and
+  for this exercise it's enough to search for: clojure assoc, update, get-in, update-in.
 
 ## Run the tests
 

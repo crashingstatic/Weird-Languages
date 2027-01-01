@@ -12,14 +12,13 @@ of the function.
 
 Implement two functions:
 
-- `fib-tree` — computes the nth Fibonacci number using tree recursion.
+- `fib-tree` — computes the nth Fibonacci number straight from the definition:
   `fib(0) = 0`, `fib(1) = 1`, `fib(n) = fib(n-1) + fib(n-2)`.
-- `fib-iter` — computes the same result using a linear iterative process
-  (constant stack). Must handle `n = 80` without blowing up.
+- `fib-iter` — computes the same number in about `n` steps. It calls itself (or a helper
+  does), but only once per step.
 
-Both must return the same values for all inputs. The test for `fib-iter`
-includes `n = 80` — the tree-recursive version would take longer than the
-age of the universe on that input.
+Both must return the same values. The test for `fib-iter` includes `n = 80`.
+`fib-tree` would make more than 70 million billion calls for that one, and run for years.
 
 ## The interface
 

@@ -1,12 +1,11 @@
 (ns clojure-course.recursion-and-recur.ex-03-accumulator-pattern)
 
-;; TASK: Fill in the accumulator initial value and the recur step.
+(def ^:private ___ nil) ;; placeholder — do not modify this line
 
-(def ^:private ___ nil)
-
-(defn sum-to-n [n]
-  (loop [i   n
-         acc ___]          ;; <-- what should the accumulator start at?
-    (if (zero? i)
+;; TASK: Turn a list of digits into the number that they spell.
+(defn digits->number [digits]
+  (loop [remaining digits
+         acc       ___]
+    (if (empty? remaining)
       acc
-      (recur ___ ___))))   ;; <-- new i, new acc
+      (recur ___ ___))))   ;; the next remaining, the next acc

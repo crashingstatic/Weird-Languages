@@ -2,8 +2,7 @@
 
 ## What you're learning
 
-`map` is not magic — it's a recursive function that applies a function to the
-first element of a collection, then recurs on the rest. Building it yourself
+`map` is not magic. It's a function that you could have written. Building it yourself
 makes the abstraction concrete: a higher-order function is just a function
 that takes a function.
 
@@ -28,9 +27,8 @@ Do not use the built-in `map`, `mapv`, or `for`.
 
 ## Hints
 
-- Think recursively: what's the result for the empty case? For a non-empty
-  collection, apply `f` to the first element and `cons` it onto the result
-  of mapping the rest.
+- Suppose you already had `(my-map f (rest coll))`. What's missing?
+- `(cons 1 [2 3])` is `(1 2 3)`.
 
 ## Run the tests
 

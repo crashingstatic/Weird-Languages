@@ -1,12 +1,11 @@
 (ns clojure-course.data-and-abstraction.ex-03-destructure-args)
 
-;; Associative destructuring: {:keys [first last]} pulls :first and
-;; :last out of the map and binds them as locals.
 (defn full-name [{:keys [first last]}]
   (str first " " last))
 
-;; Sequential destructuring: [x1 y1] and [x2 y2] bind the elements
-;; of each vector positionally.
-(defn midpoint [[x1 y1] [x2 y2]]
+;; In a destructuring map, the new name is on the left and the key on the right. And
+;; where a name can stand, another pattern can, so the argument list has the same shape as
+;; the data. {:keys [first last]} is short for {first :first, last :last}.
+(defn midpoint [{[x1 y1] :from, [x2 y2] :to}]
   [(/ (+ x1 x2) 2.0)
    (/ (+ y1 y2) 2.0)])

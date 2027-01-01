@@ -27,17 +27,17 @@ Aspect 01: Functional Foundations.
 ## Vocabulary introduced
 
 `map`, `filter`, `reduce`, `comp`, `partial`, anonymous function shorthand
-`#()`, varargs (`& args`), `apply`, `reductions`.
+`#()`, `reductions`.
 
 ## Exercises
 
-1. **map-double** — Use `map` to double every element in a collection.
-2. **filter-evens** — Use `filter` with a predicate to keep even numbers.
-3. **reduce-sum** — Use `reduce` with `+` to sum a collection.
+1. **map-double** — Double every element, and compare neighbors without an index.
+2. **filter-evens** — Keep the even numbers, and find out what counts as true.
+3. **reduce-sum** — Sum and count a collection with `reduce`.
 4. **my-map** — Implement `map` from scratch using recursion.
-5. **my-filter** — Implement `filter` from scratch using recursion.
+5. **my-filter** — Implement `filter` with a single `reduce`.
 6. **my-reduce** — Implement `reduce` from scratch, supporting both arities.
-7. **pipeline-with-comp** — Compose sequence operations to transform data.
+7. **pipeline-with-comp** — Build a pipeline that never mentions its data.
 8. **frequencies-from-scratch** — Implement Clojure's `frequencies` without using the built-in.
 9. **compose-many** — Implement right-to-left function composition over a sequence of functions.
 10. **running-stats** — Compute running count, sum, and mean over a sequence of numbers.

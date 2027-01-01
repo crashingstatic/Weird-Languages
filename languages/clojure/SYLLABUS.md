@@ -1,30 +1,28 @@
 # Clojure Syllabus
 
 8 aspects, 80 exercises, one capstone. Work through them in order — later
-aspects build on earlier ones.
+aspects build on earlier ones. This is the first module of the course, and the
+Haskell, Prolog and Erlang modules build on it.
 
 **Time estimate:** ~4-8 hours per aspect for an experienced engineer. The
 capstone is roughly equivalent to two aspects. Budget 50-80 hours total.
 
-## Dependency graph
+## The order
 
 ```
 01 Functional Foundations
- └─► 02 Higher-Order Functions and the Sequence Library
-      └─► 03 Recursion, Iteration, and recur
-           └─► 04 Data and Abstraction
-                ├─► 05 Polymorphism and Protocols
-                ├─► 06 State, Identity, and Concurrency
-                │    (05 helpful but not required)
-                └─► 07 Macros and Code-as-Data
-                     (06 helpful for with-resource examples)
-                     └─► 08 Building a Language
-                          └─► Capstone: Mini-Datalog
+02 Higher-Order Functions and the Sequence Library
+03 Recursion, Iteration, and recur
+04 Data and Abstraction
+05 Polymorphism and Protocols
+06 State, Identity, and Concurrency
+07 Macros and Code-as-Data
+08 Building a Language
+Capstone: Mini-Datalog
 ```
 
-Aspects 05 and 06 can be done in either order after 04. Aspect 07 benefits
-from exposure to 06 but does not require it. Aspect 08 requires all prior
-aspects. The capstone requires everything.
+An aspect may use anything from the ones before it, so don't skip any. Aspect 08 and the
+capstone need nearly everything.
 
 ---
 
@@ -65,7 +63,7 @@ pipelines.
 Clojure runs on the JVM, which doesn't do general tail-call optimization.
 `recur` is the workaround — a language-level "jump to the top with new
 arguments" that gives you constant-stack iteration. You'll learn when you need
-`recur`, when you don't (tree recursion), and how the accumulator pattern
+`recur`, when it isn't enough (tree recursion), and how the accumulator pattern
 turns a stack-blowing recursion into a tight loop.
 
 **Prerequisites:** Aspects 01, 02.
@@ -81,7 +79,7 @@ immutable data first and writes small functions to transform it. Persistent
 collection literals (vectors, maps, sets) aren't afterthoughts — they're the
 substrate. You'll shift from "what is the noun?" (classes, structs) to "what
 is the shape of the data?" using destructuring, nested updates, and data
-abstraction barriers.
+abstraction barriers. And you'll see that data can even be made of functions.
 
 **Prerequisites:** Aspects 01, 02, 03.
 
@@ -109,11 +107,11 @@ Clojure's "value/identity/state" model: a value is immutable, an identity is a
 logical entity that takes on different values over time, and state is the value
 an identity has at a given moment. Atoms, refs, and agents are different
 reference types for managing identity, each suited to a different concurrency
-story. You'll build thread-safe counters, STM-backed bank transfers, and
-understand why Clojure makes entire classes of race conditions impossible to
-write.
+story. You'll build a cache that never does the same work twice, a queue, and
+bank transfers in transactions. Many kinds of races are gone, and you'll meet
+the ones that are still yours to avoid.
 
-**Prerequisites:** Aspects 01-04. Aspect 05 is helpful but not required.
+**Prerequisites:** Aspects 01-05.
 
 ---
 
@@ -128,8 +126,7 @@ most important lesson is when *not* to write a macro. You'll build macros from
 `unless` to a state-machine DSL, then learn to recognize when a plain function
 would have been better.
 
-**Prerequisites:** Aspects 01-04. Aspect 06 is helpful for `with-resource`
-style examples.
+**Prerequisites:** Aspects 01-06.
 
 ---
 
@@ -152,8 +149,8 @@ entire time you were writing Clojure. This is where the course earns its
 After all 8 aspects, you build a small Datalog query engine: EAV fact storage,
 pattern matching with logic variables, multi-clause joins, recursive rules, and
 a thin macro layer for surface syntax. It ties together data modeling (aspect
-04), sequence pipelines (02), recursion (03), polymorphic dispatch (05), and
-the "macros should be thin" lesson (07). Eight milestones, ~300-500 lines of
+04), sequence pipelines (02), recursion (03), choosing by shape (05),
+environments (08), and the "macros should be thin" lesson (07). Eight milestones, about 300 lines of
 Clojure.
 
 See `capstone/README.md` for the full breakdown.

@@ -2,17 +2,28 @@
 
 ## What you're learning
 
-How to rewrite a naive recursive function as a constant-stack `loop`/`recur`
-form. The naive version creates a new stack frame per call; the `recur` version
-reuses a single frame. This is the fundamental move you'll make every time a
-recursive function needs to handle large input without blowing the stack.
+A recursive function needs a stack frame for every call that isn't finished. `recur` jumps
+back to the top of a `loop` instead, with new values for its names, and needs no frame:
+
+```clojure
+(loop [n 1000000]
+  (if (zero? n)
+    :done
+    (recur (dec n))))
+```
+
+There's a condition: `recur` must be the last thing that happens.
 
 ## The problem
 
-A naive recursive `factorial` is provided in the starter. It works correctly
-for small inputs but will overflow the stack for large ones. Rewrite it using
-`loop`/`recur` and an accumulator. Most of the `loop`/`recur` structure is
-already in place — you need to fill in the blanks.
+The starter has a recursive `factorial` in a comment. It's right, and for `n = 10000` it
+runs out of stack.
+
+Take it out of the comment for a moment, replace the inner `factorial` with `recur`, and run
+the test. Clojure refuses to load the file, and the message says why. Which part of the line
+is the problem?
+
+Then fill in the blanks of the second version. It has one more name, `acc`.
 
 ## The interface
 
@@ -22,11 +33,8 @@ already in place — you need to fill in the blanks.
 
 ## Hints
 
-- The accumulator starts at 1 (the identity for multiplication).
-- Each `recur` step should multiply the accumulator by the current counter and
-  decrement the counter.
-- `recur` must be in tail position — here that means it's the only expression
-  in its branch of the `if`.
+- Search for: tail position.
+- `*'` is the multiplication that can handle large numbers. You know it from 01/08.
 
 ## Run the tests
 

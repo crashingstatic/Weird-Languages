@@ -1,27 +1,33 @@
-# Exercise 02: Tail-Recursive Sum
+# Exercise 02: An Alternating Sum
 
 ## What you're learning
 
-How `recur` works in the tail position of a `loop`. The structure is provided —
-you supply the `recur` expression that advances the computation by one step.
+In exercise 01, you could change the order of the multiplications, and nobody noticed. This
+time it matters.
 
 ## The problem
 
-Implement `running-sum`: given a sequence of numbers, return their sum. A
-`loop` with two bindings (`remaining` and `acc`) is provided. Fill in the
-`recur` call that processes the first element and continues with the rest.
+`alternating-sum` puts a minus between the numbers, and the brackets to the right:
+
+- `(alternating-sum [9 4])` is `9 - 4`, which is `5`.
+- `(alternating-sum [9 4 1])` is `9 - (4 - 1)`, which is `6`.
+- `(alternating-sum [])` is `0`.
+
+The recursive version in the starter says exactly that. Turn it into a `loop`.
+
+The move that worked for `factorial` would be to start with 0, and to make `(- x acc)` the
+next `acc` for each element `x`. That's right for some lists, and wrong for others. Which
+ones?
 
 ## The interface
 
 ```clojure
-(defn running-sum [xs])  ;; returns the sum of all elements in xs
+(defn alternating-sum [xs])  ;; returns x1 - (x2 - (x3 - ...))
 ```
 
 ## Hints
 
-- `first` gives you the head of the sequence; `rest` gives you the tail.
-- The accumulator should grow by the current element each step.
-- The `recur` call replaces both `remaining` and `acc` simultaneously.
+- Write `9 - (4 - (1 - 7))` without brackets.
 
 ## Run the tests
 

@@ -2,40 +2,39 @@
 
 ## What you're learning
 
-Recursive processes: a function that calls itself to iteratively refine a
-guess until it converges. This is SICP section 1.1.7 adapted to Clojure.
-The key insight is that recursion isn't just for "recursive data structures" —
-it's a natural way to express iterative improvement.
+Recursion isn't just for "recursive data structures". A function that calls itself with a
+better guess, until the guess is good enough, is a loop. This is SICP section 1.1.7
+adapted to Clojure.
 
 ## The problem
 
-Implement `sqrt` using Newton's method. The algorithm:
+Implement `sqrt` with Newton's method: start from the guess `1.0`, and improve it until
+it's good enough.
 
-1. Start with an initial guess (1.0 works).
-2. Check if the guess is "good enough" — `|guess^2 - n| < 0.00001`.
-3. If not, improve the guess: `new-guess = (guess + n/guess) / 2`.
-4. Repeat until good enough.
+- `improve` takes a guess and returns a better one.
+- `good-enough?` says when to stop. It's in the starter already, and it works like
+  SICP's: the square of the guess must be within a fixed distance of `n`.
+- `sqrt` puts the two together.
 
-You'll need two helper functions:
+The result must be within 0.01% of the real square root. That works for 2 and for 9. But
+**for some numbers, this `good-enough?` stops much too early, and for others it never
+stops.** Find out which numbers those are, and why. Then repair it.
 
-- `good-enough?` — returns true if the guess is within tolerance.
-- `improve` — returns an improved guess.
-
-Then `sqrt` ties them together in a recursive `sqrt-iter` (either as a
-separate function or as a local `letfn`).
+`n` is always larger than 0.
 
 ## The interface
 
 ```clojure
-(defn good-enough? [guess n] ...)  ;; true if |guess^2 - n| < 0.00001
-(defn improve [guess n] ...)       ;; returns (guess + n/guess) / 2
+(defn improve [guess n] ...)       ;; returns a better guess
+(defn good-enough? [guess n] ...)  ;; true if it's time to stop
 (defn sqrt [n] ...)                ;; returns the square root of n
 ```
 
 ## Hints
 
-- `Math/abs` gives you absolute value for doubles.
-- Start your initial guess at `1.0` (a double, not an integer).
+- Search for: Newton's method square root.
+- `Math/abs` gives you the absolute value.
+- You may write more functions than these three.
 
 ## Run the tests
 

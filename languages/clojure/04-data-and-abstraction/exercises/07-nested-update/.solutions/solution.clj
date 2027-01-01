@@ -1,12 +1,19 @@
 (ns clojure-course.data-and-abstraction.ex-07-nested-update)
 
-;; get-in and update-in make nested access feel like flat access.
-;; The path vector [team player stat] reads like a directory path.
-(defn get-stat [data team player stat]
-  (get-in data [team player stat]))
+;; A change three levels down needs a new map on each of the three levels. But only on
+;; the way there: every other branch is the same object as before.
+;;
+;; A missing key needs no extra case. update gives nil to its function, and update on nil
+;; makes a map.
+(defn my-update-in [m [k & more] f]
+  (if more
+    (update m k my-update-in more f)
+    (update m k f)))
 
+;; With Clojure's own version, you could also write (update-in data [team player stat]
+;; (fnil inc 0)).
 (defn inc-stat [data team player stat]
-  (update-in data [team player stat] inc))
+  (my-update-in data [team player stat] (fnil inc 0)))
 
 (defn add-player [data team player]
-  (assoc-in data [team player] {:goals 0 :assists 0}))
+  (my-update-in data [team player] #(or % {:goals 0 :assists 0})))

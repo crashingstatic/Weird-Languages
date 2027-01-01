@@ -16,3 +16,13 @@
     (is (= '(-2 -4 -6) (sut/double-all [-1 -2 -3]))))
   (testing "zeros"
     (is (= '(0 0 0) (sut/double-all [0 0 0])))))
+
+(deftest deltas-test
+  (testing "square numbers"
+    (is (= '(3 5 7) (sut/deltas [1 4 9 16]))))
+  (testing "down and up again"
+    (is (= '(-4 1) (sut/deltas [5 1 2]))))
+  (testing "one element has nothing before it"
+    (is (= () (sut/deltas [5]))))
+  (testing "empty collection"
+    (is (= () (sut/deltas [])))))

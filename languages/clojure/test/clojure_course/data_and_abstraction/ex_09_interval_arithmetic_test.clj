@@ -52,6 +52,27 @@
       (is (= -12 (sut/lower-bound r)))
       (is (= 15 (sut/upper-bound r))))))
 
+(defn- interval? [lo hi i]
+  (and (close? lo (sut/lower-bound i))
+       (close? hi (sut/upper-bound i))))
+
+(deftest div-interval-test
+  (testing "[6,8] / [1,2] = [3,8]"
+    (is (interval? 3 8 (sut/div-interval (sut/make-interval 6 8)
+                                         (sut/make-interval 1 2)))))
+  (testing "[1,1] / [2,4] = [1/4,1/2]"
+    (is (interval? 0.25 0.5 (sut/div-interval (sut/make-interval 1 1)
+                                              (sut/make-interval 2 4)))))
+  (testing "a negative divisor"
+    (is (interval? -2 1.5 (sut/div-interval (sut/make-interval -3 4)
+                                            (sut/make-interval -4 -2)))))
+  (testing "a divisor on both sides of zero"
+    (is (thrown? Exception (sut/div-interval (sut/make-interval 1 1)
+                                             (sut/make-interval -1 2)))))
+  (testing "a divisor that ends at zero"
+    (is (thrown? Exception (sut/div-interval (sut/make-interval 1.0 2.0)
+                                             (sut/make-interval 0.0 2.0))))))
+
 (deftest width-test
   (testing "[2,6] has width 2"
     (is (close? 2.0 (sut/width (sut/make-interval 2 6)))))

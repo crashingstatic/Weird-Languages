@@ -20,13 +20,6 @@
         (is (= (set (range 1 14))
                (set (map :rank (filter #(= suit (:suit %)) deck)))))))))
 
-(deftest shuffle-deck-test
-  (testing "same count after shuffle"
-    (is (= 52 (count (sut/shuffle-deck (sut/make-deck))))))
-  (testing "same cards after shuffle"
-    (is (= (set (sut/make-deck))
-           (set (sut/shuffle-deck (sut/make-deck)))))))
-
 (deftest deal-test
   (testing "deal 5 from 52"
     (let [deck (sut/make-deck)
@@ -37,10 +30,10 @@
     (let [[hand remaining] (sut/deal (sut/make-deck) 0)]
       (is (= 0 (count hand)))
       (is (= 52 (count remaining)))))
-  (testing "hand + remaining = original"
-    (let [deck (sut/make-deck)
-          [hand remaining] (sut/deal deck 10)]
-      (is (= (set deck) (set (concat hand remaining)))))))
+  (testing "the hand comes from the top, and nothing changes its place"
+    (is (= [[:a :b] [:c :d :e]] (sut/deal [:a :b :c :d :e] 2))))
+  (testing "fewer cards than asked for"
+    (is (= [[:a] []] (sut/deal [:a] 5)))))
 
 (deftest cards-of-suit-test
   (testing "13 hearts"
@@ -50,3 +43,18 @@
       (is (every? #(= :clubs (:suit %)) clubs))))
   (testing "empty deck returns empty"
     (is (= [] (sut/cards-of-suit [] :hearts)))))
+
+(deftest missing-cards-test
+  (testing "a full deck"
+    (is (= #{} (sut/missing-cards (sut/make-deck)))))
+  (testing "two cards are gone"
+    (is (= #{{:suit :hearts :rank 1} {:suit :spades :rank 13}}
+           (sut/missing-cards (remove #{{:suit :hearts :rank 1} {:suit :spades :rank 13}}
+                                      (sut/make-deck))))))
+  (testing "a deck in another order, with a card that's there twice"
+    (is (= #{{:suit :clubs :rank 7}}
+           (sut/missing-cards (cons {:rank 1 :suit :hearts}
+                                    (remove #{{:suit :clubs :rank 7}}
+                                            (reverse (sut/make-deck))))))))
+  (testing "no cards at all"
+    (is (= (set (sut/make-deck)) (sut/missing-cards [])))))

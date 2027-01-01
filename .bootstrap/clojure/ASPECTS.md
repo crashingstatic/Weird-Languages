@@ -27,26 +27,26 @@ numeric tower basics.
 
 **Exercises:**
 
-1. **[T1] hello-values** — Fill in `def` forms to bind names to numeric and string
-   values. Test asserts on the bindings. Goal: get the student to type their first
-   parens and see them load. Heavy hand-holding in PROBLEM.md.
-2. **[T1] let-binding** — Fill in a `let` form that computes the area of a circle from a
-   given radius, using a local binding for `pi`. Introduces lexical scope.
-3. **[T1] absolute-value** — Fill in the missing branch of an `if` form. Introduces
-   conditionals as expressions (not statements).
-4. **[T2] basic-arithmetic-fns** — Implement `square`, `cube`, `average`, and
-   `distance-2d` from scratch. No starter beyond signatures. The point: `defn` is just
-   sugar for `def` + `fn`.
-5. **[T2] newton-sqrt** — Implement square root via Newton's method, given the recursive
-   `improve` and `good-enough?` helpers. Direct port of SICP 1.1.7. The student writes
-   the recursive `sqrt-iter` themselves.
-6. **[T2] power-recursive** — Implement `(power b n)` recursively. Tests: small inputs
-   pass, n=0 returns 1.
-7. **[T2] gcd-euclid** — Implement Euclid's algorithm. Tests cover swapped argument
-   order, identical inputs, and one-argument-zero edge cases.
-8. **[T3] fast-power** — Implement `(power b n)` in O(log n) time using the
-   square-and-halve trick (SICP 1.2.4 exercise). Test asserts the function completes
-   quickly on n=1000000 (a naive O(n) solution will time out).
+1. **[T1] hello-values** — Fill in `def` forms: a number, a string, a first function, and the
+   *values* of three expressions. Two of them differ from C. Heavy hand-holding in
+   PROBLEM.md.
+2. **[T1] let-binding** — Split seconds into hours, minutes and seconds without assigning to
+   anything twice. Then work out what a function returns that remembers a name which is
+   bound again later. Introduces lexical scope.
+3. **[T1] absolute-value** — Fill in an `if`, fill in an expression in the place of a function
+   (SICP 1.4), and write `clamp` without any conditional.
+4. **[T2] basic-arithmetic-fns** — Implement `square`, `average`, `distance-2d` and
+   `two-largest-squared` (SICP 1.3). No starter beyond signatures.
+5. **[T2] newton-sqrt** — Implement square root via Newton's method (SICP 1.1.7). The given
+   `good-enough?` uses a fixed distance, which fails for small and large numbers. The
+   student finds that out and repairs it (SICP 1.7).
+6. **[T2] power-recursive** — Implement `(power b n)` recursively, for any integer `n`. A
+   negative `n` gives a ratio.
+7. **[T2] gcd-euclid** — Work out Euclid's algorithm from a trace. Tests cover swapped
+   arguments, identical inputs, negative numbers and zero.
+8. **[T3] fast-power** — Implement `(fast-power b n)` in O(log n) (SICP 1.2.4). The test uses
+   `n` = 10^12, so one step per multiplication fails, and so does calling itself twice
+   for each half.
 9. **[T3] fib-two-ways** — Implement `(fib-tree n)` (tree-recursive) and `(fib-iter n)`
    (linear iterative). Both must return correct values; the test for `fib-iter` includes
    n=80 to ensure it doesn't blow up.
@@ -68,21 +68,25 @@ common loop pattern decomposes into sequence operations, then has the student bu
 sequence operations from scratch so they understand they're not magic.
 **Prerequisites:** Aspect 01.
 **Vocabulary introduced:** `map`, `filter`, `reduce`, `comp`, `partial`, anonymous
-function shorthand `#()`, varargs, `apply`.
+function shorthand `#()`.
 
 **Exercises:**
 
-1. **[T1] map-double** — Fill in a single `map` call to double every element of a list.
-2. **[T1] filter-evens** — Fill in a `filter` call with a predicate.
-3. **[T1] reduce-sum** — Fill in `reduce` with `+` and an initial value.
+1. **[T1] map-double** — Fill in a `map` call to double every element, and one over two lists that
+   gives the differences between neighbors.
+2. **[T1] filter-evens** — Fill in a `filter` call with a predicate, and one with a function that
+   isn't a predicate (`identity`): what counts as true?
+3. **[T1] reduce-sum** — Fill in `reduce` to sum and to count. The second one needs to know which
+   argument is which.
 4. **[T2] my-map** — Implement `map` from scratch using recursion. No use of the
    built-in `map`. Tests check laziness is not required.
-5. **[T2] my-filter** — Same exercise for `filter`.
+5. **[T2] my-filter** — Implement `filter` with one `reduce` and without recursion. The result so
+   far can be a collection.
 6. **[T2] my-reduce** — Same for `reduce`. Tests cover the with-init and without-init
    arities.
-7. **[T2] pipeline-with-comp** — Given a list of customer records (maps), compute the
-   sum of order totals for active customers in a specific region. Must use `comp`,
-   `filter`, `map`, and `reduce`. Tests assert on the result.
+7. **[T2] pipeline-with-comp** — `(active-order-total region)` returns a function from customer
+   records to the sum of order totals of the active customers in that region. Built from
+   `comp` and `partial`, without naming the customers.
 8. **[T3] frequencies-from-scratch** — Implement Clojure's `frequencies` (returns a map
    from element → count). Cannot use `frequencies`. Tests cover empty input, single
    element, and a long input with ties.
@@ -102,8 +106,8 @@ function shorthand `#()`, varargs, `apply`.
 `recur` is the workaround — it's a language-level "jump to the top of this function or
 loop with new arguments" that gives you constant-stack iteration. Understanding when you
 need `recur` and when you don't is essential.
-**Why it matters:** A Scheme programmer writes naive recursion and the language handles
-it. A Clojure programmer who writes naive recursion blows the stack on real input. This
+**Why it matters:** In Scheme, a call in the last position costs no stack. In Clojure it
+does, so a recursion over real input blows the stack. This
 aspect makes the JVM constraint visible and gives the student the tools to work within it.
 **Prerequisites:** Aspects 01, 02.
 **Vocabulary introduced:** `loop`, `recur`, accumulator pattern, the difference between
@@ -111,22 +115,25 @@ linear-recursive and linear-iterative processes (SICP 1.2.1).
 
 **Exercises:**
 
-1. **[T1] convert-to-recur** — A naive recursive `factorial` is provided. Fill in the
-   `loop`/`recur` rewrite (most of the structure given, missing the recur args).
-2. **[T1] tail-recur-sum** — Fill in a `recur` call in the tail position of a provided
-   `loop`.
-3. **[T1] accumulator-pattern** — Fill in the accumulator initial value and the recur
-   step in a sum-to-n function.
+1. **[T1] convert-to-recur** — A naive recursive `factorial` is provided. Find out why `recur`
+   doesn't fit into it, then fill in the `loop`/`recur` version. Tests go up to 10000!.
+2. **[T1] tail-recur-sum** — Turn `alternating-sum`, `x1 - (x2 - (x3 - ...))`, into a `loop`. The
+   move from 01 fails, because the order matters for `-`. It's a fold from the right, and
+   Haskell 01/06 comes back to that.
+3. **[T1] accumulator-pattern** — Fill in the initial value and the `recur` step of
+   `digits->number` (Horner's method).
 4. **[T2] my-reverse** — Implement `(my-reverse xs)` using `loop`/`recur`. Test asserts
    on small input AND a 100k-element input (would StackOverflow if done naively).
-5. **[T2] my-length** — Same. Test covers empty, one element, and 1M elements.
-6. **[T2] my-nth** — Implement `(my-nth xs n)` with proper bounds checking. Throw on
-   out-of-bounds. Tests cover negatives, beyond-end, exact-end.
+5. **[T2] my-length** — Count the elements, and find the length of the longest run of equal
+   neighbors. Tests cover empty, one element, and 1M elements.
+6. **[T2] my-nth** — Implement `(my-nth xs n)` with proper bounds checking, for a sequence that may
+   never end. Throw on out-of-bounds. Tests cover negatives, beyond-end, exact-end.
 7. **[T2] tree-sum** — Sum all numbers in a nested vector structure. This one is
    *naturally tree-recursive* and cannot be expressed with `recur` alone. The point: not
    every recursion can be flattened. Tests include a deeply nested structure.
-8. **[T3] count-occurrences** — Count occurrences of a target value in an arbitrarily
-   nested structure. Open. Combines tree recursion with the lessons from aspect 02.
+8. **[T3] count-occurrences** — Count occurrences of a target value in a structure that can be
+   100,000 levels deep. The student keeps the stack of unfinished branches, with
+   `loop`/`recur`.
 9. **[T3] my-flatten** — Implement `(my-flatten coll)`. Test against Clojure's built-in
    `flatten` for many inputs.
 10. **[T3] vending-machine** — Implement a vending-machine state transition function as
@@ -149,35 +156,38 @@ Clojure code is written.
 **Prerequisites:** Aspects 01, 02, 03.
 **Vocabulary introduced:** vectors, maps, sets, keywords, `assoc`, `dissoc`, `update`,
 `get`, `get-in`, `assoc-in`, `update-in`, destructuring (positional and associative),
-`select-keys`, `merge`.
+`contains?`, `for`, sets as functions.
 
 **Exercises:**
 
-1. **[T1] person-map** — Fill in a `def` to bind a map representing a person with `:name`,
-   `:age`, and `:email`.
-2. **[T1] assoc-update** — Fill in calls to `assoc` and `update` to modify a person map.
-3. **[T1] destructure-args** — Fill in destructured argument lists in two function
-   definitions.
-4. **[T2] point-2d-abstract** — Implement a 2D point as a vector `[x y]` with a
-   constructor `make-point`, selectors `point-x`, `point-y`, and a `distance` function.
-   The point: data abstraction barriers. Tests treat the point as opaque.
+1. **[T1] person-map** — Fill in a `def` to bind a map representing a person, and greet a person
+   who may have no name, without a conditional.
+2. **[T1] assoc-update** — Fill in calls to `assoc` and `update`, and write `move-key`: the key may
+   be missing, its value may be `nil`, and the two keys may be equal.
+3. **[T1] destructure-args** — The bodies are finished. Fill in only the argument lists, one of
+   them nested.
+4. **[T2] point-2d-abstract** — Implement a 2D point that isn't a collection, so that only a
+   function is left (SICP 2.1.3). The point: data abstraction barriers. Tests treat the
+   point as opaque.
 5. **[T2] rational-arithmetic** — SICP 2.1.1 rational number package. `make-rat`,
    `numer`, `denom`, `add-rat`, `mul-rat`, `equal-rat?`. Reduce to lowest terms.
-6. **[T2] deck-of-cards** — Model a 52-card deck as data. Implement `make-deck`,
-   `shuffle-deck`, `deal n`, `cards-of-suit`. Test for correctness, not for randomness.
+6. **[T2] deck-of-cards** — Model a 52-card deck as data. Implement `make-deck`, `deal`,
+   `cards-of-suit` and `missing-cards`, which returns a set.
 7. **[T2] nested-update** — Given a map of teams to maps of player names to stats, write
-   a function that increments a specific stat for a specific player. Use `update-in`.
+   `update-in` from scratch for a path of any length, and use it to count a stat that may
+   not be there yet.
 8. **[T3] binary-tree-of-data** — Implement an immutable binary search tree as nested
-   maps `{:value v :left t :right t}`. Functions: `insert`, `contains?`, `in-order-seq`.
-   No protocols, no records — just nested maps.
+   maps `{:value v :left t :right t}`. Functions: `bst-insert`, `bst-contains?`,
+   `bst-in-order`. No protocols, no records — just nested maps. A test checks that the new
+   tree shares the unchanged side with the old one.
 9. **[T3] interval-arithmetic** — SICP 2.1.4 interval arithmetic package. `make-interval`,
-   `add-interval`, `mul-interval`, `width`. Tests cover the gotchas SICP highlights
-   (subtraction, division by intervals containing zero).
+   `add-interval`, `mul-interval`, `div-interval`, `width`. Dividing by an interval that
+   contains zero must throw (SICP 2.10). No subtraction: Haskell 04/09 has it as new.
 10. **[T3] inventory-system** — Open data-modeling exercise. Given a description of a
     small store inventory (items, quantities, prices, suppliers), design the data shape
-    and implement operations: `add-stock`, `sell-item`, `low-stock-items`, `total-value`.
-    Test asserts on operation results, not data shape, so the student has freedom in
-    design.
+    and implement operations: `add-stock`, `sell-item`, `low-stock-items`,
+    `suppliers-to-call`, `total-value`. Test asserts on operation results, not data
+    shape, so the student has freedom in design.
 
 ---
 

@@ -23,4 +23,8 @@
     (is (= 1 (sut/power 1 1000))))
   (testing "negative base"
     (is (= -8 (sut/power -2 3)))
-    (is (= 16 (sut/power -2 4)))))
+    (is (= 16 (sut/power -2 4))))
+  (testing "negative powers"
+    (is (= 1/8 (sut/power 2 -3)))
+    (is (= 1/10 (sut/power 10 -1)))
+    (is (= -1/8 (sut/power -2 -3)))))

@@ -27,6 +27,16 @@
   (testing "positive fraction"
     (is (= 1 (sut/sign 0.001)))))
 
+(deftest plus-abs-test
+  (testing "b is positive"
+    (is (= 6 (sut/plus-abs 1 5))))
+  (testing "b is negative"
+    (is (= 6 (sut/plus-abs 1 -5))))
+  (testing "both are negative"
+    (is (= 1 (sut/plus-abs -3 -4))))
+  (testing "b is zero"
+    (is (= 2 (sut/plus-abs 2 0)))))
+
 (deftest clamp-test
   (testing "value within range"
     (is (= 5 (sut/clamp 5 0 10))))

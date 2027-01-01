@@ -2,10 +2,9 @@
 
 ## What you're learning
 
-SICP's interval arithmetic system (Section 2.1.4): representing uncertain
-quantities as intervals `[low, high]` and defining arithmetic operations over
-them. The gotchas SICP highlights — especially multiplication and
-division by intervals containing zero — are the real lesson.
+SICP's interval arithmetic system (Section 2.1.4): if you only know that a number is between
+2 and 3, and another one between 4 and 5, what do you know about their product? You write
+the same few functions as for rational numbers. Two of them are harder than they look.
 
 ## The problem
 
@@ -14,11 +13,15 @@ Implement an interval arithmetic package:
 - `make-interval`: constructs an interval from a lower and upper bound.
 - `lower-bound`: returns the lower bound.
 - `upper-bound`: returns the upper bound.
-- `add-interval`: adds two intervals.
-- `mul-interval`: multiplies two intervals (consider all four products of
-  endpoints and take the min/max).
-- `width`: returns `(upper - lower) / 2`.
-- `contains-zero?`: returns true if the interval spans zero.
+- `contains-zero?`: returns true if zero is in the interval. The bounds belong to it.
+- `width`: returns half the distance between the bounds.
+- `add-interval`, `mul-interval`, `div-interval`: return the smallest interval that holds
+  every result you can get from one number in the first interval and one in the second.
+
+Before you write `mul-interval`, work out `[-2, 3]` times `[-4, 5]` on paper.
+
+One of the three operations can't always give an interval. Then it must throw an exception:
+`(throw (ex-info "message" {}))`.
 
 ## The interface
 
@@ -26,10 +29,11 @@ Implement an interval arithmetic package:
 (defn make-interval [lo hi])
 (defn lower-bound [i])
 (defn upper-bound [i])
+(defn contains-zero? [i])
+(defn width [i])
 (defn add-interval [a b])
 (defn mul-interval [a b])
-(defn width [i])
-(defn contains-zero? [i])
+(defn div-interval [a b])
 ```
 
 ## Run the tests

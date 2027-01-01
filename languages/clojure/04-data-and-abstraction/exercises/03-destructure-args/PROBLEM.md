@@ -9,27 +9,26 @@ repetitive `(:key m)` calls you'd otherwise write.
 
 ## The problem
 
-Rewrite two functions to use destructuring in their argument lists:
+The bodies of two functions are finished, and use names that nobody has defined. Change
+only the argument lists:
 
-1. `full-name`: takes a person map and returns `"<first> <last>"`. Use
-   associative destructuring `{:keys [first last]}` to bind `:first` and
-   `:last` directly in the argument list.
-2. `midpoint`: takes two points (each a vector `[x y]`) and returns their
-   midpoint as a vector. Use sequential destructuring `[x1 y1]` and `[x2 y2]`
-   to bind the coordinates in the argument list.
+1. `full-name` takes a person map and returns `"<first> <last>"`.
+2. `midpoint` takes one line segment, `{:from [0 0] :to [2 4]}`, and returns the point in the
+   middle as a vector. It needs four names, and has one argument.
 
 ## The interface
 
 ```clojure
-(defn full-name [person])       ;; person has :first and :last keys
-(defn midpoint [p1 p2])         ;; p1, p2 are [x y] vectors; returns [mx my]
+(defn full-name [person])   ;; person has :first and :last keys
+(defn midpoint [segment])   ;; segment has :from and :to, both [x y]; returns [mx my]
 ```
 
 ## Hints
 
-- `{:keys [a b]}` destructures a map.
-- `[x y]` destructures a vector.
-- The midpoint of `[x1 y1]` and `[x2 y2]` is `[(/ (+ x1 x2) 2.0) (/ (+ y1 y2) 2.0)]`.
+- `(defn f [[a b]] ...)` takes one vector, and `a` and `b` are its elements.
+- `(defn f [{:keys [a b]}] ...)` takes one map, and `a` and `b` are the values under `:a` and
+  `:b`.
+- Search for: clojure nested destructuring.
 
 ## Run the tests
 

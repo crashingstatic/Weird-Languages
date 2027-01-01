@@ -24,7 +24,8 @@
       (is (= 4 (sut/denom r)))))
   (testing "zero numerator"
     (let [r (sut/make-rat 0 5)]
-      (is (= 0 (sut/numer r))))))
+      (is (= 0 (sut/numer r)))
+      (is (= 1 (sut/denom r))))))
 
 (deftest add-rat-test
   (testing "1/2 + 1/3 = 5/6"

@@ -2,10 +2,10 @@
 
 ## What you're learning
 
-`comp` composes functions: `(comp f g)` returns a new function that applies
-`g` first, then `f` to the result. `partial` fixes some arguments of a
-function. Together they let you build data-processing pipelines without
-naming intermediate results — a common Clojure idiom.
+`comp` composes functions: `((comp str inc) 4)` is `"5"`, because `comp` works from right
+to left. `partial` fixes the first arguments of a function: `((partial + 10) 4)` is `14`.
+With the two, you can build a whole pipeline without ever mentioning the data that will run
+through it.
 
 ## The problem
 
@@ -18,26 +18,32 @@ You're given a sequence of customer records (maps). Each customer has:
  :orders  [{:total 120} {:total 80}]}
 ```
 
-Implement `(active-order-total region customers)` that returns the sum of
-all order totals for active customers in the given region.
+Implement `(active-order-total region)`. It returns a *function*. That function takes the
+customers, and returns the sum of all order totals of the active customers in the region:
 
-You **must** use `comp` at least once in your solution. You may also use
-`filter`, `map`, `reduce`, `partial`, `mapcat`, or `apply` as needed.
+```clojure
+(def west-total (active-order-total "west"))
+(west-total customers)   ;; 300, for the customers in the test
+```
+
+Build it from `comp`, `partial`, and the functions you know.
 
 ## The interface
 
 ```clojure
-(defn active-order-total [region customers] ...)
-;; returns a number: the sum of :total across all orders
-;; for active customers in the specified region
+(defn active-order-total [region] ...)
+;; returns a function from a sequence of customers to a number
 ```
+
+## Constraints
+
+- No `fn`, no `#()`, no `let`, and no name for the customers. The test can't check that.
 
 ## Hints
 
-- Break the problem into stages: filter by region, filter by active, extract
-  orders, flatten, extract totals, sum.
-- `mapcat` is `(comp cat map)` — it maps a function that returns collections,
-  then concatenates the results.
+- A keyword is a function: `(:region customer)` looks up `:region` in a map.
+- `(mapcat f coll)` is for an `f` that returns collections. It joins the results into one
+  sequence.
 
 ## Run the tests
 

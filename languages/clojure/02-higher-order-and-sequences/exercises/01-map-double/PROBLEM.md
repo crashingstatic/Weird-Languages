@@ -8,25 +8,30 @@ that transforms each element. Here you use it for the first time.
 
 ## The problem
 
-Implement `(double-all xs)` that returns a sequence where every element of
-`xs` has been multiplied by 2.
+Fill in the blanks of two functions:
 
-Use the built-in `map` with an appropriate function. Do not use a loop or
-explicit recursion.
+- `(double-all xs)` returns a sequence where every element of `xs` is doubled.
+- `(deltas xs)` says how much each element differs from the one before it:
+  `(deltas [1 4 9 16])` is `(3 5 7)`.
+
+For `deltas`, you'd write a loop over `xs[i + 1] - xs[i]`. Here there's no `i`.
+
+Use the built-in `map`. Do not use a loop or explicit recursion.
 
 ## The interface
 
 ```clojure
 (defn double-all [xs] ...)  ;; returns a seq of each element doubled
+(defn deltas [xs] ...)      ;; returns a seq with one element less than xs
 ```
 
 ## Hints
 
 - `map` takes a function and a collection: `(map f coll)`.
 - You can pass a named function like `inc`, or an anonymous function like
-  `(fn [x] (* x 2))`, or the shorthand `#(* % 2)`.
-- `map` returns a lazy sequence, but the tests compare with `=` which
-  realizes it — you don't need to worry about laziness here.
+  `(fn [x] (+ x 10))`, or its shorthand, `#(+ % 10)`.
+- `map` also takes several collections, and calls the function with one element of each:
+  `(map * [1 2 3] [10 20 30])` is `(10 40 90)`. It stops at the end of the shortest.
 
 ## Run the tests
 

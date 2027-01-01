@@ -22,4 +22,6 @@
     (is (= '(1 2 3 4 5 6) (seq (sut/my-flatten [[1 2] [3 [4 5]] [6]])))))
   (testing "matches clojure.core/flatten"
     (let [input [1 [2 [3 [4 [5]]]] [6 7] [[8] 9] 10]]
-      (is (= (flatten input) (seq (sut/my-flatten input)))))))
+      (is (= (flatten input) (seq (sut/my-flatten input))))))
+  (testing "strings and nil are leaves"
+    (is (= '("ab" nil "c") (seq (sut/my-flatten ["ab" [nil ["c"]]]))))))

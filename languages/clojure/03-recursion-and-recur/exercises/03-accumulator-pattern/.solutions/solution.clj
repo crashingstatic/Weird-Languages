@@ -1,13 +1,13 @@
 (ns clojure-course.recursion-and-recur.ex-03-accumulator-pattern)
 
-;; Linear-iterative sum: the accumulator carries the partial sum
-;; forward. Each step adds i to acc and decrements i.
-;; Compare with the linear-recursive version:
-;;   (if (zero? n) 0 (+ n (sum-to-n (dec n))))
-;; which builds up n pending additions on the stack.
-(defn sum-to-n [n]
-  (loop [i   n
-         acc 0]
-    (if (zero? i)
+;; acc is always the number that the digits so far spell. One more digit moves them all
+;; one place to the left. This is Horner's method.
+;;
+;; The recursive version has to ask how many digits are left, to know whether the 4 in
+;; 402 is worth 4, 40 or 400. The accumulator never needs to know.
+(defn digits->number [digits]
+  (loop [remaining digits
+         acc       0]
+    (if (empty? remaining)
       acc
-      (recur (dec i) (+ acc i)))))
+      (recur (rest remaining) (+ (* 10 acc) (first remaining))))))

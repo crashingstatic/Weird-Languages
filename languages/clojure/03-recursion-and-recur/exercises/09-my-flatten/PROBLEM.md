@@ -2,9 +2,8 @@
 
 ## What you're learning
 
-Building a recursive function that transforms a tree structure into a flat
-sequence. This combines tree recursion with sequence construction and is a
-practical function you'll use frequently.
+Back to the plain recursion of exercise 07. It gave you a number for each branch, and numbers
+are easy to add. This time, each branch gives you a sequence.
 
 ## The problem
 

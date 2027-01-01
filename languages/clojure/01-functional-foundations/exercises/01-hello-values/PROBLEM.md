@@ -4,43 +4,49 @@
 
 In Clojure, `def` binds a name to a value in the current namespace. There are
 no variable declarations, no type annotations, no assignment operators — just
-a name and a value. This exercise gets you typing your first parentheses and
-seeing them evaluate.
+a name and a value. And everything you can write has a value, so the question is
+always the same: what does this evaluate to?
 
 ## The problem
 
-Define several named values using `def`:
+First, define two values and a function:
 
 - `pi` — the double `3.14159`
-- `e` — the double `2.71828`
 - `greeting` — the string `"Hello, Clojure!"`
-- `answer` — the integer `42`
-- `golden-ratio` — the double `1.6180339887`
+- `circle-area` — a function that takes a radius `r` and returns the area of the
+  circle
 
-Then define a function `circle-area` that takes a radius `r` and returns
-`pi * r * r`.
+Then be the evaluator. Work out the value of each of these, and write down the
+value, not the expression:
+
+| Name | What's its value? |
+|------|-------------------|
+| `value-1` | `(/ 7 2)` |
+| `value-2` | `(< 1 5 3)` |
+| `value-3` | `(* 2 (- 10 3 2))` |
+
+Do it before you try them out. Two of the three would surprise a C programmer.
 
 ## The interface
 
 ```clojure
 (def pi ___)
-(def e ___)
 (def greeting ___)
-(def answer ___)
-(def golden-ratio ___)
-
 (defn circle-area [r] ...)
-```
 
-The test will check that each name is bound to the correct value and that
-`circle-area` returns the right result for several inputs.
+(def value-1 ___)
+(def value-2 ___)
+(def value-3 ___)
+```
 
 ## Hints
 
 - `def` creates a global binding: `(def name value)`.
 - `defn` is shorthand for `def` + `fn`: `(defn name [args] body)`.
-- Arithmetic in Clojure is prefix: `(* 3 4)` returns `12`.
+- The function comes first, and then its arguments: `(* 3 4)` is `12`.
 - You can use `pi` inside `circle-area` — it's already defined in the same namespace.
+- Search for: clojure ratio.
+- To try an expression, run `clojure -M -e '(* 3 4)'` in a terminal.
 
 ## Run the tests
 

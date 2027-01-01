@@ -18,3 +18,11 @@
     (is (= '(-2 0 4) (sut/evens-only [-2 -1 0 3 4]))))
   (testing "single even"
     (is (= '(42) (sut/evens-only [42])))))
+
+(deftest truthy-only-test
+  (testing "nil and false go"
+    (is (= '(1 :a) (sut/truthy-only [1 nil :a false]))))
+  (testing "0, an empty string and an empty vector"
+    (is (= '(0 "" []) (sut/truthy-only [0 "" []]))))
+  (testing "nothing is left"
+    (is (= () (sut/truthy-only [nil false])))))

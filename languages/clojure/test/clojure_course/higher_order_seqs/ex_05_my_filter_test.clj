@@ -19,4 +19,8 @@
   (testing "with string predicate"
     (is (= '("ab" "abc") (sut/my-filter #(> (count %) 1) ["a" "ab" "abc"]))))
   (testing "preserves order"
-    (is (= '(1 3 5 7 9) (sut/my-filter odd? (range 10))))))
+    (is (= '(1 3 5 7 9) (sut/my-filter odd? (range 10)))))
+  (testing "nil can be kept too"
+    (is (= '(nil nil) (sut/my-filter nil? [1 nil 2 nil]))))
+  (testing "the predicate may return something other than true"
+    (is (= '(1 2) (sut/my-filter identity [1 nil 2])))))

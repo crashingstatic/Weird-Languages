@@ -2,11 +2,9 @@
 
 ## What you're learning
 
-Clojure's `comp` composes a fixed number of functions. What if you have a
-*sequence* of functions and you want to compose them all? You need a function
-that takes a collection of one-argument functions and returns their
-right-to-left composition. This is `reduce` applied to function composition
-itself — functions as data.
+Clojure's `comp` takes its functions as separate arguments, and you need to know them when
+you write the call. What if you have a *sequence* of functions, and it's only known at run
+time?
 
 ## The problem
 

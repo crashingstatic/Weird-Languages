@@ -17,6 +17,10 @@
   [inv threshold]
   #{}) ;; TODO: implement
 
+(defn suppliers-to-call
+  [inv threshold]
+  {}) ;; TODO: implement
+
 (defn total-value
   [inv]
   0) ;; TODO: implement

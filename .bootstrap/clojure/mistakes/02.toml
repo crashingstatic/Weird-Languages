@@ -1,0 +1,89 @@
+[[mistake]]
+exercise = "01"
+why = "the differences have the wrong sign"
+old = "(map - (rest xs) xs)"
+new = "(map - xs (rest xs))"
+
+[[mistake]]
+exercise = "02"
+why = "drops nil, and keeps false"
+old = "(filter identity xs)"
+new = "(filter some? xs)"
+
+[[mistake]]
+exercise = "03"
+why = "counts with the element, and not with the result so far"
+old = "(fn [n _] (inc n))"
+new = "(fn [_ n] (inc n))"
+
+[[mistake]]
+exercise = "04"
+why = "stops at the first nil"
+old = "(empty? coll)"
+new = "(nil? (first coll))"
+
+[[mistake]]
+exercise = "05"
+why = "collects in a list, which reverses the order"
+old = '''          []
+          coll'''
+new = '''          ()
+          coll'''
+
+[[mistake]]
+exercise = "05"
+why = "only true counts as true"
+old = "(if (pred x)"
+new = "(if (true? (pred x))"
+
+[[mistake]]
+exercise = "06"
+why = "gives f its arguments the wrong way around"
+old = "(f init (first coll))"
+new = "(f (first coll) init)"
+
+[[mistake]]
+exercise = "06"
+why = "without an init, the first element counts twice"
+old = "(my-reduce f (first coll) (rest coll))"
+new = "(my-reduce f (first coll) coll)"
+
+[[mistake]]
+exercise = "07"
+why = "forgets that customers can be inactive"
+old = "(partial filter :active)"
+new = "identity"
+
+[[mistake]]
+exercise = "07"
+why = "the steps are in reading order, and comp goes from right to left"
+old = '''(comp (partial reduce + 0)
+        (partial map :total)
+        (partial mapcat :orders)
+        (partial filter :active)
+        (partial filter (comp (partial = region) :region)))'''
+new = '''(comp (partial filter (comp (partial = region) :region))
+        (partial filter :active)
+        (partial mapcat :orders)
+        (partial map :total)
+        (partial reduce + 0))'''
+
+[[mistake]]
+exercise = "08"
+why = "the first time, there's nothing to add 1 to"
+old = "(fnil inc 0)"
+new = "inc"
+
+[[mistake]]
+exercise = "09"
+why = "runs the functions from left to right"
+old = "(composed (f x))"
+new = "(f (composed x))"
+
+[[mistake]]
+exercise = "10"
+why = "the initial value is in the result"
+old = '''  (rest
+    (reductions'''
+new = '''  (seq
+    (reductions'''

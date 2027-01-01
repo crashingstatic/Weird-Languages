@@ -5,25 +5,23 @@
 
 (use-fixtures :each (timeout-after 10000))
 
-(defn- close? [a b]
-  (< (Math/abs (- (double a) (double b))) 1e-6))
+(deftest hms-test
+  (testing "less than a minute"
+    (is (= [0 0 59] (sut/hms 59))))
+  (testing "a whole minute"
+    (is (= [0 1 0] (sut/hms 60))))
+  (testing "one of each"
+    (is (= [1 1 1] (sut/hms 3661))))
+  (testing "minutes stay below 60"
+    (is (= [2 0 0] (sut/hms 7200)))
+    (is (= [1 59 59] (sut/hms 7199))))
+  (testing "nothing"
+    (is (= [0 0 0] (sut/hms 0)))))
 
-(deftest circle-area-test
-  (testing "unit circle"
-    (is (close? 3.14159 (sut/circle-area 1))))
-  (testing "radius 0"
-    (is (close? 0.0 (sut/circle-area 0))))
-  (testing "radius 5"
-    (is (close? 78.53975 (sut/circle-area 5))))
-  (testing "radius 2.5"
-    (is (close? 19.6349375 (sut/circle-area 2.5)))))
-
-(deftest cylinder-volume-test
-  (testing "unit cylinder"
-    (is (close? 3.14159 (sut/cylinder-volume 1 1))))
-  (testing "radius 2, height 3"
-    (is (close? 37.69908 (sut/cylinder-volume 2 3))))
-  (testing "zero height"
-    (is (close? 0.0 (sut/cylinder-volume 5 0))))
-  (testing "zero radius"
-    (is (close? 0.0 (sut/cylinder-volume 0 10)))))
+(deftest what-f-returns-test
+  (testing "the value of the expression"
+    (is (= (let [x 1
+                 f (fn [] x)
+                 x 2]
+             (f))
+           sut/what-f-returns))))

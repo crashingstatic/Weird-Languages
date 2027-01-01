@@ -1,15 +1,16 @@
 (ns clojure-course.data-and-abstraction.ex-02-assoc-update)
 
-(def ^:private ___ nil)
+(def ^:private ___ nil) ;; placeholder — do not modify this line
 
-;; TASK: Use assoc to return a new map with :name set to new-name.
+;; TASK: Return a new map with :name set to new-name.
 (defn set-name [person new-name]
   ___)
 
-;; TASK: Use update to return a new map with :age incremented.
+;; TASK: Return a new map where the person is one year older.
 (defn birthday [person]
   ___)
 
-;; TASK: Use assoc to return a new map with :email set to new-email.
-(defn update-email [person new-email]
+;; TASK: Return a new map where the value under `from` is under `to` instead.
+;; If `from` isn't in the map, the map stays the same.
+(defn move-key [m from to]
   ___)

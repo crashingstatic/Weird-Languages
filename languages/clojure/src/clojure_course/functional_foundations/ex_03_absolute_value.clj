@@ -1,28 +1,27 @@
 (ns clojure-course.functional-foundations.ex-03-absolute-value)
 
-;; Replace every `___` with the correct expression.
+;; Replace every `___`.
 
 (def ^:private ___ nil) ;; placeholder — do not modify this line
 
+;; This one is finished. It shows `cond`, which takes the first test that holds.
+(defn sign [n]
+  (cond
+    (neg? n)  -1
+    (zero? n) 0
+    :else     1))
+
 ;; TASK: Return the absolute value of `n`.
-;; Fill in the condition and the then-branch.
 (defn my-abs [n]
-  (if (___  n)
+  (if (___ n)
     ___
     n))
 
-;; TASK: Return -1 if n is negative, 0 if zero, 1 if positive.
-;; Fill in each result expression.
-(defn sign [n]
-  (cond
-    (neg? n)  ___
-    (zero? n) ___
-    :else     ___))
+;; TASK: Return a + |b|, without working out |b|.
+;; The blank is where the function goes.
+(defn plus-abs [a b]
+  (___ a b))
 
-;; TASK: Clamp `n` to the range [lo, hi].
-;; If n < lo, return lo. If n > hi, return hi. Otherwise return n.
+;; TASK: Limit `n` to the range [lo, hi], without `if` or `cond`.
 (defn clamp [n lo hi]
-  (cond
-    (< n lo) ___
-    (> n hi) ___
-    :else    ___))
+  ___)

@@ -5,6 +5,15 @@ metaprogramming through Clojure — a modern Lisp on the JVM. The pedagogical
 sequence is aligned with SICP (*Structure and Interpretation of Computer
 Programs*), adapted for idiomatic Clojure rather than Scheme.
 
+**It's the first of four modules, and the others build on it.** Haskell, Prolog and Erlang take
+it for granted that you can work with functions, recursion and data that never changes. And much
+of what you build here comes back there: the interpreter, the transactions, the query
+engine from the capstone.
+
+**These are puzzles.** `PROBLEM.md` shows the notation that you need, and doesn't explain the
+idea. Finding it is the exercise. Looking things up is part of that, and most exercises say
+what to search for.
+
 By the end of the module you will have built a working interpreter for a tiny
 Lisp (aspect 08) and a mini-Datalog query engine (capstone). You will think
 about programs as expressions that produce values rather than statements that
@@ -146,7 +155,10 @@ whenever you're stuck — the dot is a gentle nudge, not a lock.
 
 ## Where to go next
 
-*After* completing the capstone (not before):
+The next module is Haskell, and it builds on this one. There, a function can't have a side effect
+without saying so in its type, and many of your exercises from here come back looking different.
+
+If you'd like to stay with Clojure for a while, look at these *after* the capstone:
 
 **Libraries and ecosystems:**
 - **core.async** — CSP-style channels and go blocks for async programming

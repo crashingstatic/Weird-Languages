@@ -11,22 +11,26 @@ is how you "change" immutable data — you don't; you make a new version.
 Given a person map `{:name "Alice" :age 30 :email "alice@example.com"}`:
 
 1. `set-name`: return a new map with `:name` set to a given string.
-2. `birthday`: return a new map with `:age` incremented by 1.
-3. `update-email`: return a new map with `:email` set to a given string.
+2. `birthday`: return a new map where the person is one year older.
+
+And for any map:
+
+3. `move-key`: `(move-key {:a 1 :b 2} :a :c)` is `{:c 1 :b 2}`. If the first key isn't in the
+   map, the map stays the same. The value can be anything, and the two keys can be equal.
 
 ## The interface
 
 ```clojure
-(defn set-name [person new-name])     ;; returns person with :name replaced
-(defn birthday [person])              ;; returns person with :age incremented
-(defn update-email [person new-email]) ;; returns person with :email replaced
+(defn set-name [person new-name]) ;; returns person with :name replaced
+(defn birthday [person])          ;; returns person with :age one higher
+(defn move-key [m from to])       ;; returns m with the value of `from` under `to`
 ```
 
 ## Hints
 
-- `(assoc m :key val)` returns a new map with `:key` set to `val`.
-- `(update m :key f)` returns a new map with `:key` transformed by `f`.
-- `inc` increments a number by 1.
+- `(assoc {:a 1} :b 2)` is `{:a 1 :b 2}`.
+- `(update {:a 1} :a - 5)` is `{:a -4}`.
+- Search for: clojure dissoc, contains?.
 
 ## Run the tests
 

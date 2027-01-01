@@ -2,10 +2,9 @@
 
 ## What you're learning
 
-`reduce` is the most general of the three core sequence operations. Unlike
-`map` and `filter`, which always produce a collection, `reduce` can produce
-any value — a number, a string, a map, another collection. Building it
-yourself shows you why: the accumulator can be anything.
+`reduce` is the most general of the three core sequence operations. You've just built
+`filter` from it, and `map` would work as well. Now build `reduce` itself, from nothing but
+recursion.
 
 ## The problem
 
@@ -33,9 +32,6 @@ Do not use the built-in `reduce`, `reductions`, or `transduce`.
 
 ## Hints
 
-- The three-arity version recurs: apply `f` to the accumulator and the first
-  element, then recur with the result as the new accumulator and the rest of
-  the collection.
 - The two-arity version can delegate to the three-arity version once you
   figure out the init and the remaining collection.
 

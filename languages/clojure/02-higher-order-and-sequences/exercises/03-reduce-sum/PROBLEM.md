@@ -9,22 +9,25 @@ operation — both `map` and `filter` can be expressed in terms of `reduce`.
 
 ## The problem
 
-Implement `(sum-all xs)` that returns the sum of all numbers in `xs`.
+Fill in the blanks of two functions:
 
-Use `reduce` with `+` and an appropriate initial value. Do not use a loop or
-explicit recursion.
+- `(sum-all xs)` returns the sum of all numbers in `xs`.
+- `(count-all xs)` returns the number of elements in `xs`, whatever they are.
+
+Use `reduce`. Do not use `count`, a loop or explicit recursion.
 
 ## The interface
 
 ```clojure
-(defn sum-all [xs] ...)  ;; returns the sum of all elements
+(defn sum-all [xs] ...)    ;; returns the sum of all elements
+(defn count-all [xs] ...)  ;; returns the number of elements
 ```
 
 ## Hints
 
 - `reduce` with an initial value: `(reduce f init coll)`.
-- The initial value for addition is `0`.
-- What does `(reduce + 0 [])` return?
+- `f` gets two arguments. To see which is which, try
+  `(reduce (fn [a b] (str "(" a " " b ")")) "start" [1 2 3])`.
 
 ## Run the tests
 

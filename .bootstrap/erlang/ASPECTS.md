@@ -140,7 +140,7 @@ Students have done the other three, and `PROBLEM.md` relies on it. `../COURSE_MA
 |---------|-------|------|----------|----------|
 | A value may be missing | The type makes every caller deal with it | Expected absence is an answer, and anything else is a crash | 01/05 | Haskell 02/05 |
 | A connection's states | Impossible states don't compile | Impossible states crash where they appear | 01/08 | Haskell 02/04 |
-| Change shared state with a function | `swap!` may run your function several times | Its owner runs it once | 02/05 | Clojure 06/01 |
+| Change shared state with a function | `swap!` may run your function several times | Its owner runs it once | 02/05 | Clojure 06/07 |
 | A transfer between two accounts | One transaction over both | No moment when both are locked, and none when both are sure | 03/09 | Clojure 06/06, Haskell 08/06 |
 | Find the bug that takes three steps | Random calls to an interface | The same, but the process is gone, because the core never needed one | 05/08 | Haskell 05/08 |
 | Is this system right? | *Every* small case | A kill at *every* step | 06/10 | Prolog 08/09 |

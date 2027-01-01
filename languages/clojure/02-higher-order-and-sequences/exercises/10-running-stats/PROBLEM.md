@@ -2,10 +2,9 @@
 
 ## What you're learning
 
-`reductions` is the "scan" operation — like `reduce`, but it returns
-the sequence of all intermediate accumulator values, not just the final one.
-This exercise combines everything from the aspect: higher-order functions,
-sequence operations, and building derived data from a stream of inputs.
+`reduce` gives you the last result, and throws away every one on the way there. Here
+they're what you want. This exercise combines everything from the aspect: higher-order
+functions, sequence operations, and results that are collections.
 
 ## The problem
 
