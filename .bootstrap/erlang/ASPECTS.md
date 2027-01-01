@@ -1,0 +1,579 @@
+# Erlang Aspects
+
+**Status: draft, waiting for review. Nothing in `languages/erlang/` exists yet.**
+
+This is the brief for the Erlang module: what it teaches, why Erlang, and 80 exercises in order.
+Claims marked ✔ were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` for the
+exercises and `platform.erl` for the rest. Everything else is still only an idea.
+
+---
+
+## What this module is for
+
+### What makes Erlang worth learning
+
+In every language you've used, the parts of a program share their memory and their fate. If one
+part gets into a state that nobody planned for, it can spoil the others or take them all down. So
+you defend every line: check, catch, log, go on.
+
+Erlang starts from the other end. **It assumes that your program has bugs that you don't know
+about, and asks what happens next.** A program is thousands of small processes that share nothing.
+When something makes no sense, a process dies on the spot, and another one, whose state is still
+clean, is told about it and decides what to do. You write the normal case, and you write the
+recovery once, somewhere else.
+
+That's what the module should leave behind, in any language: asking "who notices when this dies,
+and what do they still know?"
+
+### The paradigm
+
+**Haskell declares what values *are*. Prolog declares what relations *hold*. Erlang declares who
+is *responsible*.** Haskell tries to prove that a failure can't happen. Erlang expects it, and
+makes it survivable. Take one line that reads a setting:
+
+| | What you write | What happens if the setting is broken |
+|---|---|---|
+| Java, C++ | `try`, `catch`, log, a default value | The program goes on, with a value that nobody chose |
+| Haskell | `Either Problem Setting` | The compiler makes every caller deal with it |
+| Erlang | `{ok, Setting} = read(Name)` | This process dies, and its supervisor starts a clean one |
+
+Three ideas carry this, and each depends on the others:
+
+| Idea | What it means | What it makes possible |
+|------|---------------|------------------------|
+| **Isolation** | A process has its own memory and its own turn on the CPU. Nothing is shared, so nothing can be left half-changed for others to find. | One part can crash or loop forever, and the rest doesn't notice. You can stop any code from outside, at any point. |
+| **Messages** | The only way to affect a process is to send it a copy of something. It decides what to read, and when. | State has exactly one owner, so there are no locks. A conversation is written top to bottom, like a script. |
+| **Failure is a message** | If a process dies, whoever watches it gets a message that says why. | Recovery is a separate program with a clean state. Systems repair themselves, and nobody has to foresee the bug. |
+
+The price is that nothing is certain between processes. An answer may be late, or never come, and
+a mailbox can grow without a limit. The module spends as much time on that as on the elegant part.
+
+### What is much easier here
+
+Every aspect has at least one exercise marked **[payoff]**. Its `PROBLEM.md` first shows what the
+problem costs in a language the student knows, then asks for the Erlang version.
+
+| Problem | Why it is hard elsewhere | What makes it easy here | Exercise |
+|---------|--------------------------|-------------------------|----------|
+| Undo half a batch when one step fails | Rollback code, or a transaction manager | Data never changes, so the old state is still there | 01/06, 05/05 |
+| Talk to 100,000 clients at once | Callbacks, or a hand-made state machine for each | A process each. Starting 100,000 took 0.2 seconds, and 2.7 KB each ✔ | 02/07, 03/10 |
+| Stop code that you didn't write | Threads can't be killed safely, and a loop never checks a flag | Kill it from outside. Nothing it touched is shared. | 04/06, 04/10 |
+| Free a lock when its holder is gone | Timeouts and leases, because `finally` doesn't run if you're killed | The lock watches its holder | 04/05 |
+| Survive a bug that you don't know about | Catch everything, and hope that the state is still right | Die, and start again from a state that was right | 04/04, 06/10 |
+| Handle events that come too early | Buffers, flags and replays | Leave them in the mailbox until you want them | 03/01, 05/07 |
+| Find the sick part of a running system | Add logging, deploy, and wait for it to happen again | Ask any process what it's doing, and trace any function | 07/06, 07/08 |
+| Change a program while it runs | Drain, restart, reconnect everyone | Load the new code, and hand it the old state | 07/07 |
+| Cut a binary message into fields | Shifts, masks and byte order | The header's diagram is the pattern | 01/03, 01/08 |
+
+### What is unique to Erlang, and what isn't
+
+The audience may know Go, and Java has virtual threads, so lessons must not oversell.
+
+- **Not unique:** cheap concurrency, channels, pattern matching and immutable data. Go has the
+  first two. They're taught because the rest needs them.
+- **Unique among the languages this audience is likely to know:** nothing is shared, so any piece
+  can be killed at any time. Death is a message that says why. Reading a mailbox out of order is
+  part of the language. Supervision, tracing and live code changes come with the platform. Elixir
+  has all of this too, since it runs on the same one.
+
+A goroutine shares its memory with the others, can't be stopped from outside, and takes the whole
+program down if it panics and nobody recovers. That's why this module isn't about Go.
+
+### What Erlang is worse at
+
+Say this plainly in the module. Nothing checks types before you run it, so a misspelled atom is
+simply another atom. Number crunching is slow. A mailbox has no limit (07/04), and two processes
+that wait for each other still wait forever (03/09). Messages are copied, which costs time if
+they're large. And **processes protect you from bugs, not from attackers**: any process can kill
+any other, a connected machine can run anything on yours (08/08), and creating too many atoms ends
+the whole system at once. ✔
+
+### Making the old way fail
+
+As in the Prolog module, this is the most important rule. Someone with the habit of threads, flags
+and `try`/`catch` can write all of that in Erlang, watch it work, and miss everything above.
+
+So the tests must refuse it. **For every T2 and T3 exercise, a good solution in the style the
+student already knows must pass the ordinary test and fail another.** In Prolog, the test asked a
+question in a new direction. Here, **the test does something to the program**: it kills a process
+halfway through, lets two clients meet at the worst moment, answers too late, or sends 50,000 jobs
+at once. The tables below name the habit and what the test does.
+
+I wrote both versions of 26 exercises, and ran the same test on each. All 26 new versions pass,
+and all 26 old ones answer the ordinary question and fail the other. ✔ Those rows are marked. For
+two more (05/09 and 07/08), I only checked that the old way fails. The other 28 of the 56 rows are
+untested, so expect some of them to change. Exercises 01–03 of each aspect only teach notation,
+and have no row.
+
+---
+
+## How it fits with the other modules
+
+Any module can be done first, so nothing here assumes the others.
+
+- **SICP.** Chapter 3 is about state and time, and its section 3.4 ends where this module gets
+  going: several things happen at once, and nobody agrees on the order. Aspects 04, 06 and 07 have
+  no counterpart there. SICP never asks what happens if a part breaks.
+- **Prolog.** Erlang was first written in Prolog, and it shows: atoms, variables with a capital
+  letter, clauses, and a dot at the end. But `=` fills holes only on its left side, and there's no
+  way back to another choice. Whoever comes from Prolog can read Erlang, and has to unlearn the
+  search.
+- **Clojure and Haskell.** Both have shared state that's safe, with atoms and transactions. Here,
+  nothing is shared. Seven exercises marked **[contrast]** show what that changes. `PROBLEM.md`
+  shows the other answer in a few lines, explained for people who haven't done that module, and
+  ends with one question to think about.
+
+| Problem | There | Here | Exercise | There in |
+|---------|-------|------|----------|----------|
+| A value may be missing | The type makes every caller deal with it | Expected absence is an answer, and anything else is a crash | 01/05 | Haskell 02/05 |
+| A connection's states | Impossible states don't compile | Impossible states crash where they appear | 01/07 | Haskell 02/04 |
+| Change shared state with a function | `swap!` may run your function several times | Its owner runs it once | 02/05 | Clojure 06/01 |
+| A transfer between two accounts | One transaction over both | No moment when both are locked, and none when both are sure | 03/09 | Clojure 06/06, Haskell 08/06 |
+| Find the bug that takes three steps | Random calls to an interface | The same, but the process is gone, because the core never needed one | 05/08 | Haskell 05/08 |
+| Is this system right? | *Every* small case | A kill at *every* step | 06/10 | Prolog 08/09 |
+| Combine two results in any order | A law about a type | The only way for two halves of a network to agree | 08/07 | Haskell 05/03 |
+
+- **Capstones.** Clojure's finds bad patterns in code (the idea behind CodeQL), Haskell's finds
+  inputs by reasoning (KLEE and angr), and Prolog's finds flaws in a design. This one finds
+  crashes by trying, without a pause and on several machines: the idea behind AFL and ClusterFuzz.
+
+---
+
+## How the exercises build on each other
+
+Two threads run through the module. One is a small **relay**, a chat server with its own binary
+protocol. The other is the machinery to **break** such programs, which becomes the capstone.
+
+```
+01 Frames ──► 03 Conversation ──► 05 Relay ──► 06 Kill everything ──► 08 Spare machine
+                                     │                │                     │
+01 Luck, smaller crash ──┐           ▼                ▼                     ▼
+04 Same bug, cage ───────┼─────► 07 Watch, pool, recorder ───────────► CAPSTONE
+02 Are we done ──────────┘           ▲                                      ▲
+03 Clock ─────────────────► 06 Supervisor, log ─────────────────────────────┘
+```
+
+| Core piece | Built in | Used by |
+|------------|----------|---------|
+| `frames`: read and write messages, in pieces of any size | 01/08 | 03/10, 05/10, 06/09, 08 |
+| `luck`, `shrink`: repeatable random changes, smaller crashes | 01/09–10 | 05/08, 07/10, 08/09, capstone |
+| `crawl`: work that creates more work | 02/10 | 07/09, capstone |
+| `clock`: time that the test controls | 03/06 | 03/07, 06, 07/05, 08 |
+| `same_bug`, `cage` | 04/09–10 | 06/08, 07, capstone |
+| `relay` | 05/10 | 06/10, 07/06–07, 08/10 |
+| `log`: state that survives a kill at any byte | 06/09 | 08/10, capstone |
+| `monkey`: kill everything once | 06/10 | 08/09, capstone |
+| `reached`, `pool` | 07/08–09 | capstone |
+
+The three rules from the other modules apply here too: core pieces come late in each aspect, later
+exercises use the student's own code, and `--use-solutions` swaps in the reference versions.
+
+---
+
+## Aspect 01 — Say What You Expect
+
+**SICP:** 1.1.6, 1.2.1, 2.2, 2.3.4
+**Big idea:** `=` is a claim that two things match. If it's false, the program stops right there,
+with the evidence. Say what you expect, and nothing about the rest.
+**Why it matters:** "Let it crash" begins here. A crash at the first wrong value is useful. A
+crash three functions later, or a made-up default, isn't.
+**Prerequisites:** None.
+**Vocabulary:** atom, tuple, `{ok, V}`, pattern, clause, guard, `badmatch`, `function_clause`,
+tail call, binary, segment, map, fun, `try`.
+
+1. **[T1] equals-is-a-claim** — Fill in patterns. Then make a false claim, and read what the crash
+   says.
+2. **[T1] one-clause-per-case** — Fill in the heads for three kinds of events. Order matters.
+3. **[T1] bits-in-a-pattern** — Fill in the sizes: 4 bits, 12 bits, a length, and that many bytes.
+4. **[T2] nobody-planned-for-this** — The balance after a list of deposits and withdrawals. The
+   student decides nothing about other entries, and that's the solution.
+5. **[T2] missing-or-broken [contrast]** — A name that isn't in the table is an answer. A table
+   that's damaged is not. Keep the two apart.
+6. **[T2] all-or-nothing [payoff]** — Apply a batch of changes. If one of them crashes, the caller
+   still has the old state, although nobody wrote any code for that.
+7. **[T2] states-not-flags [contrast]** — A connection as `step(State, Event)`, with one clause
+   for each thing that can happen.
+8. **[T3] frames [core] [payoff]** — Write messages with a length in front, and read them back
+   from pieces that were cut anywhere.
+9. **[T3] repeatable-luck [core]** — Change random bytes of an input, with the randomness as an
+   argument. Run 17 must be the same today, tomorrow, and without the 16 before it.
+10. **[T3] smaller-crash [core]** — Given an input that crashes a function, find a smaller one.
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | A default branch that skips or logs | Adds an entry that nobody planned for. It must stop, and say which |
+| 05 | Catch everything, and return "not found" | Breaks the table itself |
+| 06 | Change a table in place | Lets the second change crash, and looks at the first ✔ |
+| 07 | `connected`, `ready` and `closing` as flags | Sends data before the greeting |
+| 08 | One read is one message | Sends one byte at a time ✔ |
+| 09 | Seed the generator once, at the start | Asks for run 17 alone ✔ |
+| 10 | Keep any smaller input that crashes | Checks that it's still the same crash ✔ |
+
+---
+
+## Aspect 02 — Processes That Remember
+
+**SICP:** 3.1, 3.4, 3.5.2
+**Big idea:** State is an argument of a function that never returns. It belongs to one process,
+and everybody else has to ask.
+**Why it matters:** This replaces locks. There's no moment at which others can see a half-made
+change.
+**Prerequisites:** Aspect 01.
+**Vocabulary:** process, pid, `spawn`, `!`, mailbox, `receive`, `self()`, owner, reply.
+
+1. **[T1] say-it-to-someone** — Fill in a send and a `receive`.
+2. **[T1] a-loop-that-remembers** — A counter: fill in what the loop calls itself with.
+3. **[T1] ask-and-answer** — The question must say who's asking.
+4. **[T2] one-owner [payoff]** — An account that never goes below zero, with many clients.
+5. **[T2] send-the-change [contrast]** — Don't fetch the value, change it and send it back. Send
+   the *function*.
+6. **[T2] answer-later** — One question takes long. Whoever answers doesn't have to be whoever was
+   asked.
+7. **[T2] process-per-thing [payoff]** — 1,000 small games, each with its own rules. One of them
+   never finishes its move.
+8. **[T3] make-them-wait** — A queue with room for a few items. To make someone wait, you just
+   don't answer yet.
+9. **[T3] primes-on-demand** — A chain in which each process knows one prime, and passes on what
+   it can't divide (SICP 3.5.2).
+10. **[T3] are-we-done [core]** — Workers take jobs, and each job can create more. When is it
+    over?
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | `get`, check, `set` | Lets two clients read before either writes ✔ |
+| 05 | Compare and swap, and try again | Counts how often your function ran: 3 times for 2 changes ✔ |
+| 06 | Work it out, then take the next question | Asks a quick question during the slow one ✔ |
+| 07 | One loop over a table of games | Lets one of the games run forever ✔ |
+| 08 | Answer "full", and let the client try again | Counts the messages while someone waits: 51 instead of 1 ✔ |
+| 09 | Mark the multiples in an array up to a limit | Asks for the next one, without a limit |
+| 10 | Finished means that the list is empty | Uses jobs that only end if three are worked on at once ✔ |
+
+---
+
+## Aspect 03 — Waiting for the Right Message
+
+**SICP:** 3.4.1, 3.4.2
+**Big idea:** A mailbox isn't a queue that you have to work through. You say what you're waiting
+for, and everything else stays where it is.
+**Why it matters:** That's what makes a conversation readable from top to bottom. It's also where
+time enters, and with it answers that are late, endless or never come.
+**Prerequisites:** Aspect 02.
+**Vocabulary:** selective receive, `make_ref`, `after`, deadline, deadlock, clock.
+
+1. **[T1] pick-what-you-need** — Three messages arrive in the wrong order. Fill in patterns that
+   read them in the right one.
+2. **[T1] only-so-long** — Fill in `after`, and `after 0`.
+3. **[T1] whose-answer** — Fill in a reference, so that an answer finds its question.
+4. **[T2] all-at-once** — Ask ten processes, and return the answers in the order of the questions.
+5. **[T2] late-answer** — You gave up waiting. Then the answer comes, just when you've asked
+   something else.
+6. **[T2] an-hour-in-a-millisecond [core]** — Write a clock: a process that others ask to be woken
+   up. Then a test can send an hour.
+7. **[T2] whole-deadline [payoff]** — Read a request within 10 seconds. Explains Slowloris, an
+   attack that blocks web servers by sending one byte at a time. *Uses 06.*
+8. **[T3] urgent-first** — Stop now, even if 10,000 jobs came first.
+9. **[T3] two-transfers-meet [contrast]** — Alice pays Bob while Bob pays Alice (SICP 3.4.2).
+10. **[T3] conversation [core] [payoff]** — The relay's greeting: name, question, answer, welcome.
+    One process for each client, and the code reads like the script. *Uses 01/08.*
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | Ask one after the other | Uses questions that wait for each other |
+| 05 | Take the next answer that comes | Lets the old answer arrive first ✔ |
+| 06 | `sleep`, and the real clock | Asks what happens after an hour, with a limit of 5 seconds |
+| 07 | A timeout for each read | Sends a byte just before each timeout ✔ |
+| 08 | Take messages in order | Sends `stop` behind 10,000 jobs: all of them still run ✔ |
+| 09 | Each account calls the other | Starts both at the same moment ✔ |
+| 10 | One loop with a table of clients and their states | Lets one client's answer depend on a slow helper |
+
+---
+
+## Aspect 04 — Let It Crash
+
+**SICP:** none
+**Big idea:** If something impossible happened, you don't know what else is wrong. So don't go on.
+Die, and let someone decide who still has a clean state.
+**Why it matters:** This is what Erlang is known for, and it's hard to believe until you've seen
+it work.
+**Prerequisites:** Aspects 01–03.
+**Vocabulary:** exit reason, `monitor`, `'DOWN'`, `link`, exit signal, `trap_exit`, `kill`,
+orphan, stack trace.
+
+1. **[T1] watch-someone-die** — Fill in `monitor`, and read the reason.
+2. **[T1] die-together** — Fill in `link`.
+3. **[T1] do-it-over-there** — Run a function in its own process, and get its result or its
+   reason.
+4. **[T2] clean-state** — A server was told something odd. It only notices later, and then every
+   time. Write a keeper that starts a new one.
+5. **[T2] lock-holder-dies [payoff]** — A lock that frees itself when its holder is gone, for
+   whatever reason.
+6. **[T2] stop-anything [payoff]** — Run a function for at most 50 milliseconds, whatever it does.
+7. **[T2] everyone-goes** — Ten processes work on parts of one answer. If one fails, or if the
+   caller dies, nobody keeps working.
+8. **[T3] first-good-answer** — Ask three mirrors. One crashes, one hangs, and one is slow.
+9. **[T3] same-bug [core]** — Sort 1,000 crashes into the bugs that caused them, with what the
+   stack traces have in common.
+10. **[T3] cage [core] [payoff]** — Run anything with limits on time and memory, and say how it
+    ended. Leave nothing behind, including what it started itself. *Uses 06.*
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | Catch the error, and carry on | Asks again, after the cause is long gone ✔ |
+| 05 | Unlock in `after`, which is Erlang's `finally` | Kills the holder ✔ |
+| 06 | Stop waiting, and leave it running | Looks whether it's still there ✔ |
+| 07 | Collect the results, and return an error | Looks for the other nine ✔ |
+| 08 | Try one after the other | Puts the one that hangs first |
+| 09 | Compare the error messages | Has one bug with many messages, and two bugs with the same one ✔ |
+| 10 | Kill the process that runs too long | Looks for its grandchildren ✔ |
+
+---
+
+## Aspect 05 — Write the Hard Part Once
+
+**SICP:** 1.3, 2.4.3, 3.1.1
+**Big idea:** Split every server in two. One half knows about processes, messages and failure, and
+is written once. The other is plain functions from a state to a state.
+**Why it matters:** Your program's own logic no longer contains any concurrency, so you can test
+it without any. And what you add to the general half, every server gets.
+**Prerequisites:** Aspects 01–04.
+**Vocabulary:** behaviour, callback, `gen_server`, `call`, `cast`, `gen_statem`, `postpone`.
+
+1. **[T1] fill-in-the-callbacks** — The loop is given. Fill in two functions, and it's a counter.
+2. **[T1] same-loop-new-server** — Fill in other functions for the same loop, and it's a phone
+   book.
+3. **[T1] the-real-thing** — The same counter as a `gen_server`.
+4. **[T2] death-notice** — Write `call`, which asks and waits. If the server dies meanwhile, the
+   caller must know at once.
+5. **[T2] back-to-before [payoff]** — If a callback crashes, the server goes on with the state
+   from before, and only the caller gets the error. All servers that you've written can do this
+   now. *When is that safe, after all that aspect 04 said?*
+6. **[T2] swap-the-rules [payoff]** — Give a running server other callbacks. It keeps its state.
+7. **[T2] not-now [payoff]** — A door with states, and events that come too early. Put them off
+   until they make sense.
+8. **[T3] no-process-needed [contrast]** — Find a bug in a server that takes three calls to show,
+   with random calls and without starting it. *Uses 01/09–10.*
+9. **[T3] what-strangers-send** — Turn bytes from the network into values. The standard library
+   has a function for this, with an option called `safe`. It isn't enough.
+10. **[T3] relay [core]** — The server for the conversation in 03/10, over TCP. *Uses 03/10.*
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | A timeout of a second or five | Kills the server, and measures how long the caller waits ✔ |
+| 05 | `try` in each callback | Brings its own callbacks, without any |
+| 06 | Stop the old one, and start a new one | Asks for the count from before |
+| 07 | Answer "not ready" | Sends the data first, and the greeting second |
+| 08 | A few calls to the real server | Has a bug that needs three steps in the right order |
+| 09 | `binary_to_term(Bytes, [safe])` | Sends a function instead of data, and `safe` accepts it ✔ |
+| 10 | One loop for all connections | Has one client that sends garbage, and one that stops in the middle of a frame |
+
+---
+
+## Aspect 06 — Programs That Repair Themselves
+
+**SICP:** none
+**Big idea:** Decide in advance who restarts whom, and what may be lost. Recovery is the shape of
+the program, not code inside the parts that fail.
+**Why it matters:** It answers the objection to aspect 04: "but then it's dead". It also makes you
+say which part of your state is precious.
+**Prerequisites:** Aspects 01–05.
+**Vocabulary:** supervisor, child specification, `one_for_one`, `rest_for_one`, `one_for_all`,
+intensity, permanent, transient, temporary, error kernel.
+
+1. **[T1] first-tree** — Fill in a supervisor with two children. Kill one.
+2. **[T1] who-goes-with-whom** — Three systems. Fill in the strategy for each.
+3. **[T1] is-this-normal** — Fill in which processes should come back, and after what.
+4. **[T2] your-own-supervisor** — Write a small one, on top of links. *Uses 03/06.*
+5. **[T2] stale-partner** — A knows B. B dies and comes back, and A still talks to the dead one.
+6. **[T2] know-when-to-quit** — If it dies again at once, a restart isn't the answer. Give up, and
+   let someone higher up decide.
+7. **[T2] survivors [payoff]** — A counter that may crash at any time, and a count that may not
+   get lost. Put them in different processes.
+8. **[T3] poison-job** — One of 100 jobs kills every worker that touches it. *Uses 04/10.*
+9. **[T3] cut-anywhere [core]** — Keep the state in a file, as a log. The power may fail in the
+   middle of any byte. *Uses 01/08.*
+10. **[T3] kill-everything [core] [payoff] [contrast]** — Write a monkey: it kills each process of
+    a system once, at each step, and checks what the system promised. Then find which of five
+    systems breaks its promise, and make the relay pass. *Uses 05/10.*
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | The worker catches its own errors and starts over | Kills the worker |
+| 05 | Restart only what died | Asks A, after B came back ✔ |
+| 06 | Restart forever, with a pause | Starts a child that can never work. Who finds out? |
+| 07 | Save the state on the way out | Kills it, so there's no way out |
+| 08 | Put the job back, and try again | Counts how many of the other 99 get done |
+| 09 | Write the whole state to the file each time | Cuts the file after every possible byte ✔ |
+| 10 | Kill a worker, and see that it comes back | Has a system that only breaks if the right process dies between two steps |
+
+---
+
+## Aspect 07 — Never Stop the System
+
+**SICP:** none
+**Big idea:** A system that runs for years gets too much work, hides its problems, and needs
+changes. It can't stop for any of that.
+**Why it matters:** A design that's right on paper can still fail here. And most platforms give
+you little help with any of it.
+**Prerequisites:** Aspects 01–06.
+**Vocabulary:** back pressure, load shedding, `process_info`, reductions, trace session, old and
+current code.
+
+1. **[T1] look-inside** — Fill in questions to a running process: what does it hold, and what is
+   it waiting for?
+2. **[T1] who-calls-this** — Fill in a trace for one function in a running system.
+3. **[T1] two-versions** — `loop()` or `module:loop()`? Load new code, and see which one notices.
+4. **[T2] too-much-work** — 50,000 jobs at once, and a slow worker. Nobody's mailbox may get long.
+5. **[T2] say-no-early [payoff]** — For a while, twice as much work arrives as you can do. What do
+   you answer first when it's over? *Uses 03/06.*
+6. **[T2] find-the-sick-one [payoff]** — A system with 1,000 processes, which you can't change.
+   One leaks, one is stuck, and two wait for each other.
+7. **[T2] change-the-engine [payoff]** — Give the running relay a new version whose state has
+   another shape. Nobody gets disconnected. *Uses 05/10.*
+8. **[T3] watch-from-outside [core]** — Which functions does this input reach? Find out without
+   changing the program, for two inputs at the same time.
+9. **[T3] pool [core]** — Workers that fetch their jobs. Some jobs never end, and some kill the
+   worker. *Uses 02/10, 04/10.*
+10. **[T3] flight-recorder [core]** — Record what a server is told. After a crash, play it back
+    without the server, and shrink it to the few messages that matter. *Uses 01/10, 05/08.*
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | Send the worker its jobs | Looks at the longest mailbox: 49,902 ✔ |
+| 05 | First come, first served | Counts the answers that arrive in time after the rush: 0 of 300 ✔ |
+| 06 | Add logging | Gives you only the compiled system |
+| 07 | Start the new version, and have everyone reconnect | Has someone in the middle of a conversation |
+| 08 | The coverage tool, which counts for all processes together | Runs two inputs at once, and wants them apart ✔ |
+| 09 | Hand out the jobs in turns | Has one job that never ends. What about those behind it? ✔ |
+| 10 | Log lines | Asks for the shortest way to repeat the crash |
+
+---
+
+## Aspect 08 — More Than One Machine
+
+**SICP:** 3.4.2 (its last part, "Concurrency, time, and communication")
+**Big idea:** From here, a slow machine and a dead one look the same. Every design for several
+machines starts from that.
+**Why it matters:** The code hardly changes, since processes were never allowed to share anything.
+What changes is what you can *know*.
+**Prerequisites:** Aspects 01–07.
+**Vocabulary:** node, `noconnection`, at most once, at least once, idempotent, epoch, split,
+merge.
+
+1. **[T1] same-code-elsewhere** — Fill in the node, and a process from aspect 02 runs on another
+   one.
+2. **[T1] slow-or-dead** — Fill in a monitor. Cut the connection, then stop the machine. The
+   message is the same both times, and the first process is still running. ✔
+3. **[T1] find-each-other** — Fill in a name that works from every node.
+4. **[T2] did-it-happen [core]** — You sent a payment, and no answer came. Do you send it again?
+5. **[T2] bad-line** — Messages get lost, doubled and mixed up. Deliver each one once, in order.
+   *Uses 03/06.*
+6. **[T2] two-bosses** — The boss is silent, so a new one takes over. Then the old one wakes up.
+7. **[T2] apart-and-together [payoff] [contrast]** — Two halves of a network count visitors on
+   their own, and meet again. Nobody may be counted twice or forgotten.
+8. **[T3] signed-and-fresh** — Any node that's let in can run anything. So don't let it in: take
+   signed orders, and only these. *Uses 01/08.*
+9. **[T3] bad-network [core]** — Five nodes and a network, all in one process, with repeatable
+   luck. Find the delays and splits that break three well-known mistakes. *Uses 01/09–10.*
+10. **[T3] spare-machine [core]** — The relay keeps its log on a second node, which takes over.
+    Your own bad network tests it. *Uses 05/10, 06/09.*
+
+| | First instinct | What the test does |
+|---|---|---|
+| 04 | Send it again until an answer comes | Loses the answer, not the payment |
+| 05 | Assume that what's sent arrives, in order | Drops every third message |
+| 06 | If there's no heartbeat, take over | Brings the old one back, with a write that it's had all along |
+| 07 | Add up both counts | Lets them meet twice |
+| 08 | A secret in the message, or a signature | Sends the same signed order again |
+| 09 | A few tests, in which the network works | Has a mistake that needs a split between two particular messages |
+| 10 | Copy the state every second | Stops the first machine right after it said "done" |
+
+---
+
+## Capstone: Crash Farm (a sketch)
+
+It gets its own `CAPSTONE.md` once the aspects are approved.
+
+Give it a program that reads bytes. It runs the program on changed inputs, on all cores, and keeps
+those that reach something new. It collects the crashes, sorts them into bugs, and shrinks one
+input for each. That's how fuzzers such as AFL work. What makes it a capstone for *this* language:
+**everything in it may die at any time.** The targets do it on purpose. The workers do it because
+of the targets. And the tests kill everything else, including the machine that it runs on.
+
+| # | Milestone | Starts from |
+|---|-----------|-------------|
+| 1 | Run a target that crashes, hangs or eats memory, and say what happened | 04/09–10 |
+| 2 | Change inputs, and keep the interesting ones | 01/09, 07/08 |
+| 3 | Workers that fetch their work | 02/10, 07/09 |
+| 4 | Who restarts whom, and which state is precious | 06/05–08 |
+| 5 | Never lose a crash, even if the power fails | 06/09 |
+| 6 | One small input for each bug | 01/10, 04/09 |
+| 7 | Look inside and change the engine while it runs, and add a second machine | 07/06–07, 08 |
+| 8 | The monkey kills every part at every step, and no crash is lost | 06/10, 08/09 |
+
+The targets are written in Erlang, with planted bugs. Tracing one input takes about 1.5
+milliseconds, ✔ which is slow for a fuzzer and fast enough here. It isn't another evaluator.
+
+---
+
+## Rules for writing the exercises
+
+These replace the Clojure-specific parts of `COURSE_AUTHORING_SPEC.md`. They're a draft as well.
+
+**Toolchain.** Erlang/OTP 29.2.1, which ships with everything the module needs. No `rebar3` and no
+packages. The container starts from the official image `erlang:29.2.1-slim` (457 MB). All checks
+in `prototype/` pass in it, without a network and as an ordinary user. ✔ Erlang needs a home
+folder that it can write to, or several nodes don't start. ✔
+
+**Layout.** As in Prolog: everything is in the exercise's folder, without links. A module's name
+normally has to match its file's. The kit compiles in memory with `no_error_module_mismatch`, so
+`starter.erl` can contain `-module(cage).` ✔ Module names must be unique in the whole course.
+
+**Blanks.** Use `?___`. That's a macro that doesn't exist, so a blank in any place is a compile
+error with a line number. ✔ Don't use `___` as in the other modules: in a pattern, it's a variable
+that matches anything, and the file compiles. ✔
+
+**Limits.** The kit runs each question in its own process, and kills it after 5 seconds. That
+works for endless loops, and for processes that ignore exit signals. ✔ Set `max_heap_size` with
+`kill` and `include_shared_binaries`, or large binaries aren't counted. ✔ After each question, the
+kit must also kill what the student's code has started.
+
+**No real time in tests.** In one test, bytes arrive every 20 milliseconds, and the deadline is
+100. On a busy machine, the bytes were sometimes late, and then the old way passed: in 3 of 48
+runs. ✔ The other 25 pairs never failed. Whatever is about time takes a clock (03/06), and the
+test moves it. Until then, a test may wait for something, but never conclude anything from *how
+long* it took, unless the difference is a second or more.
+
+**Make the worst moment happen, don't wait for it.** 1,000 clients may or may not hit a race. Two
+tools hit it every time. ✔ Put a process in between, which holds back the first messages until all
+of them are there. Or stop a process with `erlang:suspend_process`, fill its mailbox, and let it
+go. For the first one to work, an answer must be recognized by its reference, and never by the pid
+of whoever was asked.
+
+**Make the old way fail.** As in Prolog: each T2 and T3 exercise has an `old-way.erl`, in the best
+style that the student already knows. It must answer the ordinary question, and fail another. Look
+at *how* it fails, too. "False" isn't enough to see that it failed for the intended reason.
+
+**Say it afterward.** As in Prolog, `PROBLEM.md` doesn't warn about the old way, and ends with
+"After it passes". Name a failing test after what happened ("The holder was killed. Who gets the
+lock?").
+
+**The cage isn't a prison.** It protects against bugs. Code that wants to can kill any process,
+and a program that creates a million atoms ends the whole system. ✔ Say so in 04/10 and the
+capstone.
+
+**Tracing.** Load a module before you trace it. Otherwise there's no error, and no trace either. ✔
+
+**Several nodes.** Start them with `peer`, and `connection => standard_io`. Otherwise a test that
+cuts the connection also stops the other node. ✔
+
+**Avoid what's new or old.** `catch` without `try` is deprecated since OTP 29, and gives a
+warning. ✔ Native records are still experimental. Use maps and tuples.
+
+---
+
+## Left out on purpose
+
+Types with Dialyzer, applications and releases, `rebar3`, ETS beyond what 01/06 warns about,
+Mnesia, code in C, and web frameworks. The module README should list them under "Where to go
+next", together with Elixir, and with Akka and Orleans, which brought some of these ideas to the
+JVM and .NET.

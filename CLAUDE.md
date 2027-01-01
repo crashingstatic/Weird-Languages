@@ -12,6 +12,7 @@ is for agents working on the repo.
 | Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Prolog, `languages/prolog/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
+| Erlang | A draft of the goals and aspects, in `.bootstrap/erlang/`. Don't build anything before the human has approved it. |
 
 ## Read before you work
 
@@ -22,6 +23,7 @@ is for agents working on the repo.
 | Write Clojure tests | Also `.bootstrap/skills/clojure-testing/SKILL.md` |
 | Anything in Haskell | Also `.bootstrap/haskell/ASPECTS.md`. Its section "Rules for writing the exercises" replaces the Clojure-specific parts of the spec. |
 | Anything in Prolog | Also `.bootstrap/prolog/ASPECTS.md`. Its section of the same name replaces those parts too. |
+| Anything in Erlang | Also `.bootstrap/erlang/ASPECTS.md` |
 | Work on a capstone | Also `.bootstrap/<language>/CAPSTONE.md` |
 | Start a new module | `.bootstrap/CLAUDE.md` |
 
