@@ -15,9 +15,10 @@ main = exercise $ do
   it "identity catches a wrong empty value" $ catchesABug (identity (<>) (Spread 0 0))
   it "identity catches an op that loses its left side" $ catchesABug (identity losesLeft NoNumbers)
   it "identity catches an op that loses its right side" $ catchesABug (identity (flip losesLeft) NoNumbers)
-  it "commutative catches an op that keeps the outer ends" $ catchesABug (commutative outer)
-  it "the other two laws can't see anything wrong with it" $
-    holds (\a b c -> associative outer a b c && identity outer NoNumbers a)
+  it "commutative catches adding up the widths" $ catchesABug (commutative widths)
+  it "sneaky obeys both Monoid laws" $
+    holds (\a b c -> associative sneaky a b c && identity sneaky NoNumbers a)
+  it "sneaky isn't <>" $ catchesABug (\a b -> sneaky a b == a <> b)
   where
     average (Spread a b) (Spread c d) = Spread ((a + c) `div` 2) ((b + d) `div` 2)
     average a b = a <> b
@@ -25,5 +26,3 @@ main = exercise $ do
     widths a b = a <> b
     losesLeft _ NoNumbers = NoNumbers
     losesLeft a b = a <> b
-    outer (Spread a _) (Spread _ d) = Spread a d
-    outer a b = a <> b

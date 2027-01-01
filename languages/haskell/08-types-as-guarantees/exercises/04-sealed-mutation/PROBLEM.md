@@ -24,9 +24,8 @@ units in exercise 01, and this one belongs to a single run.
 
 ## The problem
 
-Write the sieve of Eratosthenes. Start with `True` for every number. 0 and 1 aren't prime.
-Then go through the numbers from 2 up, and for each one that's still `True`, set all its
-multiples to `False`, starting from its square.
+Write `sieve`, the sieve of Eratosthenes: for each number, is it a prime? Search for: Sieve of
+Eratosthenes.
 
 Then write `primesUpTo`, which gives a list. There are no primes below 2, so make sure that
 `primesUpTo 0` and `primesUpTo (-5)` work.
@@ -49,7 +48,6 @@ primesUpTo :: Int -> [Int]
 ## Hints
 
 - `[a, b .. limit]` counts in steps of `b - a`.
-- You can stop looking for multiples once `n * n` is bigger than the limit.
 
 ## Try it yourself
 

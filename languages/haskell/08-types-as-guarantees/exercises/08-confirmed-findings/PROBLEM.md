@@ -27,24 +27,21 @@ crashes through this module.
 You can assume that a program has at least one input, and that it stops for these values.
 
 **Then try to forge one.** Outside this module, nobody may be able to get a confirmed finding
-without `confirm`. There are three ways to try:
+without `confirm`. The constructor isn't exported, so that way is closed. But a finding's
+status exists only in its type. In memory, a candidate and a confirmed finding look the same,
+and there's a function that makes use of that.
 
-1. **Use the constructor.** It isn't exported, so that's closed already. Keep it that way.
-2. **Change the fields.** If you turn `Finding` into a record and export its field names,
-   then anyone can write `finding {values = [0]}` and get a confirmed finding with other
-   evidence. So don't export those.
-3. **Use `coerce`**, from the module `Data.Coerce`. It converts between types that look the
-   same in memory, at no cost. `Finding Candidate` and `Finding Confirmed` do look the same,
-   because the status is only in the type. `coerce` doesn't need the constructor.
+Find it, and forge a finding in `./check --ghci 08/08`. Start with this line. After it, GHCi
+sees only what you export, like any other module:
 
-The third one is open right now, and in exercise 02 it still is. This line, above the
-`data` line, closes it:
-
-```haskell
-type role Finding nominal
+```
+ghci> :module A08.Ex08ConfirmedFindings
 ```
 
-It says that two `Finding` types are only the same if their status has the same *name*.
+Then close the hole with one line. Search for: Haskell `Data.Coerce`, role annotations.
+
+One more question: if `Finding` were a record, would it be safe to export the names of its
+fields?
 
 ## The interface
 

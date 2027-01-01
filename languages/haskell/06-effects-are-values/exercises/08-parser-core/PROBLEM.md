@@ -7,7 +7,8 @@ ones, so the parser for a language ends up looking like its grammar. There's no 
 and no separate grammar file.
 
 In this exercise and the next two, you'll write a parser for your whole language. This one
-is about the parts.
+is about the parts. In the Clojure module, the parser for your Lisp was given, and you filled
+in one piece. This time you write all of it.
 
 A `Parser a` is a function from a text to an `a` and the text that's left:
 
@@ -38,6 +39,8 @@ Once these work, `many p` (zero or more) and `some p` (one or more) work too. Th
 | `word` | a letter, and then any number of letters and digits |
 | `keyword "if"` | exactly this word, so not the start of `iffy` |
 | `name` | a word that isn't in `reserved` |
+
+(`symbol`, `keyword` and `name` have nothing to do with the Clojure functions of those names.)
 
 All but `satisfy` and `token` skip the spaces *after* what they read. If every token does
 that, no parser ever has to expect a space.

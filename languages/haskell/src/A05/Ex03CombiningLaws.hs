@@ -1,6 +1,6 @@
 module A05.Ex03CombiningLaws where
 
-import A04.Ex02CombineTwo (Spread, spreadOf)
+import A04.Ex02CombineTwo (Spread (..), spreadOf)
 import Test.QuickCheck
 
 -- | A random spread is the spread of some random numbers.
@@ -18,3 +18,7 @@ identity op nothing a = _ && _
 -- | The order doesn't matter. A Monoid doesn't have to obey this one.
 commutative :: (Spread -> Spread -> Spread) -> Spread -> Spread -> Bool
 commutative op a b = _
+
+-- | Obeys `associative` and `identity`, and isn't `<>`.
+sneaky :: Spread -> Spread -> Spread
+sneaky a b = _

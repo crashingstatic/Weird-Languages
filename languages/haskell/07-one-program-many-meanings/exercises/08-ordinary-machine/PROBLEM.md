@@ -14,8 +14,7 @@ model to test against. If the two agree on hundreds of random programs, then the
 1. Write the instance of `Machine` for a `StateT` with a store of numbers, on top of
    `Either Fault`.
    - Reading a variable that isn't there is the fault `Unbound`.
-   - `branch` compares the two numbers. It gets the condition as it was written too, and
-     here it only needs the operator.
+   - `branch` compares the two numbers.
    - `crash` stops with the fault `AssertFailed`.
 2. Write `runOrdinary`, which runs statements from a store and gives the final store or the
    first fault.
@@ -33,8 +32,7 @@ runOrdinary :: [Stmt] -> Store Int -> Either Fault (Store Int)
 `gets f` reads the state and applies `f` to it. `modify f` changes the state with `f`.
 `execStateT step state` runs a step and gives only the final state.
 
-`exec` works for every machine, so GHC has to know which one you mean. Say it with a type:
-`exec statements :: Ordinary ()`.
+`exec` works for every machine. The type of `runOrdinary` tells GHC which one you mean.
 
 ## Run the tests
 

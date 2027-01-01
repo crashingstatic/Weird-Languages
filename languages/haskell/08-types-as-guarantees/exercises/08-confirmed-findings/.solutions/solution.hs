@@ -23,6 +23,10 @@ data Status = Candidate | Confirmed
 
 type role Finding nominal
 
+-- It would be safe to export the names of the fields only if nobody could write to them.
+-- Whoever has the name of a field can also write `finding {values = [0]}`, and gets a
+-- confirmed finding with other evidence.
+
 -- | A program, values for its inputs, and the assert that they're said to break.
 data Finding (status :: Status) = Finding Program [Int] Cond
 

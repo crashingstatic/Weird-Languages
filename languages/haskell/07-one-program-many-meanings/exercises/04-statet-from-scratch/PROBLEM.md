@@ -37,8 +37,6 @@ lift :: Monad m => m a -> StateT s m a
 
 - Start from your solution to 06/04. Wherever it made a pair, you now need a step in `m`
   that gives the pair.
-- In `>>=`, use `do` for `m` to run the first step and take its pair apart:
-  `(a, between) <- step before`.
 
 ## Run the tests
 

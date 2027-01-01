@@ -42,8 +42,8 @@ main = exercise $ do
   it "finds two broken laws for subtraction" $ allBroken Difference `shouldBe` ["associative", "left identity"]
   it "reports several broken laws in order" $
     brokenLaws (Difference 1) (Difference 2) (Difference 3) `shouldBe` ["associative", "left identity"]
-  it "finds that adding a Double isn't associative" $
-    brokenLaws (Sum 0.1) (Sum 0.2) (Sum (0.3 :: Double)) `shouldBe` ["associative"]
+  it "proof breaks one of the laws for Sum Double" $
+    (let (a, b, c) = proof in brokenLaws (Sum a) (Sum b) (Sum c)) `shouldBe` ["associative"]
   where
     allBroken :: (Eq a, Monoid a) => (Int -> a) -> [String]
     allBroken make =

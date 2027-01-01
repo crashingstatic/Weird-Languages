@@ -11,9 +11,9 @@ By the end, you'll have a parser for your language, tested on random programs.
 
 ## Why it matters
 
-Exceptions, mutable variables, generators, `async`: other languages build each of these in
-separately, and you wait for the language to add the next one. Here they're libraries, and
-you'll write four of them.
+Exceptions, mutable variables, generators, `async`: most languages build each of these in, and
+you wait for the next one. In Clojure, you could add one with a macro. Here they're libraries
+of ordinary functions, and you'll write four of them.
 
 It also keeps you honest. If a function can do I/O, its type says `IO`. If it doesn't, you
 can call it a million times in a test and nothing outside will notice.
@@ -21,8 +21,9 @@ can call it a million times in a test and nothing outside will notice.
 ## SICP mapping
 
 Chapter 3.1 (assignment and local state), as a contrast: you get the convenience of state,
-and nothing is ever modified. Chapter 4.3 (nondeterministic computing): SICP rewrites its
-interpreter to search for answers. In exercises 06 and 07, that's a library.
+and nothing is ever modified. Chapter 4.3 (nondeterministic computing): SICP rewrites
+the interpreter that you built in Clojure, so that it searches for answers. In exercises 06
+and 07, that's a library.
 
 ## Prerequisites
 

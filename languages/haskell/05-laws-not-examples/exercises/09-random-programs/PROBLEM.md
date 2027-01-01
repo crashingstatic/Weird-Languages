@@ -12,7 +12,7 @@ line.
 
 ## The problem
 
-Replace the four blanks. PROBLEM 05/06 has a table of recipes, and 05/08 explains `<$>` and
+Replace the four blanks. Exercise 05/06 has a table of recipes, and 05/08 explains `<$>` and
 `<*>`. You'll also want `pure x`, a recipe that always gives `x`.
 
 **`exprs names`** and **`conds names`** make expressions and conditions that use only those
@@ -34,8 +34,7 @@ variables.
   loops that count, such as `while (a < 4) { b = ...; a = a + 1; }`.
 
 **`wellScoped`** checks a finished program: can it never read an unassigned variable,
-whichever way it goes? After an `if`, a variable surely has a value if both blocks assigned
-it, or if it had one before.
+whichever way it goes? What's certain after an `if`? And after a `while`?
 
 The `Arbitrary` instances in the starter are done. They use your functions, and
 `shrinkExpr` from exercise 07.

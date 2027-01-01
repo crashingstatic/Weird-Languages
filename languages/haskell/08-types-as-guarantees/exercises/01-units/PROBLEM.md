@@ -17,14 +17,27 @@ Look at the right side. `unit` isn't there. At run time, a `Length Meters` and a
 they're different types. A type variable like this one, which appears on the left and not on
 the right, is called a **phantom type**.
 
+In exercise 05/09 of the Clojure module, you put a tag on each number, and `apply-generic`
+read it while the program ran. This tag exists only for the compiler.
+
 ## The problem
 
 The starter lets you add meters to feet, because its types are too loose.
 
-1. Replace the type variables, so that only sensible code compiles:
-   - `meters` gives meters, and `feet` gives feet.
-   - `add` works for any unit, if both lengths have the same one.
-   - `toMeters` takes feet, and `toFeet` takes meters.
+1. Replace the type variables, so that GHC accepts the first three lines and rejects the
+   other four:
+
+   ```haskell
+   add (feet 1) (feet 2)
+   toMeters (toFeet (meters 1))
+   add (meters 5) (toMeters (feet 1000))
+
+   add (meters 1) (feet 2)
+   toMeters (toMeters (feet 1))
+   toFeet (toFeet (meters 1))
+   toFeet (add (feet 1) (feet 2))
+   ```
+
 2. Fill in the two blanks.
 
 Some of the tests hand a line of code to GHC, and check that it's accepted or rejected.
@@ -39,7 +52,6 @@ toMeters, toFeet :: Length ... -> Length ...
 
 ## Hints
 
-- When should two type variables have the same name? When they must be the same type.
 - `add :: Length a -> Length b -> Length a` compiles too. What does it allow?
 
 ## Run the tests

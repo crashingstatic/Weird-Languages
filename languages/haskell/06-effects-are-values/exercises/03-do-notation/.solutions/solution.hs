@@ -17,7 +17,7 @@ evaluate store (Arith op a b) = do
   y <- evaluate store b
   pure (arith op x y)
 
--- | evalCond from 02/08, written with >>= so you can see what `do` stands for.
+-- | evalCond from 02/08 again, with >>= and without `do`.
 decide :: Store Int -> Cond -> Either Fault Bool
 decide store (Rel op a b) =
   evaluate store a >>= \x ->

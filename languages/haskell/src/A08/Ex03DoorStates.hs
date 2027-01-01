@@ -19,7 +19,7 @@ note event (Door code events) = Door code (events ++ [event])
 
 -- The types below let you do anything with any door. Fix them.
 
--- | A new door, with this code. It starts closed.
+-- | A new door, with this code.
 newDoor :: Int -> Door state
 newDoor code = _
 
@@ -29,11 +29,10 @@ open = note "opened"
 close :: Door before -> Door after
 close = note "closed"
 
--- | Lock a door. It has to be closed first.
 lock :: Door before -> Door after
 lock = note "locked"
 
--- | Unlock a door, if the code is right. After that it's closed, and no longer locked.
+-- | Unlock a door, if the code is right.
 unlock :: Int -> Door before -> Maybe (Door after)
 unlock try door@(Door code _)
   | try == code = _

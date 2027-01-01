@@ -6,27 +6,28 @@ In 02/08 you needed two types, `Expr` and `Cond`, so that nobody could write `(a
 That worked, but it splits a language into pieces that can't mix. A choice such as
 `c ? x : y` gives a number or a truth value, depending on `x` and `y`. Where would it go?
 
-A **GADT** lets each constructor say which type of term it makes:
+A **GADT** lets each constructor say which type it makes:
 
 ```haskell
-data Term a where
-  Number :: Int -> Term Int
-  Truth  :: Bool -> Term Bool
-  Choose :: Term Bool -> Term a -> Term a -> Term a
+data Question a where
+  YesNo   :: String -> Question Bool
+  HowMany :: String -> Question Int
+
+ask :: Question a -> IO a
 ```
 
-`Term Int` is a term that gives a number, and `Term Bool` is one that gives a truth value.
-Then you can write an evaluator with this type:
+`ask (YesNo "Ready?")` gives a `Bool`, and `ask (HowMany "Eggs?")` gives an `Int`. The type of
+the question says which.
+
+Your terms can work the same way. `Term Int` is a term that gives a number, and `Term Bool` is
+one that gives a truth value. Then you can write an evaluator with this type:
 
 ```haskell
 value :: Int -> Term a -> a
 ```
 
-The `Int` is the program's one input. `value` gives an `Int` or a `Bool`, whichever fits the term. It has no error case for "can't add a
-truth value", because there's no such term.
-
-In most languages, an interpreter's values carry a tag, and each operation checks it. Those
-checks have disappeared here.
+The `Int` is the program's one input. Your Lisp in Clojure could run `(+ 1 true)`, and it
+crashed while it ran. Here there's no error case for that, because there's no such term.
 
 ## The problem
 

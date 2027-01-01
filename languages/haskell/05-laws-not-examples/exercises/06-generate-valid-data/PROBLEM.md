@@ -47,10 +47,7 @@ insertLaw   :: (Int -> SearchTree Int -> SearchTree Int) -> Property
 
 ## Hints
 
-- For `valid`, comparing each value with the two below it isn't enough. `toSortedList` from
-  02/07 lists the values from left to right, whether or not they're in order.
-- QuickCheck can already make random lists of numbers. You have a function that turns a list
-  into a search tree.
+- For `valid`, comparing each value with the two below it isn't enough.
 - To see how large your trees are while a law runs, wrap its result:
   `classify (length (toSortedList tree) >= 5) "5 values or more" (...)`. `quickCheck` then
   prints a percentage.

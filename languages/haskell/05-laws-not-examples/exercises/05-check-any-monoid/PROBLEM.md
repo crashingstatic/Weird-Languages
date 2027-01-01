@@ -21,22 +21,32 @@ that they break:
 - `"left identity"`: `mempty` on the left of the first value changes nothing
 - `"right identity"`: `mempty` on the right of it changes nothing
 
-The tests run it on five correct Monoids and on some broken ones. One of them may surprise
-you. Adding numbers of type `Double` isn't associative, because each step rounds. If you add
-a million of them on eight cores, the total can depend on how the work was split.
+The tests run it on five correct Monoids and on some broken ones.
+
+**Then use it.** `Sum Double` looks like a Monoid too, but it breaks one of these laws. Find
+three numbers that prove it, and store them in `proof`. You don't have to guess. `quickCheck`
+can look for them:
+
+```
+$ ./check --ghci 05/05
+ghci> import Test.QuickCheck
+ghci> import Data.Monoid
+ghci> quickCheck (\a b c -> ... Sum (c :: Double) ...)
+```
+
+What does your proof mean for a million numbers that are added on eight cores?
 
 ## The interface
 
 ```haskell
 brokenLaws :: (Eq a, Monoid a) => a -> a -> a -> [String]
+proof      :: (Double, Double, Double)
 ```
 
 An empty list means that no law was broken.
 
 ## Hints
 
-- Make a list of names and results, and keep the names of the ones that failed. A list
-  comprehension can do that: `[name | (name, ok) <- laws, ...]`.
 - `mempty` doesn't need a type. Comparing `mempty <> a` with `a` tells GHC which one you
   mean.
 

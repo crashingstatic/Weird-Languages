@@ -44,9 +44,7 @@ totalLength  :: (FilePath -> IO String) -> [FilePath] -> IO Int
 
 ## Hints
 
-- For the tree, compare with your `fmap` from 04/06. `Fork (fmap f left) (fmap f right)`
-  becomes `Fork <$> ... <*> ...`.
-- For `Dead` there's nothing to do, and you still need a result: `pure Dead`.
+- For the tree, compare with your `fmap` from 04/06.
 - For the others, first ask what happens to *one* item. `traverse` does the rest.
 - `FilePath` is another name for `String`.
 

@@ -19,9 +19,9 @@ Fill in the two laws, and a third one:
 
 - **Commutative:** the order doesn't matter. A `Monoid` need not obey this. Lists don't.
 
-`<>` for `Spread` obeys all three. The last two tests are about an operation that keeps the
-first low end and the last high end. The two Monoid laws can't see that it's wrong, because
-it's a perfectly good Monoid. It just isn't the one you wanted.
+`<>` for `Spread` obeys all three. But obeying the laws doesn't make an operation the right
+one. Show that: **write `sneaky`**, an operation that obeys `associative` and `identity` (with
+`NoNumbers`), and still isn't `<>`.
 
 ## The interface
 
@@ -29,13 +29,12 @@ it's a perfectly good Monoid. It just isn't the one you wanted.
 associative :: (Spread -> Spread -> Spread) -> Spread -> Spread -> Spread -> Bool
 identity    :: (Spread -> Spread -> Spread) -> Spread -> Spread -> Bool
 commutative :: (Spread -> Spread -> Spread) -> Spread -> Spread -> Bool
+sneaky      :: Spread -> Spread -> Spread
 ```
 
 ## Hints
 
 - `op` is a function here, so you write `op a b` for `a <> b`.
-- In `identity`, the first blank is about `nothing` on the left, and the second is about
-  `nothing` on the right.
 
 ## Run the tests
 

@@ -46,8 +46,8 @@ fullBoxes :: [(String, [Int])] -> String -> Int -> Maybe Int
 
 - In each case, `next` is a function that needs the `a`.
 - For lists, a function you know already does this, with its arguments the other way round.
-- In `fullBoxes`, each step sees the names from the steps before it. The last one needs
-  `count` and `size`.
+- A lambda after an operator needs no parentheses, and it reaches as far to the right as it
+  can: ``Just 8 `andThenMaybe` \n -> Just (n + 1)``.
 
 ## Run the tests
 

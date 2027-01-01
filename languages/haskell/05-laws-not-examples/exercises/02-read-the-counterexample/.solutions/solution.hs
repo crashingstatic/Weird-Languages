@@ -20,7 +20,8 @@ splitUndoesJoin fields = safe fields ==> fromLine (toLine fields) == fields
 
 -- The counterexamples were [] and [","].
 --   []    becomes "", and so does [""]. Only one of them can come back.
---   [","] is one field going in and two coming out. This is how log injection works.
+--   [","] is one field going in and two coming out. This is how log injection works: a user
+--         name with a comma in it adds a field.
 
 safe :: [String] -> Bool
 safe fields = not (null fields) && all (',' `notElem`) fields

@@ -45,10 +45,10 @@ Aspects 01 to 04.
 ## Exercises
 
 1. **Your First Law:** two laws about run-length encoding, and what each one misses
-2. **Read the Counterexample:** a law that isn't true, and a log injection
-3. **Laws About Combining:** what every `Monoid` promises
+2. **Read the Counterexample:** a law that isn't true
+3. **Laws About Combining:** what every `Monoid` promises, and what it doesn't
 4. **Catch the Bad Sort:** a law that no broken sort can get past
-5. **Check Any Monoid:** one set of laws for every type
+5. **Check Any Monoid:** one set of laws for every type, and a type that breaks them
 6. **Generate Valid Data:** random search trees that are worth testing with
 7. **Shrink Well:** turn a page of expression into `0 - 1`
 8. **Break the Cache:** find a bug that takes five steps in the right order

@@ -22,9 +22,9 @@ is an instance of about ten lines.
 
 ## SICP mapping
 
-Chapters 4.1 to 4.3. SICP writes an interpreter, and then changes it three times: to analyze
-before running, to be lazy, and to try every possibility. You'll write one interpreter and
-change what it runs *on*.
+Chapters 4.1 to 4.3. SICP takes the interpreter that you wrote in Clojure, and changes it three
+times: to analyze before running, to be lazy, and to try every possibility. Here you'll write
+one interpreter and change what it runs *on*.
 
 ## Prerequisites
 
@@ -48,9 +48,9 @@ Aspects 01 to 06.
 
 1. **Two Effects at Once:** a calculator that has a stack and can fail
 2. **Lift:** state and I/O in one block
-3. **Order Matters:** a lockout counter that forgets, and a transfer that doesn't
+3. **Order Matters:** two small programs, each with a serious bug
 4. **StateT from Scratch:** your own transformer
-5. **Test without Mocks:** a clock that's a list of numbers
+5. **Test without Mocks:** an hour passes when the test says so
 6. **Least Privilege:** a plugin that opens a file doesn't compile
 7. **Machine:** one interpreter for every meaning
 8. **The Ordinary Machine:** the normal meaning, checked against 02/09

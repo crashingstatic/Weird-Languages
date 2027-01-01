@@ -21,8 +21,8 @@ Write `shrinkExpr` for the expressions of your language:
 
 - A number shrinks to the numbers that QuickCheck considers simpler. `shrink` gives you those.
 - A variable can't get simpler.
-- An operator shrinks to its left side alone, to its right side alone, or to the same
-  operator with one side shrunk.
+- An operator: what is simpler than `a + b`, and could still show the same bug? There's more
+  than one answer, and you need them all.
 
 The order matters. QuickCheck takes the first version that still fails, so put the versions
 that throw the most away first.
@@ -38,8 +38,6 @@ shrinkExpr :: Expr -> [Expr]   -- shrinkExpr (Lit 4) is [Lit 0, Lit 2, Lit 3]
 ## Hints
 
 - `shrink n` has the type `[Int]` when `n` is an `Int`.
-- "The same operator with one side shrunk" is a list comprehension that calls `shrinkExpr`
-  on that side.
 
 ## Run the tests
 

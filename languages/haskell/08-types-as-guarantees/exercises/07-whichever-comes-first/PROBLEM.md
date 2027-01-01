@@ -40,11 +40,6 @@ payFromAny    :: [(String, Account)] -> Int -> STM String
 unlessStopped :: TVar Bool -> STM a -> STM (Maybe a)
 ```
 
-## Hints
-
-- `orElse` needs two transactions of the same type. `fmap` can change their results first.
-- `payFromAny` turns a list of accounts into a list of transactions, and folds that.
-
 ## Try it yourself
 
 `registerDelay` gives a variable that turns True after some microseconds. So

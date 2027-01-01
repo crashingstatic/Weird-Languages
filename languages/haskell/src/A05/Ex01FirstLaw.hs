@@ -6,9 +6,9 @@ import A01.Ex08RunLength (decode, encode)
 
 -- | Decoding gives back what was encoded.
 roundTrip :: ([Bool] -> [(Int, Bool)]) -> ([(Int, Bool)] -> [Bool]) -> [Bool] -> Bool
-roundTrip enc dec xs = dec (enc xs) == _
+roundTrip enc dec xs = _
 
--- | Runs are as long as possible: two runs next to each other never hold the same item.
+-- | Runs are as long as possible.
 runsAreLongest :: ([Bool] -> [(Int, Bool)]) -> [Bool] -> Bool
 runsAreLongest enc xs = and (zipWith _ runs (drop 1 runs))
   where

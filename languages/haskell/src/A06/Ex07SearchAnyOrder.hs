@@ -11,7 +11,7 @@ instance Applicative Tree where
   pure a = _
   (<*>) = ap
 
--- | Go on from every answer. The rest of the tree keeps its shape.
+-- | Go on from every answer.
 instance Monad Tree where
   tree >>= next = _
 

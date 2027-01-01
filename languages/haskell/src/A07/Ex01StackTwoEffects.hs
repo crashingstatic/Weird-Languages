@@ -36,13 +36,9 @@ step word = case readMaybe word of
   Just n -> push n
   Nothing -> stop ("I don't know " ++ word)
 
--- | Take two numbers, and push the result. The second one is on top.
+-- | Take two numbers, and push the result.
 binary :: (Int -> Int -> Calculator Int) -> Calculator ()
-binary operation = do
-  b <- pop
-  a <- pop
-  result <- _
-  push result
+binary operation = _
 
 -- | "2 3 + 4 *" is (2 + 3) * 4.
 calculate :: String -> Either String Int

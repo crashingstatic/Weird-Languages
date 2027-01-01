@@ -9,8 +9,8 @@ chosen names menu = [action | (name, action) <- menu, _]
 
 -- | One action that does all of these, from first to last.
 inOrder :: [IO ()] -> IO ()
-inOrder = foldr _ _
+inOrder actions = _
 
 -- | One action that does the same thing n times.
 times :: Int -> IO () -> IO ()
-times n action = inOrder _
+times n action = _

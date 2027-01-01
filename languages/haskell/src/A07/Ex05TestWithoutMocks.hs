@@ -25,9 +25,8 @@ checkSession user started = _
 timed :: Host m => String -> m a -> m a
 timed label action = _
 
--- | A pretend host. Its state is the times that the clock will show, and the lines logged
--- so far.
-newtype Fake a = Fake (State ([Int], [String]) a)
+-- | A pretend host. Replace the `()` with what it has to remember.
+newtype Fake a = Fake (State () a)
   deriving (Functor, Applicative, Monad)
 
 -- | Each look at the clock takes the next time from the list. The last one stays.

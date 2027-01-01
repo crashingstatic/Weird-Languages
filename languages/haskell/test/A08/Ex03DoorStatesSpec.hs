@@ -14,6 +14,7 @@ main = exercise $ do
   it "the wrong code doesn't" $ fmap (history . open) (unlock 1111 (lock (newDoor 1234))) `shouldBe` Nothing
   it "GHC accepts opening, closing and locking a new door" $ compiles (snippet "lock (close (open (newDoor 1)))")
   it "GHC rejects closing a door that's closed" $ isRejected "GHC-83865" (snippet "close (newDoor 1)")
+  it "GHC rejects closing a door twice" $ isRejected "GHC-83865" (snippet "close (close (open (newDoor 1)))")
   it "GHC rejects opening a door that's open" $ isRejected "GHC-83865" (snippet "open (open (newDoor 1))")
   it "GHC rejects locking a door that's open" $ isRejected "GHC-83865" (snippet "lock (open (newDoor 1))")
   it "GHC rejects opening a door that's locked" $ isRejected "GHC-83865" (snippet "open (lock (newDoor 1))")

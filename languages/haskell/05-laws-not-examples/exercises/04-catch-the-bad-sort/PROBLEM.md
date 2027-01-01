@@ -24,10 +24,8 @@ sortLaw :: ([Int] -> [Int]) -> [Int] -> Bool
 
 ## Hints
 
-- There are two parts: the result is in order, and it holds the same numbers.
-- For the first part, compare each number with the next, as in exercise 01.
-- "The same length" isn't enough for the second part, and neither is "every number of `xs`
-  is in the result". Some numbers occur more than once.
+- If a test says that your law accepts a broken version, work out by hand what that version
+  gives for a short list.
 
 ## Run the tests
 

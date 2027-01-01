@@ -24,10 +24,10 @@ decides where to look first. If the tree has a `>>=`, the same `do` block builds
 
 ## The problem
 
-1. Write `pure` and `>>=` for `Tree`. Every answer is replaced by the tree of what follows
-   from it. The rest keeps its shape.
+1. Write `pure` and `>>=` for `Tree`.
 2. Write `empty` and `<|>`, from the class `Alternative`. `guard` uses `empty` to give up.
-3. Write `from n`, an endless tree with every number from `n` up.
+3. Write `from n`, an endless tree with every number from `n` up. `take 5 (dfs (from 7))` is
+   `[7, 8, 9, 10, 11]`.
 4. Write `triples`. Then ask for as many as you like:
 
    ```
@@ -53,7 +53,6 @@ triples :: Tree (Int, Int, Int)
 ## Hints
 
 - `>>=` has one equation for each constructor. Compare them with your `fmap` from 04/06.
-- `from n` is a choice between the answer `n` and all the numbers after it.
 
 ## Run the tests
 

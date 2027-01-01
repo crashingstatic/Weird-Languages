@@ -24,7 +24,7 @@ data World = World
   }
 
 -- TASK: write a machine whose values are formulas, and whose branches go both ways when the
--- answer isn't known. The README says exactly what each branch must do.
+-- answer isn't known. The README says what must be true of the tree.
 
 -- | Every way that these statements can go, from this world. Each gives the assert that
 -- failed, if one did, and the world at the end.

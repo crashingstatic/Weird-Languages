@@ -20,6 +20,12 @@ new = "toMeters :: Length unit -> Length Meters"
 
 [[mistake]]
 exercise = "01"
+why = "feet can be any unit"
+old = "toFeet :: Length Meters -> Length Feet"
+new = "toFeet :: Length Meters -> Length other"
+
+[[mistake]]
+exercise = "01"
 why = "multiplies where it should divide"
 old = "Length (n / 0.3048)"
 new = "Length (n * 0.3048)"
@@ -65,6 +71,12 @@ exercise = "03"
 why = "a new door can be in any state"
 old = "newDoor :: Int -> Door Closed"
 new = "newDoor :: Int -> Door any"
+
+[[mistake]]
+exercise = "03"
+why = "a closed door can be in any state"
+old = "close :: Door Open -> Door Closed"
+new = "close :: Door Open -> Door after"
 
 [[mistake]]
 exercise = "03"
@@ -139,6 +151,13 @@ why = "gives up when there isn't enough"
 old = "    then retry\n"
 new = "    then pure ()\n"
 also = [["readTVar, retry, writeTVar", "readTVar, writeTVar"]]
+
+[[mistake]]
+exercise = "06"
+why = "payAll pays whoever it can"
+old = "payAll from payments = mapM_ (\\(to, amount) -> transfer from to amount) payments"
+new = "payAll from payments = mapM_ (\\(to, amount) -> transfer from to amount `orElse` pure ()) payments"
+also = [["modifyTVar', readTVar", "modifyTVar', orElse, readTVar"]]
 
 [[mistake]]
 exercise = "06"

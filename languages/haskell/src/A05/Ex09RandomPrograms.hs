@@ -4,7 +4,6 @@ import A01.Ex10Store (Name)
 import A02.Ex08Expressions (ArithOp (..), Cond (..), Expr (..), RelOp (..))
 import A02.Ex09Statements (Program (..), Stmt (..))
 import A05.Ex07ShrinkWell (shrinkExpr)
-import Data.List (intersect)
 import Test.QuickCheck
 
 -- Later aspects and the capstone use these two instances, so keep them as they are.

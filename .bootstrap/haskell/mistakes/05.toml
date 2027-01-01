@@ -62,6 +62,24 @@ old = "commutative op a b = op a b == op b a"
 new = "commutative op a b = op a b == op a b"
 
 [[mistake]]
+exercise = "03"
+why = "sneaky is the same as <>"
+old = "sneaky NoNumbers b = b\nsneaky a _ = a"
+new = "sneaky a b = a <> b"
+
+[[mistake]]
+exercise = "03"
+why = "sneaky always gives the right side, so NoNumbers isn't its identity"
+old = "sneaky NoNumbers b = b\nsneaky a _ = a"
+new = "sneaky _ b = b"
+
+[[mistake]]
+exercise = "03"
+why = "sneaky adds up the numbers, which isn't associative with the widths"
+old = "sneaky a _ = a"
+new = "sneaky a NoNumbers = a\nsneaky (Spread a b) (Spread c d) = Spread (min a c) (min a c + 2 * (b - a) + (d - c))"
+
+[[mistake]]
 exercise = "04"
 why = "checks only the order"
 old = "inOrder && sameNumbers"
@@ -106,6 +124,12 @@ exercise = "05"
 why = "stops at the first broken law"
 old = "[name | (name, ok) <- laws, not ok]"
 new = "take 1 [name | (name, ok) <- laws, not ok]"
+
+[[mistake]]
+exercise = "05"
+why = "proof has numbers that don't round"
+old = "proof = (0.1, 0.2, 0.3)"
+new = "proof = (1, 2, 3)"
 
 [[mistake]]
 exercise = "06"

@@ -2,9 +2,9 @@
 
 ## What you're learning
 
-Giving each leaf of a tree a number is easy with a counter that you can change. Without
-one, every call must take the next number and give back the new one, and you must connect
-them by hand:
+In Clojure, you'd number the leaves of a tree with an atom, and `swap!` it at each leaf.
+Without one, every call must take the next number and give back the new one, and you must
+connect them by hand:
 
 ```haskell
 number (Fork left right) n =
@@ -21,8 +21,7 @@ variables to a language that has none, in about ten lines.
 
 ## The problem
 
-1. Write `pure` and `>>=`. `State step >>= next` does the first step, gives its result to
-   `next`, and does the step that comes out, with the state that the first one left.
+1. Write `pure` and `>>=`.
 2. Write `get` and `put`.
 3. Write `numbered`, which gives each leaf a number from left to right. The state is the
    next number to use. Don't mention the state in the case for `Fork`.
@@ -45,9 +44,6 @@ numbered :: Tree a -> State Int (Tree (Int, a))
 ## Hints
 
 - All of `pure`, `>>=`, `get` and `put` are `State (\before -> ...)`.
-- For `>>=`: run `step` on the state before. You get an `a` and a new state. `next a` is
-  another `State`, and `runState` lets you run it.
-- If you write `numbered` for `Fork` with `do`, it has three lines.
 - Haskell comes with this type, in `Control.Monad.State`.
 
 ## Run the tests

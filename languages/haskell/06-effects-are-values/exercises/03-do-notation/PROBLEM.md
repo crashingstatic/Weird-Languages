@@ -21,16 +21,19 @@ do x <- first          first >>= \x ->
    pure (x + y)            pure (x + y)
 ```
 
-Both sides mean the same, and GHC turns the left into the right. `x <- first` isn't an
-assignment. It names the value that the rest of the block goes on with. If `first` is
-`Nothing` or a `Left`, there is no rest.
+You've done this before. In exercise 08/08 of the Clojure module, `(let ((x 1)) body)` became
+`((lambda (x) body) 1)`. `do` is a shorthand of the same kind, and GHC turns the left into the
+right. It isn't Clojure's `do`, which throws away every value but the last.
+
+`x <- first` isn't an assignment. It names the value that the rest of the block goes on with.
+If `first` is `Nothing` or a `Left`, there is no rest.
 
 A line without an arrow, such as `putStrLn "hi"`, ignores the value.
 
 ## The problem
 
-Fill in the blanks in the evaluator of your language: once with `do`, and once with `>>=`,
-so that you've seen what `do` stands for.
+Finish the evaluator of your language: `evaluate` with `do`, and `decide` with `>>=` and
+without `do`, so that you've seen what `do` stands for.
 
 Compare `evaluate` with what you wrote in 02/08. The checks for `Left` are gone, and it still
 stops at the first fault.
@@ -46,7 +49,6 @@ decide   :: Store Int -> Cond -> Either Fault Bool
 
 - The right side of an arrow must be an `Either Fault` something. After the arrow, the name
   on its left is a plain `Int`.
-- `arith op` and `rel op`, from 02/08, work on plain numbers.
 
 ## Run the tests
 

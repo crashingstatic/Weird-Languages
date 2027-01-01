@@ -34,8 +34,7 @@ Each job can carry more than a tree.
 dfsWith :: Int -> Tree a -> IO [a]
 ```
 
-`sortOn f list` sorts a list by `f` of each item. Lists can be compared too, item by item,
-and `False` is less than `True`.
+`sortOn f list` sorts a list by `f` of each item.
 
 ## Try it yourself
 

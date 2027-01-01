@@ -5,12 +5,15 @@
 A grammar for arithmetic has one rule for each level of precedence. With parsers as values,
 each rule is a line of code.
 
-Two problems are famous for causing trouble, and both have short answers:
+You've solved precedence and grouping before, in the `infix` macro (exercise 07/05 of the
+Clojure module). There, the whole list was in front of you, and you could look for the
+operator that's applied last. A parser reads from left to right, and doesn't know what's
+coming.
 
-- **Precedence:** in `a + b * 2`, the `*` comes first. If a sum is made of *terms*, and a
-  term is made of *atoms*, that happens by itself.
-- **Grouping:** `a - b - 1` means `(a - b) - 1`. The rule "a sum is a sum, a minus, and a
-  term" says so, but a parser that begins by calling itself never reads anything.
+- **Precedence** is easy this way. If a sum is made of *terms*, and a term is made of
+  *atoms*, then the `*` in `a + b * 2` comes first by itself.
+- **Grouping** is harder. `a - b - 1` means `(a - b) - 1`. The rule "a sum is a sum, a minus,
+  and a term" says so, but a parser that begins by calling itself never reads anything.
 
 ## The problem
 

@@ -16,9 +16,4 @@ printNumbered printLine (line : rest) = do
 
 -- | Ask until an answer is good, and give it. The state counts the questions.
 askUntil :: (String -> Maybe a) -> IO String -> StateT Int IO a
-askUntil check ask = do
-  modify (+ 1)
-  answer <- _
-  case check answer of
-    Just good -> pure good
-    Nothing -> _
+askUntil check ask = _

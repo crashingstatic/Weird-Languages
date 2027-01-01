@@ -6,13 +6,7 @@ SQL injection happens when text from a user reaches a query without being escape
 is one function call. The bug is that somebody forgot it, in one place out of two hundred.
 
 A unit was a fact about a number. "This was escaped" is a fact about a text, and you can put
-it in the type the same way:
-
-```haskell
-fromUser :: String -> Text Raw
-escape   :: Text Raw -> Text Safe
-findUser :: Text Safe -> String
-```
+it in the type the same way.
 
 Security tools call this taint tracking, and they do it by searching your code for paths
 that skip the escape. Here the compiler does it on every build.
@@ -27,7 +21,7 @@ export the constructor, like `Port` in 02/06.
    `O''''Brien`.
 2. Fill in the two blanks.
 
-One of the four types is already right. `forLog` takes any text, because it doesn't care.
+One of the four types is already right. Which one?
 
 ## The interface
 
@@ -35,19 +29,18 @@ One of the four types is already right. `forLog` takes any text, because it does
 fromUser :: String -> Text ...
 escape   :: Text ... -> Text ...
 findUser :: Text ... -> String
-forLog   :: Text any -> String
+forLog   :: Text ... -> String
 ```
 
 ## Hints
 
-- `concatMap` applies a function that gives a list to each item, and joins the results.
 - A quote as a `Char` is written `'\''`.
 
 ## How far can you trust it?
 
 In real code, don't escape. Use a library that sends the values separately from the query.
 The same types work there. And there's still a way to turn `Raw` into `Safe` without
-`escape`. Exercise 08 shows it, and closes it.
+`escape`. In exercise 08, you'll find it and close it.
 
 ## Run the tests
 

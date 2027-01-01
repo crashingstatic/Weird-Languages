@@ -30,6 +30,13 @@ transfer from to amount = do
   withdraw from amount
   deposit to amount
 
+-- In Clojure, the first payment would stay, because `false` isn't a failure. `retry` undoes
+-- the whole transaction.
+
+-- | Pay all of these people from one account. Waits until there's enough for everybody.
+payAll :: Account -> [(Account, Int)] -> STM ()
+payAll from payments = mapM_ (\(to, amount) -> transfer from to amount) payments
+
 -- | How much is in all of these accounts together?
 total :: [Account] -> STM Int
 total accounts = sum <$> traverse readTVar accounts

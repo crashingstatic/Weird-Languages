@@ -14,3 +14,10 @@ brokenLaws a b c = [name | (name, ok) <- laws, not ok]
         ("left identity", mempty <> a == a),
         ("right identity", a <> mempty == a)
       ]
+
+-- Each step rounds, so it matters which two numbers are added first. If a million of them
+-- are added on eight cores, the total can depend on how the work was split.
+
+-- | Three numbers that show that `Sum Double` breaks a law.
+proof :: (Double, Double, Double)
+proof = (0.1, 0.2, 0.3)

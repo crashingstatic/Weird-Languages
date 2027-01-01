@@ -2,8 +2,8 @@
 
 ## What you're learning
 
-So far, nothing you've written could print, read a file or ask for the time. A Haskell
-function can only compute its result. So how does a program do anything?
+So far, nothing you've written in Haskell could print, read a file or ask for the time. A
+function here can only compute its result. So how does a program do anything?
 
 An **action** is an ordinary value that *describes* something to do. `putStrLn "hello"`
 doesn't print. It's a value of type `IO ()`, which you can put in a list, pass to a function,
@@ -16,8 +16,8 @@ that the program runs.
 - `first >> second` is an action that does one, then the other.
 - `pure ()` is the action that does nothing.
 
-In the languages you know, writing `save()` in a list runs it on the spot, so you wrap it in
-a closure. Here there's nothing to wrap.
+In Clojure, `[(save!) (quit!)]` does both while it builds the vector, so you'd wrap each one
+in a `fn`. Here there's nothing to wrap.
 
 ## The problem
 
@@ -36,13 +36,6 @@ chosen  :: [String] -> Menu -> [IO ()]
 inOrder :: [IO ()] -> IO ()
 times   :: Int -> IO () -> IO ()
 ```
-
-## Hints
-
-- `inOrder` is a fold, like the ones from aspect 01. What combines two actions, and what do
-  you start from when there are none?
-- An operator needs parentheses when you pass it to a function: `foldr (+) 0`.
-- `replicate n x` is a list of `n` copies of `x`.
 
 ## Run the tests
 

@@ -52,6 +52,20 @@ main = exercise $ do
     account <- newTVarIO 10
     atomically (transfer account account 4)
     readTVarIO account >>= (`shouldBe` 10)
+  it "payAll pays everybody at once" $ do
+    (a, b, c) <- (,,) <$> newTVarIO 10 <*> newTVarIO 0 <*> newTVarIO 0
+    atomically (payAll a [(b, 6), (c, 3)])
+    balances <- traverse readTVarIO [a, b, c]
+    balances `shouldBe` [1, 6, 3]
+  it "payAll pays nobody until there's enough for everybody" $ do
+    (a, b, c) <- (,,) <$> newTVarIO 10 <*> newTVarIO 0 <*> newTVarIO 0
+    payment <- start (atomically (payAll a [(b, 6), (c, 6)]))
+    early <- isWaiting payment
+    before <- traverse readTVarIO [a, b, c]
+    atomically (deposit a 2)
+    result payment
+    after <- traverse readTVarIO [a, b, c]
+    (early, before, after) `shouldBe` (True, [10, 0, 0], [0, 6, 6])
   it "total adds up all the balances" $ do
     accounts <- traverse newTVarIO [1, 20, 300]
     atomically (total accounts) >>= (`shouldBe` 321)

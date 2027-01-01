@@ -2,12 +2,15 @@
 
 ## What you're learning
 
-With locks, moving money between two accounts is a classic trap. Lock them in the wrong
-order, and two transfers wait for each other forever. If a transfer should also *wait* for
-money to arrive, you need a condition variable, and every deposit has to remember to signal
-it.
+You've written this transfer before, with refs and `dosync` (exercise 06/06 of the Clojure
+module). If there wasn't enough money, it returned `false`, and somebody had to try again
+later. This one *waits* until the money is there.
 
-**Software transactional memory** works like a database transaction, but on variables:
+You've built something that waits, too: the queue in Clojure's 06/08. The hard part was the
+moment between looking and starting to wait. And everybody who added an item had to wake up
+whoever was waiting. Here, a deposit knows nothing about the transfers that wait for it.
+
+`TVar` is Haskell's `ref`, and `atomically` is its `dosync`:
 
 | Function | What it does |
 |---|---|
@@ -15,22 +18,29 @@ it.
 | `retry` | give up for now, and start again when something we've read changes |
 | `atomically` | run a transaction. Other threads see all of it or nothing |
 
+Be careful with the word "retry". A Clojure transaction starts again by itself if another one
+got in its way. That happens here too. But `retry` is something that *you* call, when you
+don't like what you've read.
+
 A transaction has the type `STM a`. You can build a bigger one from smaller ones with `do`,
 and it's still one transaction.
 
 This is also about types. A transaction may run several times before it succeeds, so it
-mustn't print anything or send an email. In other languages, that's a warning in the
-documentation. Here, `STM` isn't `IO`, so it doesn't compile.
+mustn't print anything or send an email. In Clojure, that's a warning in the documentation,
+and a `println` in a `dosync` may print twice. Here, `STM` isn't `IO`, so it doesn't compile.
 
 ## The problem
 
-Write four transactions:
+Write five transactions:
 
 - `deposit` adds money.
 - `withdraw` takes money, and waits until there's enough.
 - `transfer` moves money, and waits until there's enough. An account may pay itself. That
   changes nothing. In 2020, someone took about eight million dollars out of the lending
   platform bZx, because an account that paid itself ended up with more.
+- `payAll` makes several payments from one account. Everybody gets their money, or nobody
+  does yet. In Clojure, what would two calls of your `transfer` in one `dosync` do, if the
+  second one returned `false`?
 - `total` adds up some balances.
 
 None of them calls `atomically`. That's for whoever runs them.
@@ -43,13 +53,13 @@ type Account = TVar Int
 deposit  :: Account -> Int -> STM ()
 withdraw :: Account -> Int -> STM ()
 transfer :: Account -> Account -> Int -> STM ()
+payAll   :: Account -> [(Account, Int)] -> STM ()
 total    :: [Account] -> STM Int
 ```
 
 ## Hints
 
 - `STM` is a monad, so `do`, `traverse` and the rest work as you'd expect.
-- Write `transfer` with the other two. Then paying yourself just works.
 
 ## Try it yourself
 

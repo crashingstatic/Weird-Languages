@@ -4,3 +4,7 @@ module A05.Ex05CheckAnyMonoid where
 -- "left identity" and "right identity", in this order.
 brokenLaws :: (Eq a, Monoid a) => a -> a -> a -> [String]
 brokenLaws a b c = _
+
+-- | Three numbers that show that `Sum Double` breaks a law.
+proof :: (Double, Double, Double)
+proof = _

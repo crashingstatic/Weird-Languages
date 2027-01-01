@@ -5,8 +5,8 @@
 You let other people write plugins for your program. They should be able to read a setting
 and say something to the user. What stops one from reading `/etc/passwd`?
 
-Usually, nothing in the code. You need a separate process, or a container, or a careful
-review of every version. The language can't help, because any function can do anything.
+In Clojure, nothing: any function can call `(slurp "/etc/passwd")`. You need a separate
+process, or a container, or a careful review of every version. The language can't help.
 
 In Haskell, a function's type says what it can do. Until now you've used that to *describe*
 code. Here you'll use it as a security boundary.
@@ -45,9 +45,8 @@ runPlugin :: Plugin a -> [(String, String)] -> (a, [String])
 
 ## Hints
 
-- `checkSession` in exercise 05 couldn't open a file either. Look at its type. It worked for
-  *any* `m` with the right abilities.
-- To say "for any `m`" inside another type, write it out: `forall m. ... => m a`.
+- `checkSession` in exercise 05 couldn't open a file either. Look at its type.
+- Search for: rank-N types, `forall` in a type synonym.
 - In `runPlugin`, you choose the `m`. Using the plugin where your own type is expected is
   enough: `case plugin of Sandbox action -> ...`.
 

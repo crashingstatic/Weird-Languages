@@ -4,13 +4,11 @@ import A01.Ex09MaybeInsteadOfNull (firstMatch, safeDiv, safeHead)
 
 -- | Go on with the value, if there is one.
 andThenMaybe :: Maybe a -> (a -> Maybe b) -> Maybe b
-andThenMaybe Nothing _ = Nothing
-andThenMaybe (Just a) next = _
+andThenMaybe start next = _
 
 -- | Go on with the value, unless something went wrong.
 andThenEither :: Either e a -> (a -> Either e b) -> Either e b
-andThenEither (Left problem) _ = _
-andThenEither (Right a) next = _
+andThenEither start next = _
 
 -- | Go on with every item, and join the results.
 andThenList :: [a] -> (a -> [b]) -> [b]
@@ -20,6 +18,4 @@ andThenList items next = _
 -- staircase.
 fullBoxes :: [(String, [Int])] -> String -> Int -> Maybe Int
 fullBoxes catalog item count =
-  firstMatch (\(name, _) -> name == item) catalog `andThenMaybe` \(_, sizes) ->
-    safeHead sizes `andThenMaybe` \size ->
-      _
+  firstMatch (\(name, _) -> name == item) catalog `andThenMaybe` _

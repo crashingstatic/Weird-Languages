@@ -8,7 +8,7 @@ inputs, so you find the bugs you thought of.
 A **law**, also called a property, says what must be true for *every* input:
 
 ```haskell
-roundTrip xs = decode (encode xs) == xs
+reverse (reverse xs) == xs
 ```
 
 The QuickCheck library then makes up hundreds of inputs and looks for one that breaks the
@@ -19,10 +19,8 @@ fail again, and nothing has to be reset between runs.
 
 ## The problem
 
-Fill in two laws about run-length encoding from exercise 01/08.
-
-- `roundTrip`: decoding gives back what was encoded.
-- `runsAreLongest`: two runs next to each other never hold the same item.
+Exercise 01/08 promised two things about run-length encoding, for every list. Write each one
+as a law: `roundTrip` and `runsAreLongest`.
 
 The encoder and decoder are **arguments** of each law. The tests use that to turn the
 question around: they give your law a correct version, which it must accept, and broken
@@ -52,8 +50,6 @@ ghci> quickCheck myRoundTrip
 
 - `zipWith f runs (drop 1 runs)` applies `f` to each run and the one after it. `and` says
   whether every result is `True`.
-- The second blank is a function that takes two runs. It can be a lambda with patterns:
-  `\(_, a) (_, b) -> ...`.
 - The laws use `Bool` items because random lists of `Bool` are full of repeats. Random
   numbers would almost never repeat, and nothing would be grouped.
 

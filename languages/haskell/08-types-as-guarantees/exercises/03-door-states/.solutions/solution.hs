@@ -20,7 +20,7 @@ note event (Door code events) = Door code (events ++ [event])
 -- Read the types and you have the diagram: every arrow is a change that's allowed. No
 -- function checks the state of a door, because there's no wrong state to find.
 
--- | A new door, with this code. It starts closed.
+-- | A new door, with this code.
 newDoor :: Int -> Door Closed
 newDoor code = Door code []
 
@@ -30,11 +30,10 @@ open = note "opened"
 close :: Door Open -> Door Closed
 close = note "closed"
 
--- | Lock a door. It has to be closed first.
 lock :: Door Closed -> Door Locked
 lock = note "locked"
 
--- | Unlock a door, if the code is right. After that it's closed, and no longer locked.
+-- | Unlock a door, if the code is right.
 unlock :: Int -> Door Locked -> Maybe (Door Closed)
 unlock try door@(Door code _)
   | try == code = Just (note "unlocked" door)

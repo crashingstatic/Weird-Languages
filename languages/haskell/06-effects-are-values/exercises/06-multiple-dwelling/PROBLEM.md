@@ -18,9 +18,10 @@ possible answers, and `do` tries every combination.
 on with.
 
 If this looks familiar, it is. A list comprehension is another way to write `do` for lists.
+So was Clojure's `for`, with `:when` in place of `guard`.
 
-SICP adds this to its language in section 4.3, by rewriting the interpreter so that it can go
-back and try again. Here it's a library, and you've already written it.
+In section 4.3, SICP rewrites the interpreter that you built in Clojure, so that it can go back
+and try again. Here it's a library, and you've already written it.
 
 ## The problem
 
@@ -54,7 +55,6 @@ dwellings    :: [Building]
 
 ## Hints
 
-- After `b <- [1 .. 5]`, the next person can be on any floor *except* `b`.
 - `baker home` is Baker's floor.
 - "Next to" means that the difference is 1. `abs` removes a minus sign.
 

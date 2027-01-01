@@ -5,8 +5,8 @@
 `StateT Int IO` keeps a number, and can do I/O. The two kinds of steps have different types:
 
 ```haskell
-get              :: StateT Int IO Int
-printLine "hi"   :: IO ()
+get            :: StateT Int IO Int
+printLine "hi" :: IO ()
 ```
 
 Only the first fits into a `StateT Int IO` block. For the second there's `lift`, which takes
@@ -38,8 +38,6 @@ askUntil      :: (String -> Maybe a) -> IO String -> StateT Int IO a
 ## Hints
 
 - For each step, ask which level it belongs to. Does it use the state, or does it do I/O?
-- `askUntil` is a loop, so the last blank is a call to itself. That call already has the
-  right type, and needs no `lift`.
 
 ## Run the tests
 

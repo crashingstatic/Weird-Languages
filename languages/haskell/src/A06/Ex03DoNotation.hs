@@ -9,14 +9,8 @@ evaluate _ (Lit n) = pure n
 evaluate store (Var name) = case readVar name store of
   Nothing -> Left (Unbound name)
   Just n -> pure n
-evaluate store (Arith op a b) = do
-  x <- evaluate store a
-  y <- _
-  pure _
+evaluate store (Arith op a b) = _ -- use `do`
 
--- | evalCond from 02/08, written with >>= so you can see what `do` stands for.
+-- | evalCond from 02/08 again. Write this one with >>= and without `do`.
 decide :: Store Int -> Cond -> Either Fault Bool
-decide store (Rel op a b) =
-  evaluate store a >>= \x ->
-    _ >>= \y ->
-      _
+decide store (Rel op a b) = _

@@ -28,8 +28,8 @@ Leave out only what you must. The last two tests check both sides: nothing unsaf
 called safe, and nothing safe may be called unsafe. `safe` must look at the fields
 themselves, and not call `fromLine` to find out.
 
-When you're done, look at your condition again. In a real program, someone must make sure
-that it's true. If nobody does, a user name with a comma in it can add a field to your log.
+When you're done, look at your condition again. What could somebody do to your log if nobody
+checks it?
 
 ## The interface
 
@@ -40,9 +40,7 @@ splitUndoesJoin :: [String] -> Property   -- given
 
 ## Hints
 
-- `toLine []` and `toLine [""]` are both the empty text.
-- `all` checks every item of a list. A `String` is a list of characters, so `elem` and
-  `notElem` work on it.
+- `all` checks every item of a list.
 
 ## Run the tests
 

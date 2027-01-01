@@ -30,9 +30,8 @@ broken ones.
 Two things to think about:
 
 - `a < b` and `b < a` are opposites except when the two are equal. How often are two random
-  numbers equal? For the values of variables, it's better not to be random at all: try
-  *every* pair of small numbers, for each random condition.
-- For small intervals, you can find the right answer by brute force, and compare.
+  numbers equal?
+- How do you know the right interval, without using the code that you're testing?
 
 If a law fails on your own function, look at the counterexample. You may have found a real
 bug.

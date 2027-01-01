@@ -86,7 +86,7 @@ Otherwise a loop like `while (0 == 0)` hangs the search before it can be cut off
 `solve` takes a range for the inputs and a list of conditions, and finds values that meet
 them all, or reports that none exist. It extends `bisect` to several variables: work out
 each condition on whole ranges, drop a box when any condition is definitely false, and
-otherwise split the widest range. *Uses 03/10, 04/09.*
+otherwise split a range that an open condition depends on. *Uses 03/10, 04/09.*
 
 Tests include `a * b == 60491` (one solution up to order), `a * b == 65521` (none, since
 it is prime), and four inputs with a fixed sum in increasing order.

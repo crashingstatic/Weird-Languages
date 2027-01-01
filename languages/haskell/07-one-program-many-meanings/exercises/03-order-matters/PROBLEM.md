@@ -12,9 +12,9 @@ There are two ways to combine a state with failure:
 If you catch a failure in the first one, you go on with the state from *before* the step, so
 its changes are undone. In the second, they're kept.
 
-Neither is better, and the choice can be a security bug. Languages with exceptions and
-mutable variables always give you the second kind. If you want the first, you write the undo
-code yourself, and test it, one hopes.
+Neither is better, and the choice can be a security bug. In Clojure, you chose with the kind
+of reference. If something throws inside a `dosync`, its refs are as they were before. An
+atom keeps what `swap!` did to it. Here you choose with the order of two types.
 
 ## The problem
 

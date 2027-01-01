@@ -18,6 +18,10 @@ withdraw account amount = _
 transfer :: Account -> Account -> Int -> STM ()
 transfer from to amount = _
 
+-- | Pay all of these people from one account. Waits until there's enough for everybody.
+payAll :: Account -> [(Account, Int)] -> STM ()
+payAll from payments = _
+
 -- | How much is in all of these accounts together?
 total :: [Account] -> STM Int
 total accounts = _

@@ -48,9 +48,7 @@ exec     :: Machine m => [Stmt] -> m ()
 ## Hints
 
 - `do` works in any `Machine`, because every `Machine` is a `Monad`.
-- `mapM_ step statements` does `step` for each statement in order. `when` and `unless` do
-  something only if a `Bool` is true, or false.
-- A `While` that's true runs its block, and then the same `While` again.
+- Start from your `run` in 02/09. Which of its decisions can't you make here anymore?
 
 ## Run the tests
 

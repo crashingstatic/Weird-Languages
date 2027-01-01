@@ -27,6 +27,10 @@ lead to the failed assert. That's **symbolic execution**, the idea behind KLEE a
 
 You've already built most of it. The capstone is where the parts turn out to be one tool.
 
+The Clojure capstone applied rules to facts until nothing new appeared. That's how CodeQL
+finds bugs, by reading a program. This one finds them by *running* it, on inputs that it
+doesn't know.
+
 | Aspect | What it contributes |
 |--------|---------------------|
 | 01 Programs as Equations | The store, which now holds formulas |
@@ -105,7 +109,8 @@ Left (Unassigned "x")
 before the right side, and a condition before its blocks.
 
 `wellScoped` from 05/09 answers the same question with yes or no. This one needs a reason,
-so think about which type can carry it through the statements. `foldM` from 04/05 can help.
+so think about which type can carry it through the statements. There's a fold whose steps can
+fail. Search Hoogle for its type: `(b -> a -> m b) -> b -> [a] -> m b`.
 
 ### Milestone 2: A machine with unknowns
 
@@ -113,20 +118,18 @@ In 07/10, the machine followed every path but forgot all values. Here, a value i
 after `x = a + 1; y = x * 2;`, `y` holds `(a + 1) * 2`. Write an instance of `Machine` whose
 `Value` is `Expr`, and `explore`, which runs `exec` on it.
 
-A path now has a `World`: its store, and the conditions it has assumed so far. For each
-decision:
+A path now has a `World`: its store, and the conditions it has assumed so far. This is what
+must be true of your tree:
 
-1. It's always a `Fork`, with "true" on the left, as in 07/10.
-2. If both sides of the condition are plain numbers, the answer is known. The other side is
-   `Dead`, and there's nothing to assume.
-3. If not, each side assumes something: the condition, or its `opposite`. Write it with the
-   *values*, not the variables. After `x = a + 1`, the condition `x < 5` is about `a + 1`.
-   It goes at the end of the list.
-4. Before that, ask `possible` about the whole new list. If the answer is no, this side is
-   `Dead`.
-
-Why does a known condition still get a `Fork`? Because `while (0 == 0) { }` would otherwise
-hang the search before anyone could cut it off.
+- Every decision is a `Fork`, with "true" on the left, as in 07/10, even if the answer is
+  known. Otherwise `while (0 == 0) { }` would hang the search before anyone could cut it off.
+- `assumed` says what must be true of the *inputs* to get here, oldest first. After
+  `x = a + 1;`, what do you know about `a` on each side of `if (x < 5)`? You don't have to
+  simplify it.
+- A comparison of two plain numbers says nothing about the inputs, so it isn't assumed.
+- A side that no input can reach is `Dead`. Sometimes the condition alone tells you that. If
+  it doesn't, ask `possible`, which says whether a list of conditions can be true together.
+  Which list do you have to give it?
 
 A failed assert ends its path. Give the condition as it was written, because that's what a
 person will look for.
@@ -164,14 +167,10 @@ all true, or says that there are none.
 Start with `judge`. It works out both sides of a condition on whole ranges, with `evalIn`,
 and says `Always`, `Never` or `Unsure`. One call can rule out millions of inputs.
 
-Then extend 03/10 from one range to several, which together make a *box*. If any condition
-is `Never`, drop the box. If all are `Always`, any values in it are an answer. If not, split
-one of the ranges, and look at both halves.
-
-It matters which one you split. The widest is a good choice, but only among the inputs that
-an undecided condition mentions. If you also split the others, you do the same work again
-for every half. One of the tests has nine inputs that don't matter, and never ends if you
-get this wrong.
+Then extend 03/10 from one range to several, which together make a *box*. There, you had one
+question and one range to split. Now there are several of both. When can you drop a box? When
+are any values from it an answer? And if you have to split, does it matter which range? One of
+the tests has nine inputs that no condition mentions. With the wrong choice, it never ends.
 
 ```
 $ ./check --ghci capstone/4
@@ -256,8 +255,8 @@ Then it stops, and it probably would never have ended. The usual reasons:
 
 - **Milestone 2 or 3:** a known condition didn't get its own `Fork`, or `crashes` looks at
   the whole tree before it gives the first answer.
-- **Milestone 4:** you split an input that no undecided condition mentions.
-- **Milestone 5:** `possible` isn't asked, or only about the newest condition.
+- **Milestone 4:** look at which range you split.
+- **Milestone 5:** when do you ask `possible`, and about which conditions?
 - **Milestone 7:** a law runs a program with `runOrdinary`.
 
 ## When you're stuck

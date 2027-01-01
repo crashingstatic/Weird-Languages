@@ -11,15 +11,22 @@ main = exercise $ do
   it "an operator shrinks to each of its sides" $
     [e `elem` shrinkExpr (Arith Mul x (Lit 0)) | e <- [x, Lit 0]] `shouldBe` [True, True]
   it "nothing shrinks to itself" $ [e | e <- some, e `elem` shrinkExpr e] `shouldBe` []
-  it "a bug with 0 - y shrinks to its smallest case" $ smallest zeroMinus big `shouldBe` Arith Sub (Lit 0) (Lit 1)
-  it "so does a bug with x * 0" $ smallest timesZero big `shouldBe` Arith Mul (Lit 1) (Lit 0)
+  it "a bug with 0 - y shrinks to its smallest case" $
+    smallest zeroMinus big `isOneOf` [Arith Sub (Lit 0) (Lit 1), Arith Sub (Lit 0) x]
+  it "so does a bug with x * 0" $
+    smallest timesZero big `isOneOf` [Arith Mul (Lit 1) (Lit 0), Arith Mul x (Lit 0)]
   it "so does a bug with numbers above 9" $ smallest (hasNumber (> 9)) big `shouldBe` Lit 10
   it "a bug that needs a variable keeps the variable" $ smallest squaresX big `shouldBe` Arith Mul x x
   it "big steps come first, so shrinking a deep expression takes few tries" $
-    (tries zeroMinus deep < 3000) `shouldBe` True
+    (tries (hasNumber (> 99)) (Arith Mul (Arith Add deep (Lit 100)) deep) < 100) `shouldBe` True
   where
     x = Var "x"
     store = [("x", 7)]
+
+    -- Which one you get depends on the side that you try first.
+    found `isOneOf` small
+      | found `elem` small = pure ()
+      | otherwise = expectationFailure ("this can be made smaller, or it doesn't show the bug: " ++ show found)
 
     -- Always move on to the first simpler version that still fails, like QuickCheck.
     smallest fails e = case filter fails (shrinkExpr e) of

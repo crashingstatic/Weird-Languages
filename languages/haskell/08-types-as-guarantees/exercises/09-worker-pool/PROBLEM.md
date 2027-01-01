@@ -10,8 +10,11 @@ mean that the work is over, because somebody may still be busy, and about to add
 jobs. Workers that go home too early leave you with one worker for the rest of the night.
 Workers that never go home leave you with a program that hangs.
 
-With locks, this takes a counter, a condition variable, and a lot of care about who signals
-whom. With `STM` you write down *when* the work is over, and wait for that.
+The queue that you built in Clojure (06/08) waits until somebody adds an item. That's too
+patient here. Once the work is over, nobody ever will.
+
+With locks, this takes a lot of care about who signals whom. With `STM` you write down *when*
+the work is over, and wait for that.
 
 ## The problem
 

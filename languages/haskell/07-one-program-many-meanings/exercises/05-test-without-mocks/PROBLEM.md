@@ -2,9 +2,10 @@
 
 ## What you're learning
 
-Code that asks for the time is hard to test. You can wait an hour, or use a library that
-swaps the clock behind the program's back, or pass a `Clock` object through every
-constructor.
+Code that asks for the time is hard to test. In Clojure, you could put the clock in a dynamic
+var and give it another value with `binding`, as you did with `*log-context*` (exercise 07/08
+of the Clojure module). That works, but nothing tells you which functions *need* it. If a test
+forgets one, the function quietly looks at the real clock.
 
 Here you say what the code needs, as a class over monads:
 
@@ -17,7 +18,7 @@ checkSession :: Host m => String -> Int -> m Bool
 ```
 
 `checkSession` works on **any** `m` that can tell the time and log. `IO` can do both. So can
-a type of your own, where the time is a list of numbers and the log is a list of lines.
+a type of your own.
 
 The type tells you more than what the function needs. It also tells you that this is *all*
 it can do. It can't open a file, because `Host` doesn't offer that.
@@ -25,8 +26,7 @@ it can do. It can't open a file, because `Host` doesn't offer that.
 ## The problem
 
 1. Write the code that you want to test: `checkSession` and `timed`.
-2. Write the pretend host. `Fake` is a `State` that holds the times the clock will show and
-   the lines logged so far.
+2. Write the pretend host, `Fake`. What does it have to remember?
 3. Write `simulate`, which runs something on the pretend host.
 
 A session is good for 3600 seconds, *including* the last one.
@@ -44,7 +44,6 @@ simulate     :: [Int] -> Fake a -> (a, [String])
 - Write `checkSession` and `timed` with `do`, as if `m` were `IO`.
 - `Fake` followed by a `State` action makes a `Fake` action. `Fake $ do ...` lets you write
   it as a block.
-- The state is a pair, so `(times, logged) <- get` takes it apart.
 - `deriving (Functor, Applicative, Monad)` on a `newtype` borrows the instances of the type
   inside.
 

@@ -51,6 +51,9 @@ vaultKey :: Int
 A state can hold more than one thing if you make it a record. `nub` removes repeated items
 from a list.
 
+`exec` works for many machines, and this time GHC can't always tell which one you mean. Then it
+says that a type is ambiguous. Search for: type annotation in an expression.
+
 ## Run the tests
 
 From `languages/haskell/`:

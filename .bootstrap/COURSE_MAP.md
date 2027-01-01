@@ -125,7 +125,7 @@ The same problem, or the same idea, in more than one module. Each later one must
 | Transactions | 06/02, 06/06 | 08/06–07 | | 01/06 |
 | What's undone after a failure | 06/06 | 07/03, 07/09 | | |
 | Races | 06/04, 06/05, 06/08 | 08/09 | 03/10, 08/07 | |
-| Locks and their order | 06/10 | 08/06 | | 03/09 |
+| Locks and their order | 06/10 | | | 03/09 |
 | Waiting without polling | 06/08 | 08/06–07, 08/09 | | 02 |
 | When is the work over? | 06/09 | 08/09 | | |
 | Work that's put off | 06/07, 07/04 | 03 | 07/10, capstone 4 | |
@@ -149,7 +149,7 @@ The same problem, or the same idea, in more than one module. Each later one must
 | "For each of these, if" | 04/06 | 06/06 | | |
 | The Multiple Dwelling puzzle | | 06/06 | 04/03 | |
 | Pythagorean triples | | 06/07 | 04/01 | |
-| Choosing the search order, and how deep to look | 03/08 | 03/09, 06/07, capstone 3, 6 | 01/07, 04/01, 04/08, 06/06, 07/04 | |
+| Choosing the search order, and how deep to look | 03/08 | 03/09, 06/07, 08/10, capstone 3, 6, 8 | 01/07, 04/01, 04/08, 06/06, 07/04 | |
 | Solving for the inputs of a check | | 03/10, capstone 4–6 | 06/07, 06/08 | |
 | A third answer: unsure, undefined, still waiting | | 03/10, capstone 4 | 07/10, 08/05 | |
 | "Not" needs a search that's finished | | | 04/05, 08/03, 08/05 | |
