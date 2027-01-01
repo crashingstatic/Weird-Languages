@@ -2,7 +2,8 @@
 
 ## What you're learning
 
-An answer lives until Prolog looks for the next one. To count answers, or to compare them, you
+In Haskell's list monad, all the answers were in a list from the start. Here they come one at a
+time, and each is gone when Prolog looks for the next. To count answers, or to compare them, you
 need them all at once. **`findall(What, Question, List)` asks the question until there are no more
 answers**, and puts one `What` into the list for each.
 
@@ -32,14 +33,14 @@ their first part.
 prices(-Prices)
 how_many(+Max, -N)
 total_price(-Total)
-cheapest(-Name)
+cheapest(?Name)
 ```
 
 ## Hints
 
 - The question can have several conditions: `findall(X, (first(X), second(X)), List)`. The
   parentheses are needed.
-- What you collect doesn't have to be a variable. `Price-Name` is fine.
+- If `cheapest(tea)` says yes: what does your `findall` ask when Name is already known?
 
 ## Run the tests
 

@@ -17,9 +17,6 @@ Write three predicates:
 - `doubled(A, B)`: B is twice A.
 - `less(A, B)`: A is smaller than B.
 
-You need two rules for `added`. Adding nothing to B gives B. And if A + B = C, then what do you
-know about the number after A?
-
 Use `added` to write the other two. Then ask `added(A, B, s(s(s(z))))` for every way to split 3.
 
 ## The interface
@@ -31,11 +28,6 @@ less(?A, ?B)
 ```
 
 When C is known, every question about `added` must end.
-
-## Hints
-
-- For the second rule, take one `s` off the front of A *and* off the front of C.
-- A is smaller than B if you can add something to A and get B, and that something isn't zero.
 
 ## Run the tests
 

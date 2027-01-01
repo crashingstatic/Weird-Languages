@@ -39,10 +39,8 @@ assemble(?Program, ?Code)   % Program or Code must be known
 
 ## Hints
 
-- Program, code and list of labels all have the same length. `same_length(Xs, Ys)` from the
-  library says that, and gives you lists of holes.
-- `nth0(Position, List, X)` from the library also runs in both directions.
-- What's in the list of labels when you read the first jump? Does it matter?
+- A label's address is its position. What could you look it up in, before you've read any label?
+- `same_length(Xs, Ys)` and `nth0(Position, List, X)` from the library run in both directions.
 
 ## Run the tests
 
@@ -58,6 +56,9 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 The list of all labels goes into every step, although it's empty when you start. No step waits for
 it, and no step comes back to fix anything.
+
+Haskell can do half of this. Thanks to laziness, a jump can look at a table of labels that's still
+being built, as your formulas did in Haskell's 03/08. But it can't run that backward.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) does it in two passes, as in every compiler course.
 It gives the same code. It even finds the program again. But it builds its table of labels from

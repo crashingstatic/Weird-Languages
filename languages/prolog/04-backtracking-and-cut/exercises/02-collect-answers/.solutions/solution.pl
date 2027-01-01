@@ -13,6 +13,6 @@ how_many(Max, N) :- findall(Name, ( drink(Name, Price), Price =< Max ), Names), 
 
 total_price(Total) :- prices(Prices), sum_list(Prices, Total).
 
-% Name is only filled in at the end. Inside findall it would have to be a different one each time,
-% and findall undoes every answer after it has been copied into the list.
+% Inside findall, the drink has a name of its own. If that were Name, cheapest(tea) would only look
+% at tea, and there's nothing cheaper among the teas.
 cheapest(Name) :- findall(Price-Name0, drink(Name0, Price), Pairs), msort(Pairs, [_-Name|_]).

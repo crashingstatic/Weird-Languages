@@ -2,11 +2,11 @@
 
 % A line is line(point(X1, Y1), point(X2, Y2)).
 
-% TASK: replace the blank with a line from Start to End.
+% ends(?Line, ?Start, ?End): the line runs from Start to End.
 ends(___, Start, End).
 
-% TASK: replace the blank with the second point. Use _ for a part that can be anything.
-vertical(line(point(X, _), ___)).
+% vertical(?Line)
+vertical(___).
 
-% TASK: replace the blank.
-reversed(line(A, B), ___).
+% reversed(?Line1, ?Line2): the same line, drawn from the other end.
+reversed(___, ___).

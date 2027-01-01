@@ -1,11 +1,11 @@
-:- module(a04_try_the_next, [triple/4]).
+:- module(a04_try_the_next, [triple/3]).
 
-% The test comes last because it needs all three numbers. When it fails, Prolog goes back to the
-% newest choice, which is C.
+% An endless choice is fine if what comes after it always ends. For a given C there are only so many
+% pairs to try, so Prolog always gets back to the next C. With A or B first and C last, it wouldn't.
 
-% triple(+Max, ?A, ?B, ?C): A*A + B*B = C*C, with A < B and C at most Max.
-triple(Max, A, B, C) :-
-    between(1, Max, A),
-    between(A, Max, B),
-    between(B, Max, C),
+% triple(?A, ?B, ?C): A*A + B*B = C*C, with A < B
+triple(A, B, C) :-
+    between(1, inf, C),
+    between(1, C, B),
+    between(1, B, A),
     A*A + B*B =:= C*C.

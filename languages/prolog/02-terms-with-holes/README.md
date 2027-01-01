@@ -8,8 +8,8 @@ and you can hand it around, store it and compare it before anyone fills them in.
 
 ## Why it matters
 
-Unification is the engine under everything that follows. It's also what's inside the type checker
-of your favorite language. In exercise 08 you'll write one, in three rules.
+Unification is the engine under everything that follows. It's also what's inside GHC's type
+checker. In exercise 08 you'll write one, in three rules.
 
 The last two exercises start the topic that the capstone is about: a protocol in which Alice and
 Bob can't know everything that arrives. What they can't know is a hole, and someone else can
@@ -17,8 +17,9 @@ fill it.
 
 ## SICP mapping
 
-Sections 4.4.2, "How the Query System Works", and 4.4.4, where SICP implements unification. Here
-it's built in.
+Sections 4.4.2, "How the Query System Works", and 4.4.4, where SICP implements unification.
+The `match` from your Clojure capstone was half of it, since only one side could have variables.
+Here both can, and it's built in.
 
 ## Prerequisites
 
@@ -49,7 +50,7 @@ Aspect 01.
 
 ## When you're done
 
-You see `null` in a language you know, and you think of what a hole would do in its place. You
+You see `null` or `Nothing`, and you think of what a hole would do in its place. You
 can say what a term doesn't know yet, and you know which operations fill holes and which only
 look.
 

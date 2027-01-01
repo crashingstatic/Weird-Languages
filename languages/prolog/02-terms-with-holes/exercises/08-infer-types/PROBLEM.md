@@ -2,12 +2,9 @@
 
 ## What you're learning
 
-In a language with type inference, you write a function without any types, and the compiler works
-them out. Compilers do it with unification: a type that isn't known yet is a hole, and each use of
-the value fills in more of it. A typical implementation has a few hundred lines, and most of them
-build a unification engine.
-
-You already have one.
+In the Haskell module, GHC worked out the type of everything that you didn't annotate. It does that
+with unification: a type that isn't known yet is a hole, and each use of the value fills in more of
+it. Most of such a type checker is a unification engine. You already have one.
 
 ## The problem
 
@@ -32,12 +29,14 @@ Write `type_of(Program, Type)`. The rules are the ones you'd expect:
   tells you what A is.
 - `call(F, Argument)` has type B if F is a function from A to B, and the argument has type A.
 
-You'll need a helper that also knows the types of the variables around it. A chain like the one in
-exercise 04 works well, but this one must have an end.
+You'll need a helper that also knows the types of the variables around it. That's the environment
+from your Clojure interpreter, with types in place of values. A chain like the one in exercise 04
+works well, but this one must have an end.
 
 **Some programs have no type.** `fun(x, call(var(x), var(x)))` passes a function to itself. Its
-type would have to contain itself: A = (A -> B). `=` doesn't check for that, because the check
-takes time. `unify_with_occurs_check(X, Y)` is `=` with the check. Work out where you need it.
+type would have to contain itself: A = (A -> B). GHC rejects `\x -> x x` for the same reason. `=`
+doesn't check for that, because the check takes time. `unify_with_occurs_check(X, Y)` is `=` with
+the check. Work out where you need it.
 
 ## The interface
 

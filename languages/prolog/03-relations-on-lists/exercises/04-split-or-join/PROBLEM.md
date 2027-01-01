@@ -9,10 +9,9 @@ String[] parts = path.split("/");
 String path    = String.join("/", parts);
 ```
 
-They're documented apart, implemented apart, and tested apart. Then someone finds a path where
-splitting and joining gives back something else.
-
-They're about one relation: **this list, with these separators, has these parts.** Say that once.
+They're written apart, so they can disagree. In Haskell you'd state a law,
+`join (split path) == path`, and look for a counterexample. But both are about one relation:
+**this list, with these separators, has these parts.** Say that once.
 
 ## The problem
 
@@ -40,9 +39,9 @@ fields(?Parts, +Separator, ?List)   % Parts or List must be known
 
 ## Hints
 
-- Either there's only one part, or there's a first part, a separator, and more parts.
-- "This part has no separator" needs a small predicate of its own. `dif` can say it about an item
-  that you don't know yet.
+- `joined` can split the list at a separator, but it finds *every* one. How do you get only the
+  first?
+- Nobody may know the items of a part yet. What can you still say about them?
 
 ## Run the tests
 
@@ -56,7 +55,8 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 ## After it passes
 
-Both directions agree because there's only one description to agree with.
+Both directions agree because there's only one description to agree with. So there's no law to
+test.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) is a good splitter. It walks through the list,
 collects items in a second list, and starts a new part at each separator. You could call it from

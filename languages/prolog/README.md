@@ -1,9 +1,14 @@
 # Prolog Module
 
-This module teaches relational programming through Prolog. Every language you've used runs
-functions: arguments go in, and a result comes out. Prolog has none. You state what's true, and
-then you ask questions. The same few lines answer "is this right?", "what would make it right?" and
-"what are all the ways?", because nothing in them says which part is the input.
+This module teaches relational programming through Prolog. Clojure and Haskell run functions:
+arguments go in, and a result comes out. Prolog has none. You state what's true, and then you ask
+questions. The same few lines answer "is this right?", "what would make it right?" and "what are all
+the ways?", because nothing in them says which part is the input.
+
+You've built something like it: the Datalog engine in Clojure's capstone. Now it's the other way
+around. The engine is built in, and you write the rules. Yours always finished, gave each answer
+once, and could only repeat values that were in the facts. Prolog does none of that, and that's its
+power and its price.
 
 **The way you usually work won't get you through.** From the fourth exercise of each aspect on, the
 tests ask questions that the familiar solution can't answer. When that happens, read the question
@@ -14,15 +19,14 @@ most. You don't need a background in it.
 
 ## Prerequisites
 
-- An undergraduate CS degree or equivalent systems knowledge.
-- About three years of professional experience in C-family languages.
-- Comfort with recursion, linked lists, trees and unit tests.
+- The Clojure and Haskell modules, with their capstones. The exercises refer to both by number:
+  "Haskell's 06/06" is exercise 06 of its aspect 06. A number alone, such as 02/09, is an exercise
+  of this module.
 - [Docker](https://www.docker.com/products/docker-desktop/) and a text editor. You can also
   install SWI-Prolog yourself, without Docker.
 
-You don't need any Prolog. You don't need to have done the other modules either, but the contrast
-with Haskell is worth it: Haskell declares what values *are*, and Prolog declares what relations
-*hold*. Six exercises show both.
+You don't need any Prolog. Haskell declares what values *are*, and Prolog declares what relations
+*hold*. Six exercises put the two side by side.
 
 ## Setting up
 
@@ -84,8 +88,9 @@ right answers are, and what you gave.
 
 Use `--use-solutions` when an exercise builds on an earlier one of yours that isn't working yet.
 
-Each question stops after 5 seconds (10 in the capstone). "Still running" and "Ran out of memory" usually mean
-that your rules go around in circles. That's normal here, and learning to see why is part of the course.
+Each question stops after 5 seconds (10 in the capstone). "Still running" and "Ran out of memory"
+usually mean that your rules go around in circles. That's normal here, and learning to see why is
+part of the course.
 
 ### Asking your own questions
 
@@ -150,8 +155,8 @@ A blank is written `___`, with three underscores. Replace each one, and don't ch
 - **`Not written yet: next_to/2`**: the starter's first line promises a predicate called `next_to`
   with two arguments, and there's no rule for it. `message//1`, with two slashes, is a grammar
   rule.
-- **`only used once: Freind. Is it misspelled?`**: you mentioned a variable, and then never again. It's nearly always
-  a misspelling. If you meant it, call it `_Friend`.
+- **`only used once: Freind. Is it misspelled?`**: you mentioned a variable, and then never again.
+  It's nearly always a misspelling. If you meant it, call it `_Friend`.
 - **`Syntax error: Operator expected`**: the mistake is often at the end of the line *before*. Look
   for a missing dot or comma.
 - **`false.`**: that's not an error. It's an answer. A misspelled name of a person also gives
@@ -172,10 +177,16 @@ dot is a nudge, not a lock.
 
 ## Where to go next
 
-The course leaves these out on purpose, because you don't need them to think in Prolog.
+The next module is Erlang. Patterns and `=` look familiar there, and some of the notation comes
+straight from Prolog. But `=` only matches in one direction again, and nothing gets searched. What's
+new is a program made of many small ones that share nothing, and that are allowed to crash.
 
-- **Datalog** (`Soufflé`, `CodeQL`): Prolog's rules without the endless searches, used on code with
-  millions of lines. After 08/06 you know how it works.
+If you'd like to stay with Prolog for a while, look at these *after* the capstone. The course leaves
+them out on purpose, because you don't need them to think in Prolog.
+
+- **Datalog** (`Soufflé`, `CodeQL`): what you built in Clojure's capstone, made for code with
+  millions of lines. It has Prolog's rules, without the endless searches. After 08/06 you know how it
+  works.
 - **Answer set programming** (`clingo`): state the rules, and get every world that fits them.
 - **miniKanren** (*The Reasoned Schemer*): the relations without the cut, in a few lines of Scheme.
 - **Mercury**: Prolog with types, and with directions that the compiler checks.

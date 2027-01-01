@@ -21,11 +21,20 @@ flawed(fileshare).
 
 password_on(laptop, web).
 password_on(files, payroll).
+password_on(mail, database).
 
-% One step. Two reasons, so two rules.
-step(A, B) :- connected(A, B), runs(B, Program), flawed(Program).
-step(A, B) :- connected(A, B), password_on(A, B).
+% Is the next machine open? That depends on everything the intruder controls by then, so it can't be
+% a fact about two machines.
 
-% Any number of steps. Nothing here says where the search starts.
-takeover(A, B) :- step(A, B).
-takeover(A, C) :- step(A, B), takeover(B, C).
+% takeover(?Start, ?Target): someone who controls Start can end up in control of Target.
+% `connected` goes first. It fills in Near, so the question that follows is a smaller one.
+takeover(Start, Target) :-
+    connected(Near, Target), controls(Start, Near), opens(Start, Target).
+
+% controls(?Start, ?Machine): Start itself, or a machine taken over from there.
+controls(Machine, Machine).
+controls(Start, Machine) :- takeover(Start, Machine).
+
+% opens(?Start, +Machine): a flaw opens it for anyone, and a password for those who found it.
+opens(_, Machine) :- runs(Machine, Program), flawed(Program).
+opens(Start, Machine) :- password_on(Other, Machine), controls(Start, Other).

@@ -28,7 +28,7 @@ It looks like one story. But nobody sees the whole story. Alice knows whom she's
 her own number is. She has **no idea** what Nb will be. Bob knows even less when it starts.
 
 Write down what each of them does, as a list of steps in brackets:
-`[send(M1), recv(M2), send(M3)]`. (Aspect 03 is about lists. Here you only need to write some.)
+`[send(M1), recv(M2), send(M3)]`. (That's a list, as in Haskell. Aspect 03 has more on them.)
 Use a hole for everything that this player can't know. If a hole gets filled in one step, it's
 filled in all later ones.
 

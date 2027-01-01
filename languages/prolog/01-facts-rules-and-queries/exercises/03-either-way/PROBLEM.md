@@ -3,8 +3,8 @@
 ## What you're learning
 
 A predicate can have several rules. Prolog tries **every one of them**, from top to bottom, and
-collects the answers. This isn't `if`/`else`. When the first rule gives an answer, the others
-still get their turn.
+collects the answers. This isn't `if`/`else`, and it isn't like Haskell, where only the first
+equation that fits counts. When the first rule gives an answer, the others still get their turn.
 
 So "or" is usually just another rule:
 
@@ -33,9 +33,9 @@ connected(X, Y)   % they share a border, or there's a ferry
 
 ## Hints
 
-- Use `border` in your new rule, and not `next_to`. `next_to(X, Y) :- next_to(Y, X).` is a true
-  statement, but it answers a question by asking the same question, forever.
-- `;` separates conditions, just as `,` does. You can use it more than once.
+- If the test says "Still running" or "Ran out of memory": which question does your new rule ask
+  first?
+- `;` separates conditions, just as `,` does.
 
 ## Run the tests
 

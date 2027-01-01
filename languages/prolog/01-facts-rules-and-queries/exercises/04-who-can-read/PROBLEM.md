@@ -14,7 +14,8 @@ Each one walks the same data in a different order, and all three must agree. If 
 access change, you change them in three places.
 
 In Prolog you write down when it's *allowed*. **The caller decides what the question is, by
-choosing where to put the holes.**
+choosing where to put the holes.** Your Clojure engine could do that too. But there you wrote the
+engine, and the tests had the rules. Now it's the other way around.
 
 ## The problem
 
@@ -41,9 +42,8 @@ The facts are in the starter: `user/1`, `owner/2`, `in_group/2`, `shared_with/2`
 
 ## Hints
 
-- Write one rule for each line of the list above.
-- "Who can read the menu?" should list users. If Prolog answers with a hole, one of your rules
-  never says who the user is.
+- "Who can read the menu?" should list users. If Prolog answers with a hole, what does that say?
+  (Kurt had one in 01/01.)
 
 ## Run the tests
 

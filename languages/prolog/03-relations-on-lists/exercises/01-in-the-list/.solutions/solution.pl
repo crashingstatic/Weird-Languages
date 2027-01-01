@@ -1,6 +1,7 @@
 :- module(a03_in_the_list, [in_list/2, second/2]).
 
-% There's no rule for the empty list. Nothing is in it, so there's nothing to say.
+% There's no rule for the empty list. Haskell needs an equation that says `False` for it. Here, no
+% rule means no.
 
 % in_list(?X, ?List): X is one of the items in List.
 in_list(X, [X|_]).

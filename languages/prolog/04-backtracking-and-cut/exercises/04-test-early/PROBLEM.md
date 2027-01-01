@@ -3,10 +3,8 @@
 ## What you're learning
 
 Here's what "sorted" means: the same items, in an order where none is smaller than the one before
-it. In C or Java that's a comment above a function, and the function does something else, in
-thirty lines.
-
-Here the comment runs:
+it. In exercise 05/04 of the Haskell module that was a law, and you used it to catch bad sorts. Here
+the law sorts:
 
 ```prolog
 sorted(List, Sorted) :- permutation(List, Sorted), in_order(Sorted).
@@ -17,7 +15,7 @@ look at how it wastes its time. If an order starts with 7, 3, it's wrong already
 3,628,800 orders that start like that, and the program completes every one of them before it says
 no.
 
-**The cure isn't a better algorithm. Test each choice as soon as you make it.**
+When could the program have known?
 
 ## The problem
 
@@ -27,8 +25,8 @@ The starter has two correct programs that are too slow:
 - `seated(Guests, Row)`: Row is an order in which every guest speaks a language that the next one
   speaks too.
 
-Make both fast enough for 12. Keep the idea: choose an item, and test it. `select(X, List, Rest)`
-from the library takes one item out of a list, and tries the next one if you come back.
+Make both fast enough for 12, without a cleverer algorithm. `select(X, List, Rest)` from the library
+takes one item out of a list, and tries the next one if you come back.
 
 You don't need to know any sorting algorithm. That's lucky, because there isn't one for `seated`.
 
@@ -41,7 +39,7 @@ seated(+Guests, ?Row)
 
 ## Hints
 
-- The first item can be any item. After that, the test needs to know which item came before.
+- The first item can be any item. What does a test of the second need to know?
 
 ## Run the tests
 

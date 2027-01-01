@@ -20,6 +20,12 @@ old = "teaches(alan, chess)."
 new = "teaches(chess, alan)."
 
 [[mistake]]
+exercise = "01"
+why = "takes \"every course\" for a course with that name"
+old = "teaches(kurt, _)."
+new = "teaches(kurt, course)."
+
+[[mistake]]
 exercise = "02"
 why = "doesn't tie the student to the course"
 old = "teaches(Teacher, Course), takes(Student, Course)"
@@ -30,6 +36,18 @@ exercise = "02"
 why = "swaps the arguments of book"
 old = "book(Course, Book)."
 new = "book(Book, Course)."
+
+[[mistake]]
+exercise = "02"
+why = "counts any book that the school uses"
+old = "teaches(Teacher, Course), book(Course, Book), wrote"
+new = "teaches(Teacher, _), book(_, Book), wrote"
+
+[[mistake]]
+exercise = "02"
+why = "counts a book that somebody else wrote"
+old = "wrote(Teacher, Book)."
+new = "wrote(_, Book)."
 
 [[mistake]]
 exercise = "03"
@@ -81,15 +99,21 @@ new = "born(B, _).\n\n% needs"
 
 [[mistake]]
 exercise = "06"
-why = "forgets the single flight"
-old = "reachable(X, Y) :- flight(X, Y).\n"
-new = ""
+why = "counts routes with more stops, too"
+old = "stop(_, direct))."
+new = "stop(_, _))."
 
 [[mistake]]
 exercise = "06"
 why = "stops after two flights"
-old = "flight(X, Stop), reachable(Stop, Y)."
-new = "flight(X, Stop), flight(Stop, Y)."
+old = "stop(Stop, Rest)) :- flight(X, Stop), route(Stop, Y, Rest)."
+new = "stop(Stop, direct)) :- flight(X, Stop), flight(Stop, Y)."
+
+[[mistake]]
+exercise = "06"
+why = "writes the stops in reverse order"
+old = "flight(X, Stop), route(Stop, Y, Rest)."
+new = "flight(Stop, Y), route(X, Stop, Rest)."
 
 [[mistake]]
 exercise = "07"
@@ -122,6 +146,18 @@ old = "manages(max, pia)."
 new = "manages(nora, pia)."
 
 [[mistake]]
+exercise = "08"
+why = "only looks as far as the managers' own manager"
+old = "manages(BossA, A), same_level(BossA, BossB)"
+new = "manages(BossA, A), peers(BossA, BossB)"
+
+[[mistake]]
+exercise = "08"
+why = "puts someone on their own level"
+old = "same_level(A, B) :- peers(A, B).\n"
+new = "same_level(A, A).\n"
+
+[[mistake]]
 exercise = "09"
 why = "only checks bookings"
 old = "problem(key(P, R)) :- key(P, R), \\+ person(P).\n"
@@ -144,17 +180,24 @@ new = "\\+ room(R), key(P, R)."
 [[mistake]]
 exercise = "10"
 why = "forgets that the machines must be connected"
-old = "step(A, B) :- connected(A, B), runs(B, Program)"
-new = "step(_, B) :- runs(B, Program)"
+old = "connected(Near, Target), controls(Start, Near), opens(Start, Target)."
+new = "runs(Target, _), dif(Start, Target), opens(Start, Target)."
+
+[[mistake]]
+exercise = "10"
+why = "only uses a password from the machine that it's stored on"
+old = "controls(Start, Near), opens(Start, Target)."
+new = "controls(Start, Near), opens(Near, Target)."
+also = [["password_on(Other, Machine), controls(Start, Other).", "password_on(Start, Machine)."]]
+
+[[mistake]]
+exercise = "10"
+why = "asks about takeover before anything is known"
+old = "connected(Near, Target), controls(Start, Near), opens"
+new = "controls(Start, Near), connected(Near, Target), opens"
 
 [[mistake]]
 exercise = "10"
 why = "only takes one step"
-old = "step(A, B), takeover(B, C)."
-new = "step(A, B), step(B, C)."
-
-[[mistake]]
-exercise = "10"
-why = "needs a flaw and a password"
-old = "flawed(Program).\nstep(A, B) :- connected(A, B), password_on(A, B)."
-new = "flawed(Program), password_on(A, B)."
+old = "controls(Start, Machine) :- takeover(Start, Machine).\n"
+new = ""

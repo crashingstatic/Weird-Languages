@@ -21,16 +21,17 @@ flawed(fileshare).
 
 password_on(laptop, web).
 password_on(files, payroll).
+password_on(mail, database).
 
-step(A, B) :- connected(A, B), runs(B, Program), flawed(Program).
-step(A, B) :- connected(A, B), password_on(A, B).
-
-% The old way: a breadth-first search from Start, with a queue and a list of visited machines.
+% The old way: start with one machine, and add others until nothing new comes out.
 takeover(Start, Target) :-
-    search([Start], [Start], Found), member(Target, Found), Target \== Start.
+    saturate([Start], Machines), member(Target, Machines), Target \== Start.
 
-search([], Visited, Visited).
-search([Machine|Queue], Visited, Found) :-
-    findall(Next, ( step(Machine, Next), \+ member(Next, Visited) ), New0), sort(New0, New),
-    append(Queue, New, Queue1), append(Visited, New, Visited1),
-    search(Queue1, Visited1, Found).
+saturate(Known, Machines) :- new_machine(Known, New), !, saturate([New|Known], Machines).
+saturate(Machines, Machines).
+
+new_machine(Known, New) :-
+    member(Near, Known), connected(Near, New), \+ member(New, Known), opens(Known, New).
+
+opens(_, Machine) :- runs(Machine, Program), flawed(Program).
+opens(Known, Machine) :- password_on(Other, Machine), member(Other, Known).

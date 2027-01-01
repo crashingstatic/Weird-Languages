@@ -2,19 +2,24 @@
 
 ## What you're learning
 
-This is the best-known predicate in Prolog, and two rules define it:
+In Haskell, this is how you join two lists:
 
-- Joining the empty list and Ys gives Ys.
-- Joining `[X|Xs]` and Ys gives a list that starts with X. Its rest is Xs and Ys, joined.
+```haskell
+[]       ++ ys = ys
+(x : xs) ++ ys = x : (xs ++ ys)
+```
 
-In Java that would be a method that takes two lists and returns a third. Here it's **a relation
-between three lists**, and any of them can be the unknown.
+It says what `xs ++ ys` *is*. Two lists go in, and one comes out.
+
+A predicate has no value, so nothing can stand where `(xs ++ ys)` stands. What you can say is when
+three lists belong together. **Haskell declares what values are. Prolog declares what relations
+hold.** That sounds like a small difference, until you ask.
 
 ## The problem
 
 Fill in both rules of `joined(Xs, Ys, Zs)`: Zs is Xs followed by Ys.
 
-Then ask it the four questions below. In most languages that's four methods.
+Then ask it the four questions below. In Haskell that's four functions.
 
 ```prolog
 joined([a, b], [c], Zs)      % join
@@ -31,11 +36,6 @@ joined(?Xs, ?Ys, ?Zs)
 
 The library has the same predicate, called `append/3`. Write your own here. From exercise 03 on
 you can use either.
-
-## Hints
-
-- Read the second bullet above again. It mentions four things: X, Xs, Ys, and the rest of the
-  result.
 
 ## Run the tests
 

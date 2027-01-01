@@ -41,8 +41,8 @@ can_make(+Heard, +Message)
 
 ## Hints
 
-- Look for one new thing that she can learn right now. If there is one, add it and start again. If
-  not, you're done.
+- The engine in your Clojure capstone always ended, because rules could only repeat values that were
+  in the facts. Which of the things that Eve can do are like that, and which aren't?
 - A key like `pair(n(na, 1), n(nb, 1))` is never sent in one piece. She may still be able to build
   it.
 - `atom(X)` succeeds if X is an atom.
@@ -60,7 +60,8 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 ## After it passes
 
 You described one step of learning, and repeated it until nothing new came out. The order of the
-messages never mattered.
+messages never mattered. What she can *open* comes to an end. What she can *build* doesn't, so you
+only check it when somebody asks.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) goes through the messages once, and opens each with
 what's known at that point. In a test with a few messages in a sensible order it finds everything.

@@ -2,22 +2,16 @@
 
 ## What you're learning
 
-A logic gate is a small table. An AND gate has four rows, and you can write each one as a fact:
-
-```prolog
-and_gate(0, 0, 0).      % inputs 0 and 0, output 0
-```
-
-A chip is a set of gates with wires between them. **A wire is a variable that appears in two
-places.** So the circuit diagram is already a program.
+A chip is a set of gates with wires between them. A gate doesn't return anything. So how does the
+output of one reach the input of the next?
 
 What would it take to run a chip backward? In C you'd have to try all the inputs. Work out what
 happens here before you run it.
 
 ## The problem
 
-1. Write the tables for `and_gate`, `or_gate` and `xor_gate`. (XOR is 1 if exactly one input is
-   1.)
+1. Write `and_gate`, `or_gate` and `xor_gate`: two inputs and an output, each 0 or 1. (XOR is 1 if
+   exactly one input is 1.)
 2. Wire up a full adder. It adds two bits and a carry from the right, and gives a sum bit and a
    carry to the left:
 

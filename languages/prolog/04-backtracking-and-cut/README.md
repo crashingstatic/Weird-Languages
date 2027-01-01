@@ -3,8 +3,8 @@
 ## What this teaches
 
 The search is built in. When something fails, Prolog goes back to the last choice and takes the
-next one. So your job isn't to write the search. It's to steer it: test early, try short answers
-first, and stop when you're done.
+next one. It's `dfs` from the Haskell module, and you can't swap it. So your job isn't to write the
+search. It's to steer it: test early, try short answers first, and stop when you're done.
 
 You'll also learn the cut, which throws choices away. Sometimes these are only wasted work.
 Sometimes they were answers.
@@ -17,7 +17,8 @@ judges every packet correctly, and gives the wrong answer when you ask what gets
 
 ## SICP mapping
 
-Section 4.3, "Nondeterministic Computing". Exercise 03 is SICP's puzzle from 4.3.2.
+Section 4.3, "Nondeterministic Computing". Exercise 03 is SICP's puzzle from 4.3.2, which you know
+from the Haskell module.
 
 ## Prerequisites
 
@@ -35,13 +36,13 @@ Aspects 01 to 03.
   work. A **red** one changes the answers.
 - `( If -> Then ; Else )`, `once/1`: cuts with a limited reach
 - `call/1`, `meta_predicate`: run a goal that somebody handed you
-- **Iterative deepening**: all answers of length 0, then 1, then 2
+- **Iterative deepening**: exercise 08 is about it
 
 ## Exercises
 
-1. **Try the Next:** Pythagorean triples
+1. **Try the Next:** Pythagorean triples, without a limit
 2. **Collect the Answers:** count them, and find the best one
-3. **Multiple Dwelling:** who lives on which floor?
+3. **Multiple Dwelling:** which rules does the puzzle need?
 4. **Test Early:** the same test, in a better place
 5. **Not Proven:** "which pets have no owner?"
 6. **Cut the Rest:** less work, the same answers

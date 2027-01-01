@@ -2,9 +2,6 @@
 
 ## What you're learning
 
-Two different variables can hold the same thing. Nothing stops Prolog from choosing Ann twice,
-because you never said that it mustn't.
-
 `dif(X, Y)` says that X and Y are different. It's not a test that happens at one moment. **It
 stays in force**: if X and Y are still holes, it waits, and stops any later step that would make
 them equal. So you can write it anywhere in a rule.

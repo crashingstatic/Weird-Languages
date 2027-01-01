@@ -18,3 +18,12 @@ question("What does Alice send in run 3?", alice_run(3, bob, [send(M)|_]),
          first(M, enc(pair(n(na, 3), alice), pk(bob)))).
 question("What does Bob wait for at the end of run 4?", bob_run(4, [_, _, recv(M)]),
          first(M, enc(n(nb, 4), pk(bob)))).
+question("If run 1 finds out who a shared partner is, does run 2 know?",
+         ( template(T), T = script(_, [recv(hello(P))|_]),
+           new_runs_with(T, P, runs(Steps1, Steps2)),
+           Steps1 = [recv(hello(alice))|_], Steps2 = [recv(hello(X))|_] ),
+         first(X, alice)).
+question("Do two runs with a shared partner have different secrets?",
+         ( template(T), T = script(_, [recv(hello(P))|_]),
+           new_runs_with(T, P, runs([_, send(challenge(N1, _))], [_, send(challenge(N2, _))])) ),
+         first(N1/N2, n(nb, 1)/n(nb, 2))).

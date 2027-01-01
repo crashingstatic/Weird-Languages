@@ -1,13 +1,13 @@
-:- module(a02_equals_is_not_assignment, [area/3, formula/3, value/2, next/2]).
+:- module(a02_equals_is_not_assignment, [area/3, formula/3, value/2, same_value/2]).
 
-% TASK: Area is a number.
+% area(+Width, +Height, -Area)
 area(Width, Height, Area) :- ___.
 
-% TASK: Formula is the formula itself, not calculated.
+% formula(?Width, ?Height, ?Formula)
 formula(Width, Height, Formula) :- ___.
 
-% TASK: Number is what Formula works out to.
+% value(+Formula, -Number)
 value(Formula, Number) :- ___.
 
-% TASK: Next is one more than N.
-next(N, Next) :- ___.
+% same_value(+Formula1, +Formula2): both work out to the same number.
+same_value(Formula1, Formula2) :- ___.

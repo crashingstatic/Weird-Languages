@@ -63,6 +63,18 @@ new = "size(List, 1, N)"
 
 [[mistake]]
 exercise = "05"
+why = "counts both lists"
+old = "longer([_|_], []).\nlonger([_|Xs], [_|Ys]) :- longer(Xs, Ys)."
+new = "longer(Xs, Ys) :- size(Xs, N1), size(Ys, N2), N1 > N2."
+
+[[mistake]]
+exercise = "05"
+why = "says that a list is longer than itself"
+old = "longer([_|_], [])."
+new = "longer(_, [])."
+
+[[mistake]]
+exercise = "05"
 why = "checks the list, but doesn't use an accumulator"
 old = "total([], Sum, Sum).\ntotal([X|Xs], Sum0, Sum) :- Sum1 is Sum0 + X, total(Xs, Sum1, Sum)."
 new = "total([], Sum, Sum).\ntotal([X|Xs], Sum0, Sum) :- total(Xs, Sum0, Sum1), Sum is Sum1 + X."
@@ -96,6 +108,27 @@ exercise = "07"
 why = "adds at the front"
 old = "add_last(X, Items-[X|Hole], Items-Hole)."
 new = "add_last(X, Items-Hole, [X|Items]-Hole)."
+
+[[mistake]]
+exercise = "07"
+why = "keeps the new items in a second list, as Clojure's queue does"
+old = "empty_queue(Hole-Hole)."
+new = "empty_queue([]-[])."
+also = [
+    ["add_last(X, Items-[X|Hole], Items-Hole).", "add_last(X, Front-Back, Front-[X|Back])."],
+    ["take_first(X, Items-Hole, Rest-Hole) :- Items \\== Hole, Items = [X|Rest].",
+     "take_first(X, [X|Front]-Back, Front-Back).\ntake_first(X, []-Back, Front-[]) :- reverse(Back, [X|Front])."],
+    ["contents(Items-[], Items).",
+     "contents(Front-Back, List) :- reverse(Back, End), append(Front, End, List)."],
+    ["followed_by(Items-Middle, Middle-Hole, Items-Hole).",
+     "followed_by(Front-Back, Queue2, All-[]) :-\n    contents(Queue2, List), reverse(Back, End), append([Front, End, List], All)."],
+]
+
+[[mistake]]
+exercise = "07"
+why = "closes the first queue, so there's no place for the second"
+old = "followed_by(Items-Middle, Middle-Hole, Items-Hole)."
+new = "followed_by(Items-[], Items2-Hole, Items3-Hole) :- append(Items, Items2, Items3)."
 
 [[mistake]]
 exercise = "08"

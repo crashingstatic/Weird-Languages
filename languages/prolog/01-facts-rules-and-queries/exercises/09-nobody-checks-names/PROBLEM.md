@@ -5,14 +5,14 @@
 Ask who booked the *libary*, and Prolog says `false`. It's not an error. Nobody booked a room
 called `libary`, so the answer is correct.
 
-In Haskell you'd write the rooms down as a type:
+In the Haskell module you'd have written the rooms down as a type:
 
 ```haskell
-data Room = Library | Lab | Attic
+data Room = Library | Lab
 ```
 
-After that, a misspelled room doesn't compile, anywhere in the program. **Prolog has no such list,
-and no compiler that would check it.** That's a real weakness. But data is easy to ask questions
+Then GHC would have rejected every misspelled room in the program. **Prolog has no such list, and
+no compiler that would check it.** That's a real weakness. But data is easy to ask questions
 about, and "which of my facts make no sense?" is a question too.
 
 ## The problem
@@ -39,7 +39,7 @@ problem(-Fact)   % Fact is a booking(Person, Room, Day) or a key(Person, Room)
 
 ## Hints
 
-- A fact can sit inside another one: `problem(key(P, R)) :- key(P, R), ...`
+- Look at the answer above. What kind of thing is Fact?
 - When you ask `\+ room(R)`, `R` should already be known. Aspect 04 shows what goes wrong
   otherwise.
 
@@ -62,5 +62,6 @@ such as a booking for a room that the person has no key to. That would be one mo
 [.solutions/old-way.pl](.solutions/old-way.pl) is what you get by reading the data and noting the
 typos. It's right until the next typo.
 
-**One question to think about:** Haskell checks the names in your *program*. What would it do
-about a typo in a file that the program reads?
+**One question to think about:** GHC checks the names in your *program*. Your crash finder from the
+Haskell capstone read programs from files. Who noticed when one of those used a variable that had
+no value?

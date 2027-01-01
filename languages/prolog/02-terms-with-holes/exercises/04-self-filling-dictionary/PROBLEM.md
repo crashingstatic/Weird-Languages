@@ -23,9 +23,7 @@ entry(ann, 5551, entry(bob, 5552, _))
 
 Write `look(Key, Dictionary, Value)`: the dictionary has Value under Key.
 
-You need two rules. Either the first entry is the one, or it's for a different key and you look in
-the rest. That's all. There's no rule for "the key is missing", because the end of the chain is
-something that can still become an entry.
+What should happen when a key isn't there? Write the lookup first, then ask it for a missing key.
 
 Try this in `./ask 02/04`, and read the answer closely:
 
@@ -43,8 +41,7 @@ Each key has one value. Looking up `ann` with two different values must fail.
 
 ## Hints
 
-- `dif` from 01/05 says that the first entry is for another key.
-- An empty dictionary is just a hole. You don't need to create one.
+- Search for: Prolog incomplete data structure.
 
 ## Run the tests
 
@@ -62,5 +59,6 @@ You wrote a lookup, and it also inserts. You didn't write an update for the peop
 early, and they got their answer anyway. There's no moment when the dictionary is "finished". It
 only gets fewer holes.
 
-[.solutions/old-way.pl](.solutions/old-way.pl) returns `missing` when a key isn't there. That's an
-answer, and an answer can't change later. A hole says "I don't know yet", which was the truth.
+[.solutions/old-way.pl](.solutions/old-way.pl) returns `missing` when a key isn't there, as `lookup`
+returns `Nothing` in Haskell. That's an answer, and an answer can't change later. A hole says "I
+don't know yet", which was the truth.

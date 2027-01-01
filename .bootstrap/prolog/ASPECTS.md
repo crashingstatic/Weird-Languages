@@ -12,8 +12,8 @@ has its own brief in `CAPSTONE.md`.
 
 ### What makes Prolog worth learning
 
-Every language you've used runs functions: arguments go in, a result comes out. Even
-Haskell, which looks so different, works that way.
+Clojure and Haskell run functions: arguments go in, a result comes out. They look very different
+from each other, and both work that way.
 
 Prolog has no functions. You state what is true, and then you ask questions. The same few
 lines answer "is this right?", "what would make it right?" and "what are all the ways?",
@@ -63,8 +63,8 @@ what the problem costs in a language the student knows, then asks for the Prolog
 
 - **Not unique:** pattern matching, recursion on lists and immutable data. Clojure and
   Haskell have them too. Constraint solvers and Datalog engines exist as libraries for
-  many languages.
-- **Unique among the languages this audience is likely to know:** matching that fills
+  many languages, and students have written a small one of each by now.
+- **Unique among the languages that students know by then:** matching that fills
   holes on *both* sides, definitions that run in several directions, search as part of the
   language, and unfinished data as an ordinary value. The libraries give you one of these at a
   time. In Prolog they are the language.
@@ -95,21 +95,29 @@ of the 80 exercises use it, and none needs any background.
 
 ## How it fits with the other modules
 
-Any module can be done first, so nothing here assumes the others.
+Students have done the Clojure and the Haskell module, capstones included. `../COURSE_MAP.md` says
+what they can do by then, and where the modules meet. The exercises refer to what the student wrote
+there, and don't explain it again.
 
 - **SICP.** Section 4.4 builds a small Prolog, and 4.3 builds its search. The other two
   modules only touch these. This module also covers constraint propagation (3.3.5).
-- **Clojure.** Its capstone *builds* a Datalog engine: facts and rules, without holes in the
-  data. This module starts where that stops.
-- **Haskell.** Six exercises marked **[contrast]** solve a problem that the Haskell module
-  also solves. `PROBLEM.md` shows the Haskell answer in a few lines, explained for people
-  who haven't done that module, and ends with one question to think about.
+- **Clojure.** Its capstone *builds* a Datalog engine. Students wrote the matching and the loop that
+  stops when nothing new appears. So `ancestor` and `reachable` aren't new, and writing rules is.
+  That engine always finished, gave each answer once, and could only repeat values from the facts.
+  Aspect 01 shows that Prolog does none of these: a fact can have a hole (01), an answer can be
+  built (06), and a true rule can run forever (07).
+- **Haskell.** Its tree of choices, with `dfs`, `bfs` and `cutoff`, is what aspect 04 compares
+  Prolog's search with. Six exercises marked **[contrast]** come back to a topic of that module.
+  `PROBLEM.md` shows what the student did there in a few lines, goes further, and has one question
+  to think about.
+- **What looks the same and isn't.** `=`, two rules for one name (every one that fits counts, and
+  not only the first), capital letters, and `f(x)` inside another term, which isn't a call.
 
 | Problem | Haskell says what the value is | Prolog says what holds | Here | There |
 |---------|-------------------------------|------------------------|------|-------|
 | Types and programs | You write the six functions, and the compiler checks their types | You write the typing rules, and Prolog finds the six functions | 07/09 | 01/07 |
 | Mistakes in names | The compiler stops you | Nothing does, so you write the check | 01/09 | 02 |
-| A logic puzzle | A list of all combinations, filtered | The rules, and nothing else | 04/03 | 06/06 |
+| A logic puzzle | A list of all combinations, filtered | The rules, with numbers, so that you can ask which one is broken | 04/03 | 06/06 |
 | Parse and print | Two functions, and a law that says they agree | One grammar, so there's nothing to disagree | 05/05 | 04/08, 06/10 |
 | Run-length encoding | `encode`, `decode`, and a law | One relation | 06/04 | 01/08 |
 | Trusting a tool | Random programs, checked by laws | *Every* small case, smallest first | 08/09 | 05 |
@@ -156,10 +164,10 @@ reference versions of every earlier exercise.
 ## The aspects
 
 After each aspect's exercises, a table lists the **first instinct** for every T2 and T3
-exercise: what an experienced C or Java developer would write. The last column is the question
-in the test that this instinct can't answer. Every one of them is written down in the exercise's
-`old-way.pl`, and `gates.py` checks that the test rejects it. T1 exercises only teach notation,
-so they have no row.
+exercise: what an experienced C or Java developer would write, or what the student wrote in the
+earlier modules. The last column is the question in the test that this instinct can't answer.
+Every one of them is written down in the exercise's `old-way.pl`, and `gates.py` checks that the
+test rejects it. T1 exercises only teach notation, so they have no row.
 
 ---
 
@@ -168,40 +176,47 @@ so they have no row.
 **SICP:** 4.4.1
 **Big idea:** A program is a list of things that are true. A query with holes asks how to
 fill them, so one rule answers many questions.
-**Why it matters:** This is the whole language in miniature, limits included.
-**Prerequisites:** None.
+**Why it matters:** This is the whole language in miniature, limits included. Students know the idea
+from the engine they wrote, and see where Prolog goes further.
+**Prerequisites:** The Clojure and Haskell modules.
 **Vocabulary:** fact, rule, query, predicate, `name/2`, atom, variable, `_`, `,`, `dif/2`,
 `\+`.
 
-1. **[T1] first-facts** — Fill in facts about who teaches what. Then ask with the hole in a
-   different place each time.
-2. **[T1] first-rule** — Fill in a rule whose two conditions share a variable.
-3. **[T1] either-way** — Add a second rule for the same predicate. Both are tried.
+1. **[T1] first-facts** — Work out from a few clues who teaches what, and ask with the hole in a
+   different place each time. Kurt can teach *every* course. That's one fact, with a hole in it.
+2. **[T1] first-rule** — Fill in rules whose conditions share a variable. The third rule has three
+   conditions, and somebody fits if one of them is left out.
+3. **[T1] either-way** — Add a second rule for the same predicate. Both are tried, unlike
+   Haskell's equations. The rule that only turns the question around worked in the Clojure engine.
+   Here it never ends.
 4. **[T2] who-can-read [payoff]** — Users, groups and files. One rule answers "can Ann read
    it?", "who can?" and "what can Ann read?".
 5. **[T2] shared-birthdays** — Find pairs of people born on the same day. Without `dif`,
    everyone matches themselves.
-6. **[T2] reachable** — One flight, two flights, then any number, on a map with no round
-   trips.
+6. **[T2] reachable** — `ancestor` from the Clojure capstone, on a map with no round trips. It
+   only said *that* you can get there. `route/3` also builds the way, as `stop(madrid, direct)`,
+   and `one_stop` is a question about a route.
 7. **[T2] order-matters** — Correct rules that never finish. Reorder them until every
    question ends. A round trip still defeats them, until 08/01.
 8. **[T3] org-chart** — Design facts and rules for managers, teams and shared bosses, given
-   only the questions.
+   only the questions. `same_level` climbs on both sides at once.
 9. **[T3] nobody-checks-names [contrast]** — Misspell a name, and the answer is a calm
    `false`. Write `problem/1`, which lists facts that mention things that don't exist. This
    exercise introduces `\+` for known values. 04/05 shows what goes wrong with holes.
 10. **[T3] attack-paths [payoff]** — Machines, the programs they run, known holes and stored
-    passwords. Which machines can an intruder take over, and starting from where?
+    passwords. Which machines can an intruder take over, and starting from where? They keep every
+    password they find, so a step isn't a relation between two machines, and this isn't `reachable`
+    again.
 
 | | First instinct | What it can't answer |
 |---|---|---|
 | 04 | A function for each question | Tests ask one predicate, with the hole in three places |
 | 05 | Rule out "the same person" first, with `\=` | "Which pairs?", since two holes could still be equal ✔ |
-| 06 | A loop with a fixed number of hops | A longer trip, and "from where can I get to X?" |
+| 06 | A loop with a fixed number of hops | A longer trip, from either end |
 | 07 | The order of conditions is only style | Anything: it never ends |
 | 08 | Write each answer down as a fact | The same questions after the test hires someone |
 | 09 | Wait for an error about the typo | Which facts are wrong? |
-| 10 | A graph search with a queue and a visited set | "Where would an intruder have to start?" |
+| 10 | Start with one machine, and add others until nothing new comes out, as in the Clojure capstone | "Where would an intruder have to start?" |
 
 ---
 
@@ -216,9 +231,11 @@ type checkers use.
 **Vocabulary:** term, compound term, functor, hole (unbound variable), unify, `=`, `is`,
 `==`, `copy_term/2`, occurs check.
 
-1. **[T1] fill-the-holes** — Fill in terms so that each pair unifies.
+1. **[T1] fill-the-holes** — Work out what a hole becomes when two terms are made the same. In one
+   of the six, two holes become one before anything is known.
 2. **[T1] equals-is-not-assignment** — `X = 1 + 2` and `X is 1 + 2` give different answers.
-   Fill in which one each line needs.
+   Fill in which one each rule needs. Do two formulas have the same value? Neither `=` nor one `is`
+   can tell.
 3. **[T1] take-apart-and-build** — `ends`, `vertical` and `reversed`: facts that read lines and
    also draw them.
 4. **[T2] self-filling-dictionary [payoff]** — Look up a name that isn't there yet, and get a
@@ -234,11 +251,11 @@ type checkers use.
 9. **[T3] messages-with-holes [core]** — Describe what Alice and Bob send and expect. What
    they can't know yet is a hole, so they accept more than their designer meant.
 10. **[T3] fresh-copies [core]** — Two runs of one script, each with its own holes and its
-    own secrets. *Uses 09.*
+    own secrets. Then two runs that still share one hole. *Uses 09.*
 
 | | First instinct | What it can't answer |
 |---|---|---|
-| 04 | A missing key gives `null` | What was the value you handed me before it was known? ✔ |
+| 04 | A missing key gives `null`, or `Nothing` | What was the value you handed me before it was known? ✔ |
 | 05 | Add with a loop, and write subtraction separately | All pairs that add up to 3 |
 | 06 | Compute each gate's output | Which input gives this output? ✔ |
 | 07 | `=` is a harmless comparison | Is the hole still a hole afterward? ✔ |
@@ -256,21 +273,24 @@ directions you didn't plan, and that a list can be used before it's complete.
 **Why it matters:** Most Prolog programs are list relations, and knowing which directions
 end is the main skill.
 **Prerequisites:** Aspects 01–02.
-**Vocabulary:** `[H|T]`, base case, direction, termination, accumulator, difference list.
+**Vocabulary:** `[H|T]`, direction, termination, difference list.
 
 1. **[T1] in-the-list** — Fill in the recursive clause. Then ask which lists contain `x`.
-2. **[T1] joined** — Fill in `joined/3`. Join, split, and find the missing half.
+2. **[T1] joined** — Haskell's `++` next to a relation that has no value. Where does the result
+   go? Then join, split, and find the missing half.
 3. **[T1] built-from-joined** — Prefix, suffix, last and neighbors, each with one or two
    uses of 02.
 4. **[T2] split-or-join** — One relation that splits text at a separator and joins it
    again. *Uses 02.*
 5. **[T2] one-way-arithmetic** — Length and sum with `is`. They work forward. Backward, they
-   raise an error or never end. Find out which questions are safe. Aspect 06 fixes this.
+   raise an error or never end. Find out which questions are safe. `longer` needs no number, so it
+   can keep all its directions. Aspect 06 fixes the others.
 6. **[T2] labels-before-they-exist [payoff]** — Translate a program whose jumps point to lines
    you haven't reached. The address is a hole until you get there. When you're done, the same
    code is also a disassembler, and it links each jump to its target.
 7. **[T2] lists-with-a-hole** — A queue that adds at the end in constant time, because the
-   end is a hole (SICP 3.3.2).
+   end is a hole (SICP 3.3.2). `followed_by` joins two queues without walking through either. That
+   rules out a queue made of two lists, and it's what a grammar rule does (05/02).
 8. **[T3] groups** — `[a,a,b]` and `[[a,a],[b]]`, related in both directions.
 9. **[T3] street-of-holes [payoff]** — A short street with six clues, and then five houses and
    fourteen clues. Start with a street made entirely of holes, and let each clue fill some in.
@@ -281,9 +301,9 @@ end is the main skill.
 | | First instinct | What it can't answer |
 |---|---|---|
 | 04 | One function to split, and one to join | Join, asked of the splitter ✔ |
-| 05 | It works forward, so it's done | Which lists have length 3? It must say it can't, not run forever |
+| 05 | It works forward, so it's done | Which lists have length 3? It must say it can't, not run forever. Which lists are longer than `[a]`? |
 | 06 | A table of labels first, then a second pass | Is there a program that jumps to line 9 of 2? It searches forever ✔ |
-| 07 | Copy the list to add at the end | 2,000 additions within a work limit ✔ |
+| 07 | Copy the list to add at the end | 2,000 additions within a work limit ✔, and joining two queues of 1,000 items in under 100 steps |
 | 08 | A loop that remembers the current run | What was the original list? ✔ |
 | 09 | Generate every street, then check the clues | The answer, within a work limit ✔ |
 | 10 | Make a list of all orders first, and then look for this one | Could this log of 24 steps have happened? |
@@ -300,9 +320,14 @@ and know what a cut throws away.
 **Vocabulary:** choice point, backtracking, generate and test, `between/3`, `findall/3`,
 `\+`, `!`, `->`, `once/1`, green and red cuts.
 
-1. **[T1] try-the-next** — Fill in a search for Pythagorean triples.
-2. **[T1] collect-answers** — Fill in `findall` to gather, count and take the best answer.
-3. **[T1] multiple-dwelling [contrast]** — SICP 4.3.2's logic puzzle. Fill in the rules.
+1. **[T1] try-the-next** — Pythagorean triples without a limit. In Haskell's 06/07 that took a
+   tree and `bfs`. With a search that's always `dfs`, which of the three numbers may be the
+   endless choice?
+2. **[T1] collect-answers** — Fill in `findall` to gather, count and take the best answer. Is
+   `cheapest(tea)` true? It is, if `findall` shares the name with the question.
+3. **[T1] multiple-dwelling [contrast]** — SICP 4.3.2's logic puzzle, solved in Haskell's 06/06.
+   This time the rules have numbers: `breaks(Home, Rule)` says what's wrong with a home. So you can
+   ask which rules the puzzle needs.
 4. **[T2] test-early [payoff]** — A sorted list is a permutation that's in order. That
    sentence is a working program. It's fine for 5 items and hopeless for 12, until you move
    one test. A second program, which seats guests, has no special algorithm to escape to.
@@ -555,20 +580,21 @@ inferences, which don't depend on the machine. ✔
 unsolved starter could pass. The test kit turns any clause that contains one into an error that
 names the line. ✔ It works for facts, rules, grammars and directives.
 
-**Make the old way fail.** This is the most important rule here. Each T2 and T3 exercise has
-an `old-way.pl` next to its solution: the best answer in the style that the student already
-knows, which means correct, readable code. `gates.py` runs the exercise's test on it, and
-requires two things. It passes at least one test, the ordinary question it was written for, and
-it fails at least one other. Without the first condition, a broken old way proves nothing. ✔
-The first drafts of two tests let the old way through, so don't assume. ✔ If you can't make it
-fail, change the exercise.
+**Make the old way fail.** This is the most important rule here. Each T2 and T3 exercise has an
+`old-way.pl` next to its solution: the best answer in the style that the student already knows,
+which means correct, readable code. By now that style includes Clojure and Haskell, so some old
+ways return `Nothing` (02/04), or add facts until nothing new appears (01/10). `gates.py` runs the
+exercise's test on it, and requires two things. It passes at least one test, the ordinary question
+it was written for, and it fails at least one other. Without the first condition, a broken old way
+proves nothing. ✔ The first drafts of two tests let the old way through, so don't assume. ✔ If you
+can't make it fail, change the exercise.
 
-**Say it afterward.** `PROBLEM.md` doesn't warn about the old way, since running into it is
-the lesson. A [payoff] exercise still opens with the cost in C or Java. It just doesn't say that
-the same approach in Prolog will fail. Name the failing test after the question
-("Which input gives this output?"), so the failure explains itself. End `PROBLEM.md` with a
-section "After it passes", which says in two or three sentences what changed in how the student
-had to think, and points to `old-way.pl`.
+**Say it afterward.** `PROBLEM.md` doesn't warn about the old way, since running into it is the
+lesson. A [payoff] exercise still opens with the cost in a language they know. It just doesn't say
+that the same approach in Prolog will fail. Name the failing test after the question ("Which input
+gives this output?"), so the failure explains itself. End `PROBLEM.md` with a section "After it
+passes", which says in two or three sentences what changed in how the student had to think, and
+points to `old-way.pl`.
 
 **Settings need no background.** Explain any term from security, hardware or anywhere else in
 a sentence or two where it first appears. If the hard part of an exercise is the setting and not
@@ -580,7 +606,8 @@ holes only match holes.
 
 **Ask in every direction.** Test each direction that `PROBLEM.md` promises. For each, compare
 *all* the answers, which also shows that the search ends. Sort them unless the order is the
-lesson. For endless answers, use `take(N, X, List)`. ✔
+lesson. For endless answers, use `take(N, X, List)`. ✔ If two arguments must share a hole, fill it
+*after* the call. Filled in the call itself, it hides a solution that shares nothing. ✔ (02/10)
 
 **Answers that are neither yes nor no.** An undecided position in 08/05 looks like an ordinary
 success. The starter has a helper built on `call_delays/2` that tells the three apart. ✔
@@ -622,10 +649,10 @@ planted mistakes:
 
 **Prove that tests catch bugs.** The old way isn't the only mistake. As for Haskell, write the
 mistakes that each exercise warns about, and check that the solution passes and that the starter
-and every mistake fail. The mistakes are in
-`mistakes/`, one file for each aspect, and `gates.py` has the same commands as Haskell's. Run it
-from the repo root with `swipl` 11.0.4 on your PATH. A mistake must load without errors. In searches, also test that the *shortest* answer has the
-right length. Two of the capstone's planted bugs still found an attack, just a longer one. ✔
+and every mistake fail. The mistakes are in `mistakes/`, one file for each aspect, and `gates.py`
+has the same commands as Haskell's. Run it from the repo root with `swipl` 11.0.4 on your PATH. A
+mistake must load without errors. In searches, also test that the *shortest* answer has the right
+length. Two of the capstone's planted bugs still found an attack, just a longer one. ✔
 
 ---
 

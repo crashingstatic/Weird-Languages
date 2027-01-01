@@ -11,7 +11,11 @@ question("Who is under Kim?", over(kim, P), set(P, [max, nora, pia])).
 question("Is Lee above Pia?", over(lee, pia), no).
 question("Who are Max's peers?", peers(max, P), set(P, [nora])).
 question("Is Max his own peer?", peers(max, max), no).
-question("Whose manager does Dana manage?", skips(dana, P), set(P, [max, nora, omar])).
+question("Who is on the same level as Omar?", same_level(omar, P), set(P, [max, nora])).
+question("Is Omar on his own level?", same_level(omar, omar), no).
+question("Is anyone on the same level as Pia?", same_level(pia, _), no).
+question("If Omar hires Quinn, who is on Pia's level?", hire(omar, quinn, same_level(pia, P)),
+         set(P, [quinn])).
 question("Who is above both Pia and Omar?", shared_boss(pia, omar, Boss), set(Boss, [dana])).
 question("Who is above both Pia and Nora?", shared_boss(pia, nora, Boss), set(Boss, [dana, kim])).
 question("If Pia hires Quinn, who is above Quinn?", hire(pia, quinn, over(Boss, quinn)),

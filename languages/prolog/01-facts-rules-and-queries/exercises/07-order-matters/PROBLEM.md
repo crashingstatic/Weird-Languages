@@ -2,12 +2,15 @@
 
 ## What you're learning
 
-A rule is a true statement, and the order of a true statement's parts shouldn't matter. In Prolog
-it does.
+A rule is a true statement, and the order of a true statement's parts shouldn't matter. In your
+Clojure engine it didn't. One of the tests of milestone 7 has an `ancestor` rule that starts by
+asking for an `ancestor`, and it works. Your engine started from the facts, and went on until
+nothing new came out.
 
-Prolog takes the conditions from left to right, and the rules from top to bottom. If a rule starts
-by asking a question like the one it's meant to answer, then answering *that* starts with another
-one, and so on. Nothing false was said. It just never ends.
+Prolog starts from the question. It takes the conditions from left to right, and the rules from
+top to bottom, and it goes all the way down before it looks at the next one. You've written that
+search yourself: it's `dfs` from exercise 03/09 of the Haskell module. Remember what it did with a
+tree whose left side never ends.
 
 So a predicate has two readings. As a statement: **what is true?** As a search: **what gets tried
 first?** You'll need both from now on.

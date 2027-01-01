@@ -14,6 +14,12 @@ old = "answer(5, no)."
 new = "answer(5, 1)."
 
 [[mistake]]
+exercise = "01"
+why = "stops at the first part of 4, where X is only known to be Y"
+old = "answer(4, 3)."
+new = "answer(4, _)."
+
+[[mistake]]
 exercise = "02"
 why = "uses = for the area"
 old = "Area is Width * Height"
@@ -24,6 +30,18 @@ exercise = "02"
 why = "calculates the formula"
 old = "Formula = Width * Height"
 new = "Formula is Width * Height"
+
+[[mistake]]
+exercise = "02"
+why = "compares a number with a formula"
+old = "N is Formula1, N is Formula2."
+new = "Formula1 is Formula2."
+
+[[mistake]]
+exercise = "02"
+why = "compares the formulas, and not their values"
+old = "N is Formula1, N is Formula2."
+new = "Formula1 = Formula2."
 
 [[mistake]]
 exercise = "03"
@@ -150,3 +168,15 @@ exercise = "10"
 why = "doesn't number Bob's secret"
 old = "n(nb, Id)"
 new = "nb, integer(Id)"
+
+[[mistake]]
+exercise = "10"
+why = "copies the shared hole, too"
+old = "copy_term(Shared-Template, Shared-script(2, Steps2))"
+new = "copy_term(Shared-Template, _-script(2, Steps2))"
+
+[[mistake]]
+exercise = "10"
+why = "shares everything, because it only copies once"
+old = "copy_term(Shared-Template, Shared-script(1, Steps1)),\n    copy_term(Shared-Template, Shared-script(2, Steps2))."
+new = "copy_term(Shared-Template, Shared-script(1, Steps1)), Steps2 = Steps1."

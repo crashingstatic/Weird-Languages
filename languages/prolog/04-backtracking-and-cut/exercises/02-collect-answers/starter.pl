@@ -9,10 +9,10 @@ drink(cocoa, 4).
 
 prices(Prices) :- findall(Price, ___, Prices).
 
-% TASK: collect the drinks that cost at most Max. Then count them.
-how_many(Max, N) :- findall(Name, ___, Names), length(Names, N).
+% how_many(+Max, -N): N drinks cost at most Max.
+how_many(Max, N) :- findall(___, ___, Names), length(Names, N).
 
 total_price(Total) :- ___.
 
-% TASK: collect Price-Name for each drink, sort them, and take the first.
-cheapest(Name) :- findall(___, drink(Name0, Price), Pairs), msort(Pairs, [___|_]).
+% cheapest(?Name): the drink with the lowest price.
+cheapest(Name) :- ___.

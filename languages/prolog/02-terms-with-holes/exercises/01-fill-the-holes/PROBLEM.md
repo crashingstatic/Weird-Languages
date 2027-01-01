@@ -2,17 +2,12 @@
 
 ## What you're learning
 
-Facts so far held single names. An argument can also be a structure:
+You've met data with parts: `stop(madrid, direct)` in 01/06, and `booking(bob, lab, monday)` in
+01/09. Each is a **compound term**: a name, and its parts. Nothing gets computed.
 
-```prolog
-line(point(1, 2), point(5, 6))
-```
-
-This is a **compound term**. It isn't a call, and nothing gets computed. `point(1, 2)` is a piece
-of data with the name `point` and two parts, like a struct that you don't have to declare first.
-
-`=` takes two terms and **makes them the same, by filling in holes on either side**. That's called
-*unifying* them. If no way of filling the holes makes them the same, it fails.
+You know two kinds of `=`. C's changes a variable, and Haskell's defines a name. Prolog's does
+neither. It takes two terms and **makes them the same, by filling in holes on either side**. That's
+called *unifying* them. If no way of filling the holes makes them the same, it fails.
 
 ```
 ?- point(X, 4) = point(3, Y).
@@ -20,7 +15,8 @@ X = 3,
 Y = 4.
 ```
 
-Neither side is "the pattern", and neither is "the value".
+In your Clojure engine, `match` had a pattern on one side and a fact on the other. So does an
+equation in Haskell. Here neither side is the pattern.
 
 ## The problem
 
@@ -39,7 +35,7 @@ answer(Number, X)   % what X becomes, or no
 
 - Two terms can only be made the same if they have the same name and the same number of parts.
   Then go through the parts from left to right.
-- Once a hole is filled, it's filled everywhere. That's what makes 3, 5 and 6 interesting.
+- Once a hole is filled, it's filled everywhere. That's what makes 3, 4, 5 and 6 interesting.
 
 ## Run the tests
 

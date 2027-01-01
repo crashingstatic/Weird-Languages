@@ -9,8 +9,8 @@ A lot of list code is like that. **Instead of walking the list, say how it's put
 
 ## The problem
 
-The first rule is done. Fill in the other three. Each needs one use of `joined`, and nothing else. It's imported from your
-exercise 02.
+The first rule is done. Fill in the other three. Each needs one use of `joined`, and nothing else.
+It's imported from your exercise 02.
 
 - `starts_with(List, Start)`
 - `ends_with(List, End)`

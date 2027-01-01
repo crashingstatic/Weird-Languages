@@ -1,4 +1,4 @@
-:- module(a01_org_chart, [manages/2, over/2, peers/2, skips/2, shared_boss/3]).
+:- module(a01_org_chart, [manages/2, over/2, peers/2, same_level/2, shared_boss/3]).
 
 :- dynamic manages/2.
 
@@ -24,6 +24,7 @@ over(max, pia).
 
 peers(A, B) :- dif(A, B), manages(Manager, A), manages(Manager, B).
 
-skips(A, B) :- manages(A, Manager), manages(Manager, B).
+same_level(A, B) :- peers(A, B).
+same_level(A, B) :- manages(BossA, A), same_level(BossA, BossB), manages(BossB, B).
 
 shared_boss(A, B, Boss) :- dif(A, B), over(Boss, A), over(Boss, B).

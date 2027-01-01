@@ -8,6 +8,8 @@ question("What is the total of 3, 4 and 5?", total([3, 4, 5], Sum), set(Sum, [12
 question("What is the total of nothing?", total([], Sum), set(Sum, [0])).
 question("Is [a, b] longer than [c]?", longer([a, b], [c]), yes).
 question("Is [a] longer than [c]?", longer([a], [c]), no).
+question("Which lists are longer than [a]?", longer(List, [a]), list(List, [[_, _|_]])).
+question("Which lists are shorter than [a, b]?", longer([a, b], List), list(List, [[], [_]])).
 question("Which lists have 3 items? It should refuse.", size(_, 3), error(error(_, _))).
 question("What do you get if the end isn't known? It should refuse.", size([a, b|_], _),
          error(error(_, _))).

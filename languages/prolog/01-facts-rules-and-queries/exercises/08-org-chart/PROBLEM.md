@@ -6,8 +6,9 @@ So far you were given the facts. This time you decide what to write down as a fa
 follows from it.
 
 The rule of thumb is the one you know from databases: **store each thing once, and derive the
-rest.** The difference is that a derived relation here looks exactly like a stored one. Whoever
-asks can't tell which it is, and doesn't need to.
+rest.** The difference is that a derived relation here looks exactly like a stored one. In your
+Clojure engine, a fact was a vector, `[?a :parent ?d]`, and a rule was a list, `(ancestor ?a ?d)`,
+so whoever asked had to know which it was. Here nobody can tell, and nobody needs to.
 
 ## The problem
 
@@ -20,7 +21,8 @@ Write the facts, and then these predicates:
 
 - `over(Boss, Person)`: Boss is above Person, at any distance.
 - `peers(A, B)`: two different people report to the same manager.
-- `skips(A, B)`: A is the manager of B's manager.
+- `same_level(A, B)`: two different people who are equally many levels below Dana. Kim and Lee are,
+  and so are Nora and Omar.
 - `shared_boss(A, B, Boss)`: Boss is above both A and B, who are different people.
 
 The tests also hire someone, and ask again.
@@ -31,7 +33,7 @@ The tests also hire someone, and ask again.
 manages(?Manager, ?Person)      % directly. These are your facts.
 over(?Boss, ?Person)
 peers(?A, ?B)
-skips(?A, ?B)
+same_level(?A, ?B)
 shared_boss(?A, ?B, ?Boss)
 ```
 

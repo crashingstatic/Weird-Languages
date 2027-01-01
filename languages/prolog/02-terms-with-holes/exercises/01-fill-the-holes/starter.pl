@@ -11,7 +11,7 @@ answer(2, ___).
 % 3.  pair(Y, Y) = pair(7, X)
 answer(3, ___).
 
-% 4.  tree(leaf, X) = tree(leaf, tree(leaf, leaf))
+% 4.  pair(X, Y) = pair(Y, 3)
 answer(4, ___).
 
 % 5.  point(X, X) = point(1, 2)

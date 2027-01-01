@@ -6,12 +6,9 @@
 % teaches(Teacher, Course): Teacher teaches Course.
 teaches(ada, logic).
 teaches(grace, compilers).
-
-% TASK: Grace also teaches networks.
 teaches(grace, ___).
-
-% TASK: Alan teaches logic too.
 teaches(___, logic).
+teaches(___, ___).
 
-% TASK: Alan also teaches chess.
+% Kurt
 teaches(___, ___).

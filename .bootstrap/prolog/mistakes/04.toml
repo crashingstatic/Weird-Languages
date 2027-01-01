@@ -3,21 +3,45 @@
 
 [[mistake]]
 exercise = "01"
-why = "starts B at 1, so every triple appears twice"
-old = "between(A, Max, B)"
-new = "between(1, Max, B)"
+why = "chooses A first, as in Haskell, and gets lost in the first C"
+old = "between(1, inf, C),\n    between(1, C, B),\n    between(1, B, A),"
+new = "between(1, inf, A),\n    between(A, inf, B),\n    between(B, inf, C),"
 
 [[mistake]]
 exercise = "01"
-why = "stops one too early"
-old = "between(B, Max, C)"
-new = "between(B, 19, C)"
+why = "chooses B first. It finds every triple, but doesn't end if C is known"
+old = "between(1, inf, C),\n    between(1, C, B),\n    between(1, B, A),"
+new = "between(1, inf, B),\n    between(1, B, A),\n    Max is A + B,\n    between(B, Max, C),"
+
+[[mistake]]
+exercise = "01"
+why = "tries larger and larger limits, and finds the same triples again"
+old = "between(1, inf, C),\n    between(1, C, B),\n    between(1, B, A),"
+new = "between(1, inf, Max),\n    between(1, Max, A),\n    between(A, Max, B),\n    between(B, Max, C),"
+
+[[mistake]]
+exercise = "01"
+why = "stops at a limit that looked large enough"
+old = "between(1, inf, C)"
+new = "between(1, 20, C)"
+
+[[mistake]]
+exercise = "01"
+why = "gives every triple twice"
+old = "between(1, B, A)"
+new = "between(1, C, A)"
 
 [[mistake]]
 exercise = "02"
 why = "leaves out a drink that costs exactly the maximum"
 old = "Price =< Max"
 new = "Price < Max"
+
+[[mistake]]
+exercise = "02"
+why = "asks only about the drink that it was given"
+old = "findall(Price-Name0, drink(Name0, Price), Pairs)"
+new = "findall(Price-Name, drink(Name, Price), Pairs)"
 
 [[mistake]]
 exercise = "02"
@@ -28,14 +52,26 @@ new = "findall(Name0-Price, drink(Name0, Price), Pairs), msort(Pairs, [Name-_|_]
 [[mistake]]
 exercise = "03"
 why = "forgets that Smith isn't next to Fletcher"
-old = "apart(Smith, Fletcher),\n"
+old = "breaks(home(_, _, F, _, S), 5) :- next_to(F, S).\n"
 new = ""
 
 [[mistake]]
 exercise = "03"
-why = "allows two floors in between"
-old = "=\\= 1.\n"
-new = "> 2.\n"
+why = "counts two floors away as next to each other"
+old = "abs(Floor1 - Floor2) =:= 1."
+new = "abs(Floor1 - Floor2) =< 2."
+
+[[mistake]]
+exercise = "03"
+why = "asks what's wrong before it knows the home"
+old = "home(Home),\n    \\+ breaks(Home, _)."
+new = "\\+ breaks(Home, _),\n    home(Home)."
+
+[[mistake]]
+exercise = "03"
+why = "doesn't look at the other rules"
+old = "breaks(Home, Rule),\n    \\+ ( breaks(Home, Other), dif(Other, Rule) )."
+new = "breaks(Home, Rule)."
 
 [[mistake]]
 exercise = "04"

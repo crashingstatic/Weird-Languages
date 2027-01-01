@@ -6,8 +6,8 @@ Compilers know tricks, like swapping two registers with three XORs and no tempor
 each of these by thinking hard, and then typed it into a table. There's another way: a
 *superoptimizer* tries every program, from the shortest to longer ones, until one does the job.
 
-In C you need an interpreter, a generator for programs, and a way to test one against the other.
-**Here the interpreter is the generator.** Run it with a program that you don't have.
+You wrote an interpreter in Haskell's 07/07, and a generator for random programs in Haskell's
+05/09. Here you only need to write one of the two.
 
 ## The problem
 
@@ -45,7 +45,7 @@ shortest_program(+Names, +Examples, -Program)
 - In `is`, XOR is written `A xor B`.
 - One predicate can say what `a` and `b` are in a state, and another what the state is after one
   of them changed.
-- If the list of names is filled in *after* the program ran, you try many programs for nothing.
+- If it's too slow: which of your conditions could have said no earlier?
 
 ## Run the tests
 

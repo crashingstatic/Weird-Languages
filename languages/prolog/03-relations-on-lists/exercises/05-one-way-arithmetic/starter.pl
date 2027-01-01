@@ -6,5 +6,5 @@ size(_List, _N) :- ___.
 % total(+Numbers, ?Sum): the numbers add up to Sum.
 total(_Numbers, _Sum) :- ___.
 
-% longer(+List1, +List2): List1 has more items.
+% longer(?List1, ?List2): List1 has more items.
 longer(_List1, _List2) :- ___.

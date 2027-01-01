@@ -14,7 +14,7 @@ speaks(joe, dutch).      speaks(joe, greek).
 speaks(kim, greek).      speaks(kim, latin).
 speaks(leo, latin).
 
-% These are correct, and too slow. Make them test early.
+% These are correct, and too slow for 12.
 
 % sorted(+List, ?Sorted)
 sorted(List, Sorted) :- permutation(List, Sorted), in_order(Sorted).

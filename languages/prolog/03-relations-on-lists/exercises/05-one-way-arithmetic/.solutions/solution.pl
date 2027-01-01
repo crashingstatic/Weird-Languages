@@ -16,5 +16,7 @@ total(Numbers, Sum) :- must_be(list, Numbers), total(Numbers, 0, Sum).
 total([], Sum, Sum).
 total([X|Xs], Sum0, Sum) :- Sum1 is Sum0 + X, total(Xs, Sum1, Sum).
 
-% longer(+List1, +List2): List1 has more items.
-longer(List1, List2) :- size(List1, N1), size(List2, N2), N1 > N2.
+% longer(?List1, ?List2): List1 has more items.
+% No number, so no direction. Take one item off each, until the second list has none left.
+longer([_|_], []).
+longer([_|Xs], [_|Ys]) :- longer(Xs, Ys).

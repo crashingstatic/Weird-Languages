@@ -1,7 +1,7 @@
 # Prolog Syllabus
 
 8 aspects, 80 exercises and a capstone. Do them in order, because later aspects import code you
-wrote in earlier ones.
+wrote in earlier ones. The texts also refer to the Clojure and Haskell modules.
 
 There's no time estimate, because nobody has worked through this module yet.
 
@@ -39,7 +39,7 @@ A program is a list of things that are true. A question with holes asks how to f
 rule answers many questions. You'll ask who can read a file, what someone can read, and which
 machines an intruder could start from. You'll also meet rules that are true and never finish.
 
-**Prerequisites:** None.
+**Prerequisites:** The Clojure and Haskell modules.
 
 ---
 

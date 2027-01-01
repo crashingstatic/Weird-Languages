@@ -1,5 +1,6 @@
 :- module(a02_circuits_backward, [and_gate/3, or_gate/3, xor_gate/3, full_adder/5, add/3]).
 
+% A gate is a table. A table has no direction, and a calculation does.
 and_gate(0, 0, 0).
 and_gate(0, 1, 0).
 and_gate(1, 0, 0).
@@ -15,7 +16,8 @@ xor_gate(0, 1, 1).
 xor_gate(1, 0, 1).
 xor_gate(1, 1, 0).
 
-% Every wire is a variable. The order of the gates doesn't change the answers.
+% Every wire is a variable that appears in two places, so the circuit diagram is already a program.
+% The order of the gates doesn't change the answers.
 
 % full_adder(?A, ?B, ?CarryIn, ?Sum, ?CarryOut)
 full_adder(A, B, CarryIn, Sum, CarryOut) :-

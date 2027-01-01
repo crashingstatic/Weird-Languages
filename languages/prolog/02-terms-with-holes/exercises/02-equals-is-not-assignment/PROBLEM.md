@@ -21,11 +21,13 @@ calculate with something unknown.
 
 ## The problem
 
-Fill in four rules. Each blank is one condition, with `=` or with `is`.
+Fill in four rules, with `=` and `is`. One of them also runs backward: find out which, and why the
+others don't.
 
-Then try `N = 5, N = N + 1` in `./ask 02/02`. It's the most common line in every language you
-know, and here it's false. A variable isn't a box whose content you can replace. Once it's 5, it's
-5, and 5 is not the same as 5 + 1.
+Then try `N = 5, N = N + 1` in `./ask 02/02`. In C, `n = n + 1` is an ordinary line. In
+Haskell, it defines a number that's never finished. Here it's a question, and the answer is no: a
+variable isn't a box whose content you can replace. Once it's 5, it's 5, and 5 is not the same as
+5 + 1.
 
 ## The interface
 
@@ -33,12 +35,8 @@ know, and here it's false. A variable isn't a box whose content you can replace.
 area(+Width, +Height, -Area)          % area(3, 4, A) gives A = 12
 formula(?Width, ?Height, ?Formula)    % formula(3, 4, F) gives F = 3*4
 value(+Formula, -Number)              % value(3*4, N) gives N = 12
-next(+N, -Next)                       % next(5, M) gives M = 6
+same_value(+Formula1, +Formula2)      % same_value(2*3, 5+1) is true
 ```
-
-## Hints
-
-- `formula` should also work backward: from `3*4` to the width and the height.
 
 ## Run the tests
 

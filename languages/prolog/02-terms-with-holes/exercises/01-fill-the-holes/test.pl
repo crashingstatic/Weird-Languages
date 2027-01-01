@@ -3,7 +3,7 @@
 puzzle(1, X, point(X, 4) = point(3, 4)).
 puzzle(2, X, line(point(1, 2), X) = line(_, point(5, 6))).
 puzzle(3, X, pair(Y, Y) = pair(7, X)).
-puzzle(4, X, tree(leaf, X) = tree(leaf, tree(leaf, leaf))).
+puzzle(4, X, pair(X, Y) = pair(Y, 3)).
 puzzle(5, X, point(X, X) = point(1, 2)).
 puzzle(6, X, f(X, b) = f(g(Y), Y)).
 

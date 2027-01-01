@@ -5,12 +5,12 @@
 Most languages have one question about equality. With holes there are several, and they have
 different answers:
 
-| Question | Goal | `bag(X)` and `bag(red)` |
-|----------|------|---|
-| Are they identical right now? | `A == B` | no |
-| Can they be made the same? | `A = B` | yes, **and now X is red** |
-| Can they never be the same? | `\+ A = B` | no |
-| Will they stay different? | `dif(A, B)` | wait and see |
+| Goal | `bag(X)` and `bag(red)` |
+|------|---|
+| `A == B` | no |
+| `A = B` | yes, **and now X is red** |
+| `\+ A = B` | no |
+| `dif(A, B)` | wait and see |
 
 The bold part is the trap. `=` answers the question *by doing it*.
 
@@ -40,8 +40,7 @@ other_bag(?Description, ?Bag)
 
 ## Hints
 
-- `\+ Goal` never fills a hole: whatever `Goal` did is undone. And "it's not true that it can't
-  be" is a long way of saying "it could be".
+- `\+ Goal` never fills a hole: whatever `Goal` did is undone.
 
 ## Run the tests
 
@@ -55,8 +54,9 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 ## After it passes
 
-"Could be equal" and "are equal" are the same question everywhere else, because nothing is ever
-half known.
+In most languages, "could be equal" and "are equal" are the same question, because nothing is ever
+half known. Your crash finder in the Haskell module had to tell them apart: `possible` asked whether
+conditions *could* hold.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) uses `=` as a harmless comparison. The first answer
 is right. But the question left a mark on the data, and every question after it is about a

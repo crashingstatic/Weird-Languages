@@ -11,8 +11,8 @@ A list can also be used before it's complete. Its end can be a hole, and so can 
 ## Why it matters
 
 Most Prolog programs are relations on lists. The main skill is to know which questions a
-definition can answer, and which ones make it run forever. No other language makes you ask that,
-since in other languages there's only one question.
+definition can answer, and which ones make it run forever. You never had to ask that about a
+function, since a function has only one question. And your Clojure engine always finished.
 
 Exercise 10 uses all of this to find a race condition. "Every order in which threads can run" is
 a relation on lists.
@@ -28,11 +28,10 @@ Aspects 01 and 02.
 
 ## Vocabulary introduced
 
-- `[X|Xs]`: a list with X in front of the list Xs. `[]` is the empty one.
+- `[X|Xs]`: Haskell's `x : xs`. `[]` is the empty list.
 - **Direction**, or mode: which arguments are known when you ask. `+` is known, `-` is an answer,
   and `?` can be either.
 - **Termination**: whether a question ends, after its last answer too
-- **Accumulator**: an argument that carries what you have so far
 - **Difference list**: a list together with the hole at its end
 - `nth0/3`, `same_length/2`, `must_be/2`
 
@@ -42,7 +41,7 @@ Aspects 01 and 02.
 2. **Joined:** join, split, and find the missing half
 3. **Built from Joined:** four predicates, with one use of `joined` each
 4. **Split or Join:** one relation instead of two functions
-5. **One-Way Arithmetic:** find out where `is` stops you
+5. **One-Way Arithmetic:** find out where `is` stops you, and where you don't need it
 6. **Labels Before They Exist:** jump to a line that you haven't reached
 7. **Lists with a Hole:** a queue without pointers
 8. **Groups:** runs of equal neighbors, in both directions

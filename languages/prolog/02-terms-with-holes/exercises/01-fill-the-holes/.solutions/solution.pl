@@ -8,7 +8,8 @@ answer(2, point(5, 6)).
 % Y becomes 7 first. By the time we reach X, both Ys are 7.
 answer(3, 7).
 
-answer(4, tree(leaf, leaf)).
+% First X and Y are only known to be the same. Two holes have become one, so 3 fills both.
+answer(4, 3).
 
 % X would have to be 1 and 2 at once.
 answer(5, no).

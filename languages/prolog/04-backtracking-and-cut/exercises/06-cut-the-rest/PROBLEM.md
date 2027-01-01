@@ -57,5 +57,6 @@ The order of your rules doesn't matter. Take all cuts out, and every answer stay
 
 [.solutions/old-way.pl](.solutions/old-way.pl) is written like `if`, `else if`, `else`. The last
 rule says "every score is low", and relies on the rules above it to catch the others. That's how
-you read such code in C, because there it's the only way in. But `grade(95, low)` doesn't match
-the first two rules at all, so it goes straight to the last one. The answer is yes.
+you read `else if`, and it's how Haskell reads guards: only the first one that fits counts. But
+`grade(95, low)` doesn't match the first two rules at all, so it goes straight to the last one. The
+answer is yes.

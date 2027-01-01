@@ -21,5 +21,6 @@ flawed(fileshare).
 
 password_on(laptop, web).
 password_on(files, payroll).
+password_on(mail, database).
 
-% TASK: write takeover(Start, Target). You may want a predicate for a single step.
+% TASK: write takeover(Start, Target). You may want other predicates to help.

@@ -8,16 +8,16 @@ You can put a term right in the head of a rule. If the caller has a line, this t
 start(line(Start, _), Start).
 ```
 
-`_` is a hole that you don't care about. There are no getters, and there's no constructor either.
-**The same clause builds a line when the caller doesn't have one yet**, with a hole for every part
-that nobody has mentioned.
+In Haskell, `Line a b` takes a line apart on the left side of an equation, and builds one on the
+right. **Here one clause does both.** If the caller has no line yet, it builds one, with a hole for
+every part that nobody has mentioned.
 
 ## The problem
 
 A line is `line(point(X1, Y1), point(X2, Y2))`. Fill in three facts:
 
 - `ends(Line, Start, End)`: the line runs from Start to End.
-- `vertical(Line)`: the line is vertical, which means that both points have the same X.
+- `vertical(Line)`: the line is vertical.
 - `reversed(Line1, Line2)`: the same line, drawn from the other end.
 
 None of them needs a `:-`, or an `=`.
@@ -32,10 +32,6 @@ ends(?Line, ?Start, ?End)
 vertical(?Line)
 reversed(?Line1, ?Line2)
 ```
-
-## Hints
-
-- "The same" is said by using the same name twice, as in aspect 01.
 
 ## Run the tests
 

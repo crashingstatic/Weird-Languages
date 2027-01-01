@@ -2,13 +2,11 @@
 
 ## What you're learning
 
-To find the shortest way through something, you'd write a breadth-first search. You need a queue,
-a set of visited states, and a map from each state to the one before it, so that you can
-reconstruct the path. That's fifty lines in Java, for each kind of problem.
+In Haskell's 03/09, you chose the order of a search by calling `bfs` or `dfs` on the same tree.
+Prolog's search is `dfs`, and it's built in. There's no tree that you could give to another
+function, and one endless branch hides everything behind it.
 
-Prolog's own search goes deep first, and it can get lost. But it also searches **only through
-answers that fit what you already know.** So tell it how long the answer is. Ask for an answer of
-length 0, then for one of length 1, and so on. The first one you get is the shortest.
+But Prolog searches **only through answers that fit what you already know.**
 
 `length(List, N)` goes both ways. If neither is known, it gives you a list with no items, then a
 list of one hole, then two.
@@ -47,9 +45,8 @@ measure(+Gallons, -Moves)
 
 ## Hints
 
-- `between(0, Max, N)` gives you the lengths from 0 to Max.
-- You'll want a predicate that says that a list of moves leads from one state to another. It's
-  `reachable` from 01/06, with a list.
+- In 04/01, which choice did you make first, and why?
+- Search for: iterative deepening.
 - `X is min(A, B)` calculates the smaller one.
 
 ## Run the tests
@@ -64,8 +61,9 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 ## After it passes
 
-Your search has no queue and no visited set. It does the short searches again for every length,
-and that costs less than it seems: the last round is usually larger than all the others together.
+Your search has no queue and no visited set. In Haskell it would be `dfs (cutoff n tree)`, for
+n = 0, 1, 2 and so on. It does the short searches again for every length, and that costs less than
+it seems: the last round is usually larger than all the others together.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) is the depth-first search you'd write by hand, with
 a list of the states it has seen. It finds a way to measure 4 gallons, and it's not the shortest.

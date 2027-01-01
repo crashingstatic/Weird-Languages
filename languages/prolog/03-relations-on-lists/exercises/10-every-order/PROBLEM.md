@@ -4,7 +4,7 @@
 
 Two threads run at the same time. Which bugs can happen depends on the order of their steps, and
 you don't choose the order. A test that passes a thousand times has seen a few of the orders, and
-you don't know which.
+you don't know which. Clojure's 06/04 tested your order numbers that way, with 50 threads.
 
 But an order is just a list. **"This list is one way to mix those lists" is a relation.** So you
 can ask for all of them, or ask whether a particular one could have happened.
@@ -19,7 +19,7 @@ A thread is a list of steps. Write:
   steps are in their order.
 
 Then use it. Several people pay money into one bank account at the same time. The program does it
-in two steps, for each person:
+in two steps, for each person. (In Clojure, `swap!` kept the two together.)
 
 | Step | What it does |
 |------|--------------|

@@ -2,13 +2,13 @@
 
 ## What you're learning
 
-This kind of puzzle is usually solved with a table that you cross things off in. Programs for it
-generate every possible street, and test each one.
+You've solved a puzzle like this. In Haskell's 06/06, `arrangements` made every building, and
+`guard` dropped the wrong ones. That was fine for 120 of them. For the long street below, there are
+24,883,200,000.
 
 There's another way to look at it: **a clue isn't a test. It's a piece of the answer.** "The
 English live in the red house" doesn't check a finished street. It tells you something about a
-street that you don't know yet. So start with a street that you know nothing about, and let each
-clue fill in what it can.
+street that you don't know yet. What does the street look like before you've read the first clue?
 
 ## The problem
 
@@ -45,8 +45,6 @@ Write `short_street(Houses)`, with `Houses` a list of three `house(Color, Person
 Someone drinks water, and someone has a zebra. Write `long_street(Houses)`. Use atoms like
 `english`, `spanish`, `ukrainian`, `norwegian`, `japanese`, `dog`, `snails`, `fox`, `horse`,
 `zebra`, `drums`.
-
-There are 24,883,200,000 long streets to test, if you do it that way.
 
 ## The interface
 

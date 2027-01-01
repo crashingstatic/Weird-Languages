@@ -8,3 +8,7 @@ teaches(grace, compilers).
 teaches(grace, networks).
 teaches(alan, logic).
 teaches(alan, chess).
+
+% A fact can have a hole, and then it's true for everything. Your Clojure engine could only match a
+% pattern with a hole against a fact without one. Here both sides can have them.
+teaches(kurt, _).
