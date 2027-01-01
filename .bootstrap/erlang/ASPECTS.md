@@ -646,8 +646,11 @@ and the simulated world of milestone 10. ✔
 - **It works.** 320,000 random plans, each with up to 16 faults: machines that die, two owners at
   once, lost, late and doubled messages, a clock that jumps, and copies that move. No promise was
   broken.
-- **The world finds mistakes.** I planted seven that a student might make. Each one was found
-  within 1,000 plans, and shrunk to five faults or fewer.
+- **The world finds mistakes, but not all.** I planted eight that a student might make. Seven were
+  found within 1,000 plans, and shrunk to five faults or fewer. The eighth wasn't found in 24,000:
+  an owner that takes over the longest log, and not the one from the newest epoch. I don't know
+  whether the faults are too tame, or whether it does no harm in this design. Find out before
+  building milestone 7.
 - **It found one of mine.** In my first version, a machine whose copies had moved away answered
   with an empty log, and the next owner started the trip again. It took a move, a second owner and
   a confirmation at the right moment. I wouldn't have thought of testing that.
