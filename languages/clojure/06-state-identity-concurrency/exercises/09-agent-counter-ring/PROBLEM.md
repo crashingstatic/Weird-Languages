@@ -2,30 +2,35 @@
 
 ## What you're learning
 
-Agents process messages in order on separate threads. A ring of agents passing
-a token demonstrates message ordering and coordination via `send`.
+An agent can send work to another agent. Then nobody from the outside is in charge, and you have to
+find out when it's over.
 
 ## The problem
 
-Build a ring of N agents:
+Build a ring of `n` agents that pass a token on.
 
-- `make-ring` takes `n` (number of agents) and `counter` (an atom)
-- `start-token` takes the ring and a number of `hops`
-- Each hop: the current agent increments the counter atom, then sends the token
-  to the next agent in the ring
-- After all hops, `start-token` returns
+- Whoever gets the token adds 1 to `counter`, which is an atom, and passes the token to the next agent.
+  After the last agent comes the first one again.
+- Each agent's state is the number of times it has had the token.
+- `start-token` gives the token to the first agent and lets it make `hops` stops. It returns when the
+  token has come to rest.
+- `visits` is how often each agent has had the token so far, in order.
+
+## The interface
+
+```clojure
+(defn make-ring [n counter])
+(defn start-token [ring hops])    ;; 0 hops is fine
+(defn visits [ring])              ;; [2 2 1] after 5 hops in a ring of 3
+```
 
 ## Hints
 
-- `send` dispatches a function to an agent asynchronously.
-- The token carries the remaining hop count.
-- `await` is not enough here. It only waits for actions sent before you called
-  it, and the later hops are sent by the agents themselves.
-- Use a promise instead: `start-token` creates one with `(promise)`, the last hop
-  calls `(deliver p true)`, and `@p` blocks until that happens. With 0 hops
-  nothing would ever deliver it, so return right away.
-- If the test hangs, an action probably threw. Agents don't print exceptions;
-  look for one with `(agent-error a)`.
+- `await` alone isn't enough here. It only waits for actions that were sent before you called it, and the
+  later ones are sent by the agents themselves.
+- Exercise 08 needed a way to wait for one event. So does this.
+- If the test hangs, an action probably threw. Agents don't print exceptions. Look for one with
+  `(agent-error a)`.
 
 ## Run the tests
 

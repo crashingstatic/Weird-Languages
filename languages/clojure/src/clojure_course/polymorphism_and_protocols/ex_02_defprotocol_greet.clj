@@ -1,22 +1,14 @@
 (ns clojure-course.polymorphism-and-protocols.ex-02-defprotocol-greet)
 
-;; TASK: Fill in the blanks to complete the Greetable protocol
-;; and the two record implementations.
-;;
-;; The protocol has one method: (greet [this])
-;; - For a Person, greet returns "Hello, <name>!"
-;; - For a Robot, greet returns "BEEP BOOP, I am <id>"
+(def ^:private ___ nil)
 
 (defprotocol Greetable
-  ;; TODO: declare the greet method here
   (greet [this]))
 
-;; TODO: implement greet for Person
+;; TASK: Fill in the ___. The fields of a record are in scope in its methods, so `name` is the
+;; person's name here.
 (defrecord Person [name]
   Greetable
-  (greet [this] nil))
+  (greet [this] ___))
 
-;; TODO: implement greet for Robot
-(defrecord Robot [id]
-  Greetable
-  (greet [this] nil))
+;; `greet` must also work on a plain string and on nil.

@@ -25,6 +25,32 @@
       (is (false? (sut/withdraw acct 100)))
       (is (= 50 (sut/get-balance acct))))))
 
+(defn- withdraw-with-a-rival
+  "Withdraws everything, while a rival on another thread does the same at the worst possible moment:
+   after this withdrawal has read the balance, and before it changes it. Gives both answers.
+
+   An atom runs its validator inside every update, just before the new value goes in. This one lets
+   the rival go first."
+  [acct amount]
+  (let [armed? (atom false)
+        rival  (promise)]
+    (set-validator! acct (fn [_]
+                           (when (compare-and-set! armed? true false)
+                             (let [answer (future (sut/withdraw acct amount))]
+                               (deliver rival answer)
+                               (deref answer 500 nil)))
+                           true))
+    (reset! armed? true)
+    (let [mine (sut/withdraw acct amount)]
+      [mine (deref (deref rival 1000 (future nil)) 1000 nil)])))
+
+(deftest rival-test
+  (testing "two people withdraw the last 30 at the same moment"
+    (let [acct (sut/make-account 30)]
+      (is (= #{true false} (set (withdraw-with-a-rival acct 30)))
+          "one is told that it paid, the other isn't")
+      (is (= 0 (sut/get-balance acct))))))
+
 (deftest concurrent-test
   (testing "balance never goes negative under contention"
     (let [acct (sut/make-account 1000)

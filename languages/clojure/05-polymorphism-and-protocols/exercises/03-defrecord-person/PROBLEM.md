@@ -2,31 +2,28 @@
 
 ## What you're learning
 
-`defrecord` creates a named type with fields. Records can implement protocols
-inline, and their fields are accessible as keywords (`:name`, `:role`, etc.).
+A record is a type of its own, and it's also a map: `:name`, `assoc`, `dissoc` and `update` work on it.
+This exercise is about where the two meet.
 
 ## The problem
 
-Fill in the blanks to:
-
-1. Give the `Employee` record three fields: `name`, `role`, `salary`.
-2. Implement `describe` for `Employee`: `"<name> is a <role> earning $<salary>"`.
-3. Implement `describe` for `Product`: `"<name> costs $<price>"`.
+1. `describe` an employee, as below.
+2. `anonymize` gives back the employee without a name. `:name` is `nil` then, and everything else still
+   works, `describe` included. It calls an employee without a name "Someone".
 
 ## The interface
 
 ```clojure
-(describe (->Employee "Alice" "Engineer" 120000))
-;=> "Alice is a Engineer earning $120000"
+(def ann (->Employee "Ann" "nurse" 52000))
 
-(describe (->Product "Widget" 9.99))
-;=> "Widget costs $9.99"
+(describe ann)               ;=> "Ann (nurse) earns $52000"
+(:name (anonymize ann))      ;=> nil
+(describe (anonymize ann))   ;=> "Someone (nurse) earns $52000"
 ```
 
 ## Hints
 
-- `defrecord Employee [name role salary]` defines the fields.
-- Use `str` to concatenate the parts.
+- If `describe` stops working, read the *class* in the error message.
 
 ## Run the tests
 

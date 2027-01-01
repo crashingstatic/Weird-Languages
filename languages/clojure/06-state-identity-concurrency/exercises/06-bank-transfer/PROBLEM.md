@@ -2,23 +2,27 @@
 
 ## What you're learning
 
-When you need to update **multiple** identities atomically, atoms aren't enough.
-Refs and `dosync` give you STM (Software Transactional Memory) — a transaction
-that either commits all changes or retries from scratch.
+When two identities have to change together, atoms aren't enough. You know the tool from exercise 02.
 
 ## The problem
 
-Implement:
+- `make-account` gives an account with an initial balance.
+- `get-balance` reads the balance.
+- `transfer` moves money from one account to another and gives `true`. If there isn't enough, it changes
+  nothing and gives `false`.
+- `total-balance` adds up the balances of all accounts.
 
-- `make-account` — creates a ref-backed account
-- `get-balance` — reads the balance
-- `transfer` — atomically moves money from one account to another; returns
-  `true` on success, `false` if insufficient funds
-- `total-balance` — sums all account balances (also in a transaction)
+The test runs transfers in both directions at the same time, and asks for `total-balance` while they are
+on their way. Every answer must be the total from the start, not just the last one.
 
-The test runs concurrent opposing transfers and reads `total-balance` while
-they are in flight. Every reading must equal the starting total, not just the
-last one.
+## The interface
+
+```clojure
+(defn make-account [initial-balance])
+(defn get-balance [account])
+(defn transfer [from to amount])    ;; true, or false if there wasn't enough
+(defn total-balance [accounts])
+```
 
 ## Run the tests
 

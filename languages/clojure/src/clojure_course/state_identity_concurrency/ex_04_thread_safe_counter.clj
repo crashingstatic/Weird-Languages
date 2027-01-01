@@ -1,20 +1,21 @@
 (ns clojure-course.state-identity-concurrency.ex-04-thread-safe-counter)
 
-;; Implement a thread-safe counter using an atom.
-;; The test will spawn 100 futures each incrementing 1000 times.
-;; The final value must be exactly 100000.
-
-(defn make-counter []
+(defn make-counter
+  "A new counter. It hasn't given out any number yet."
+  []
   (throw (ex-info "not implemented" {})))
 
-(defn increment [counter]
+(defn get-count
+  "The last number that was given out, 0 at first."
+  [counter]
   (throw (ex-info "not implemented" {})))
 
-(defn increment-by [counter n]
+(defn next-id!
+  "The next number: 1, then 2, and so on. Nobody else ever gets the same one."
+  [counter]
   (throw (ex-info "not implemented" {})))
 
-(defn get-count [counter]
-  (throw (ex-info "not implemented" {})))
-
-(defn reset-counter [counter]
+(defn take-ids!
+  "The next n numbers, in order. Nobody else ever gets one of them."
+  [counter n]
   (throw (ex-info "not implemented" {})))

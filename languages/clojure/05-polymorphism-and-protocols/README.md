@@ -4,21 +4,27 @@
 
 Polymorphism in Clojure comes in two flavors:
 
-- **Multimethods** — open dispatch on any function of the arguments. Totally
+- **Multimethods** — dispatch on any function of the arguments. Totally
   flexible, slightly slower. You choose the dispatch function; methods are
   installed for specific dispatch values.
-- **Protocols** — closed dispatch on the type of the first argument. Fast,
-  JVM-friendly, the workhorse for day-to-day polymorphism.
+- **Protocols** — dispatch on the type of the first argument, and nothing else.
+  Any type can join later, also one that you didn't write. Fast, and the usual
+  choice.
 
 They solve different problems. Sometimes you need to dispatch on a keyword tag
 in your data. Sometimes you need to dispatch on the Java type. Sometimes you
 need to dispatch on *two* argument types at once. Clojure separates the
 *choice of dispatch axis* from the *implementation* — most OOP languages can't.
+C++ and Java choose by the type of the object before the dot, and the class has
+to say so itself.
 
 ## Why it matters
 
 A Java programmer's reflex is "make a class hierarchy." A Clojure programmer's
 reflex is "what's the actual dispatch axis?" This aspect trains that reflex.
+
+Exercise 08 asks which is cheaper, a new type or a new operation. Haskell, the
+next module, answers that question differently.
 
 ## SICP mapping
 
@@ -27,8 +33,7 @@ data-directed programming, coercion.
 
 ## Prerequisites
 
-Aspects 01–04 (Functional Foundations, Higher-Order Functions, Recursion,
-Data and Abstraction).
+Aspects 01–04.
 
 ## Vocabulary
 
@@ -40,23 +45,21 @@ Data and Abstraction).
 | `defprotocol` | Declares a named set of polymorphic functions |
 | `defrecord` | Defines a named type (Java class) with protocol implementations |
 | `extend-protocol` | Extends a protocol to types defined elsewhere |
-| `extend-type` | Extends one type to implement multiple protocols |
+| `extend-type` | The same for one type and several protocols. No exercise needs it |
 | `reify` | Creates a one-off anonymous object implementing protocols |
 
 ## Exercises
 
-| # | Slug | Tier | Key concept |
-|---|------|------|-------------|
-| 01 | multimethod-shape-area | T1 | Fill in a `defmethod` for triangle |
-| 02 | defprotocol-greet | T1 | Fill in a protocol declaration |
-| 03 | defrecord-person | T1 | Fill in a `defrecord` implementing a protocol |
-| 04 | shape-protocol | T2 | Protocol with `area`/`perimeter`, three records + `reify` |
-| 05 | animal-multimethods | T2 | Multimethod hierarchy with `derive` |
-| 06 | when-to-use-which | T2 | Convert multimethod to protocol — same tests |
-| 07 | expr-eval-multi | T2 | Expression evaluator via multimethod dispatch |
-| 08 | tree-visitor | T3 | Polymorphic tree visitor with protocols |
-| 09 | tagged-arithmetic | T3 | SICP 2.4 tagged-data dispatch |
-| 10 | generic-arithmetic | T3 | SICP 2.5 generic package with coercion |
+1. **Multimethod Shape Area** — tell a multimethod what to look at
+2. **Defining a Protocol** — greet types that you didn't write
+3. **Records Implementing Protocols** — take the name out of a record
+4. **Shape Protocol** — build shapes without naming a type
+5. **Animal Multimethods with Hierarchies** — let species share behavior, with exceptions
+6. **When to Use Which** — two designs, and a new requirement
+7. **Expression Evaluator via Multimethods** — evaluate and print arithmetic that's data
+8. **Tree Visitor** — extend a library that you can't edit
+9. **Tagged Arithmetic** — build what's behind `defmulti`
+10. **Generic Arithmetic** — mix integers, rationals and reals
 
 ## When you're done
 
@@ -64,7 +67,9 @@ You should be able to:
 
 - Choose between multimethods and protocols for a given problem.
 - Define hierarchies with `derive` and dispatch on them.
-- Implement protocols with `defrecord`, `extend-type`, and `reify`.
+- Implement protocols with `defrecord`, `extend-protocol`, and `reify`.
+- Say what each of the two makes easy to add: a type, an operation, or a
+  combination.
 - Build data-directed systems where new types don't require editing
   existing code.
 

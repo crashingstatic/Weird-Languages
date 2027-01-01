@@ -28,3 +28,18 @@
       (sut/increment c2)
       (is (= 2 (sut/get-count c1)))
       (is (= 1 (sut/get-count c2))))))
+
+(deftest record-high-test
+  (testing "a better score replaces the old one"
+    (let [best (atom 10)]
+      (sut/record-high! best 25)
+      (is (= 25 @best))))
+  (testing "a worse score changes nothing"
+    (let [best (atom 10)]
+      (sut/record-high! best 3)
+      (is (= 10 @best))))
+  (testing "one score after the other"
+    (let [best (atom 0)]
+      (doseq [score [5 12 7 12 -3]]
+        (sut/record-high! best score))
+      (is (= 12 @best)))))

@@ -1,17 +1,15 @@
 (ns clojure-course.state-identity-concurrency.ex-03-agent-logger)
 
-;; TASK: Fill in the ___ to complete the agent-based logger.
-;; - `make-logger` creates an agent holding an empty vector
-;; - `log-message` uses send to conj a message onto the vector
-;; - `get-logs` dereferences the agent
+;; TASK: Fill in the ___ in `get-logs`. The other two functions are finished.
 
 (def ^:private ___ nil)
 
 (defn make-logger []
-  (agent ___))
+  (agent []))
 
-(defn log-message [logger msg]
-  ___)
+(defn log-message [logger message]
+  (send logger conj message))
 
+;; Every message that this thread logged before it called `get-logs`, oldest first.
 (defn get-logs [logger]
   ___)

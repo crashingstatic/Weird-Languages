@@ -4,12 +4,13 @@
 (defn make-integer [n]
   {:type :integer :value n})
 
+(defn- gcd [a b]
+  (if (clojure.core/zero? b) a (recur b (mod a b))))
+
+;; Dividing by a negative number moves the sign to the numerator.
 (defn make-rational [n d]
-  (let [g (loop [a (Math/abs n) b (Math/abs d)]
-            (if (clojure.core/zero? b) a (recur b (mod a b))))]
-    (if (clojure.core/zero? g)
-      {:type :rational :value [0 1]}
-      {:type :rational :value [(/ n g) (/ d g)]})))
+  (let [g (* (gcd (abs n) (abs d)) (if (neg? d) -1 1))]
+    {:type :rational :value [(/ n g) (/ d g)]}))
 
 (defn make-real [x]
   {:type :real :value (double x)})
@@ -19,31 +20,28 @@
 
 (def ^:private type-tower [:integer :rational :real])
 
-(defn- type-rank [t]
-  (.indexOf type-tower t))
+(defn- height [x]
+  (.indexOf type-tower (type-of x)))
 
-(defn- raise-integer [{:keys [value]}]
-  (make-rational value 1))
+;; One method for each step of the tower.
+(defmulti ^:private raise type-of)
 
-(defn- raise-rational [{:keys [value]}]
-  (let [[n d] value]
-    (make-real (/ (double n) (double d)))))
+(defmethod raise :integer [x]
+  (make-rational (value-of x) 1))
 
-(defn- raise [x]
-  (case (type-of x)
-    :integer (raise-integer x)
-    :rational (raise-rational x)
-    x))
+(defmethod raise :rational [x]
+  (let [[n d] (value-of x)]
+    (make-real (/ (double n) d))))
 
-(defn- coerce-to-same [a b]
-  (let [ra (type-rank (type-of a))
-        rb (type-rank (type-of b))]
-    (cond
-      (= ra rb) [a b]
-      (< ra rb) (coerce-to-same (raise a) b)
-      :else     (coerce-to-same a (raise b)))))
+;; This is the only place that knows about mixed types. Everything below works on two values of the same
+;; type, so a new type needs one step here, and not a method for each of its partners.
+(defn- same-type [a b]
+  (cond
+    (< (height a) (height b)) (recur (raise a) b)
+    (> (height a) (height b)) (recur a (raise b))
+    :else                     [a b]))
 
-(defmulti add-same (fn [a b] (type-of a)))
+(defmulti ^:private add-same (fn [a _] (type-of a)))
 
 (defmethod add-same :integer [a b]
   (make-integer (+ (value-of a) (value-of b))))
@@ -56,7 +54,7 @@
 (defmethod add-same :real [a b]
   (make-real (+ (value-of a) (value-of b))))
 
-(defmulti mul-same (fn [a b] (type-of a)))
+(defmulti ^:private mul-same (fn [a _] (type-of a)))
 
 (defmethod mul-same :integer [a b]
   (make-integer (* (value-of a) (value-of b))))
@@ -70,15 +68,15 @@
   (make-real (* (value-of a) (value-of b))))
 
 (defn add [a b]
-  (let [[a' b'] (coerce-to-same a b)]
+  (let [[a' b'] (same-type a b)]
     (add-same a' b')))
 
 (defn mul [a b]
-  (let [[a' b'] (coerce-to-same a b)]
+  (let [[a' b'] (same-type a b)]
     (mul-same a' b')))
 
 (defn equ? [a b]
-  (let [[a' b'] (coerce-to-same a b)]
+  (let [[a' b'] (same-type a b)]
     (= (value-of a') (value-of b'))))
 
 (defn zero? [a]

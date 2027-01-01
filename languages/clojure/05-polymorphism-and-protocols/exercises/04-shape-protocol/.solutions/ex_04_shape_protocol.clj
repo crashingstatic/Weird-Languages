@@ -14,15 +14,15 @@
   (area [this] (* width height))
   (perimeter [this] (* 2 (+ width height))))
 
-(defrecord Triangle [a b c]
-  Shape
-  (area [this]
-    (let [s (/ (+ a b c) 2.0)]
-      (Math/sqrt (* s (- s a) (- s b) (- s c)))))
-  (perimeter [this] (+ a b c)))
-
-(defn make-composite
-  [shapes]
+(defn make-composite [shapes]
   (reify Shape
     (area [this] (reduce + 0 (map area shapes)))
     (perimeter [this] (reduce + 0 (map perimeter shapes)))))
+
+;; It never asks what the shape is. It only asks for its area and its perimeter, and those are the two
+;; things that every shape can do. That's why it also scales composites, and shapes that were already
+;; scaled. An area is a length times a length, so the factor counts twice there.
+(defn scale [shape factor]
+  (reify Shape
+    (area [this] (* factor factor (area shape)))
+    (perimeter [this] (* factor (perimeter shape)))))

@@ -6,16 +6,20 @@
 (use-fixtures :each (timeout-after 10000))
 
 (deftest person-greet-test
-  (testing "Person greet returns Hello, <name>!"
+  (testing "a person is greeted by name"
     (is (= "Hello, Alice!" (sut/greet (sut/->Person "Alice"))))
     (is (= "Hello, Bob!" (sut/greet (sut/->Person "Bob"))))))
 
-(deftest robot-greet-test
-  (testing "Robot greet returns BEEP BOOP, I am <id>"
-    (is (= "BEEP BOOP, I am R2D2" (sut/greet (sut/->Robot "R2D2"))))
-    (is (= "BEEP BOOP, I am 42" (sut/greet (sut/->Robot 42))))))
+(deftest string-greet-test
+  (testing "a plain string is a name"
+    (is (= "Hello, Bob!" (sut/greet "Bob")))
+    (is (= "Hello, Alice!" (sut/greet "Alice")))))
 
-(deftest protocol-exists-test
-  (testing "Greetable protocol is satisfied by both types"
-    (is (satisfies? sut/Greetable (sut/->Person "x")))
-    (is (satisfies? sut/Greetable (sut/->Robot "x")))))
+(deftest nil-greet-test
+  (testing "nil is somebody that we don't know"
+    (is (= "Hello, whoever you are!" (sut/greet nil)))))
+
+(deftest anything-else-test
+  (testing "anything else is an error"
+    (is (thrown? IllegalArgumentException (sut/greet 42)))
+    (is (thrown? IllegalArgumentException (sut/greet [1 2])))))

@@ -1,36 +1,29 @@
 (ns clojure-course.polymorphism-and-protocols.ex-06-when-to-use-which)
 
-;; The multimethod version below dispatches on the :type field of a map.
-;; Your task: convert this to use a protocol instead.
-;;
-;; 1. Define a Renderable protocol with a `render` method
-;; 2. Create Text, Image, and Link records
-;; 3. Each record should implement `render` with the same behavior
-;;    as the multimethod version
-;;
-;; The tests call `render` and constructors — make sure your public API matches.
+;; Version 1: a multimethod. The items are plain maps, such as {:type :text :content "Hi"}.
 
-;; -- Reference: multimethod version (delete or comment out when done) --
-;; (defmulti render :type)
-;; (defmethod render :text [{:keys [content]}]
-;;   (str "<p>" content "</p>"))
-;; (defmethod render :image [{:keys [url alt]}]
-;;   (str "<img src=\"" url "\" alt=\"" alt "\">"))
-;; (defmethod render :link [{:keys [url label]}]
-;;   (str "<a href=\"" url "\">" label "</a>"))
+(defmulti render-multi :type)
 
-;; TODO: define the Renderable protocol and records below
+(defmethod render-multi :text [{:keys [content]}]
+  (str "<p>" content "</p>"))
+
+(defmethod render-multi :link [{:keys [url label]}]
+  (str "<a href=\"" url "\">" label "</a>"))
+
+;; Version 2: a protocol. The items are records, such as (->Text "Hi").
+
 (defprotocol Renderable
-  (render [this]))
+  (render-protocol [this]))
 
 (defrecord Text [content]
   Renderable
-  (render [this] nil))
-
-(defrecord Image [url alt]
-  Renderable
-  (render [this] nil))
+  (render-protocol [this] (str "<p>" content "</p>")))
 
 (defrecord Link [url label]
   Renderable
-  (render [this] nil))
+  (render-protocol [this] (str "<a href=\"" url "\">" label "</a>")))
+
+;; TASK: Turn one of them into `render`, which takes an item and a format, and delete the other one.
+
+(defn render [item format]
+  (throw (ex-info "not implemented" {})))

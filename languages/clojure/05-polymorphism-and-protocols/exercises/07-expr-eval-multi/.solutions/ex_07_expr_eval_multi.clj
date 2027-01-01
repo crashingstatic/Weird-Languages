@@ -11,6 +11,8 @@
 (defmethod eval-expr :product [{:keys [left right]}]
   (* (eval-expr left) (eval-expr right)))
 
+;; A second operation on the same data, and nothing above had to change. A new kind of expression doesn't
+;; change anything either: it brings one method for each of the two.
 (defmulti stringify :op)
 
 (defmethod stringify :number [{:keys [value]}]

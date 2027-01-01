@@ -2,22 +2,24 @@
 
 ## What you're learning
 
-A **ref** is a coordinated reference type. Updates must happen inside a `dosync`
-transaction. Multiple refs can be updated atomically within the same transaction.
+A **ref** holds a value like an atom does, but several refs can change together.
 
 ## The problem
 
-Fill in the blanks to implement:
+1. `make-account` gives a new account, a ref that holds the initial balance.
+2. `deposit` adds an amount to it.
+3. `get-balance` reads it.
 
-1. `make-account` — creates a ref holding the initial balance
-2. `deposit` — uses `dosync` and `alter` to add the amount
-3. `get-balance` — dereferences the ref
+`deposit` is already there, and it's wrong. Fill in the other two, run the test, and let the error tell
+you what's missing. Search for its message.
 
-## Hints
+## The interface
 
-- `(ref 100)` creates a ref holding 100.
-- `(dosync (alter r + amount))` updates a ref inside a transaction.
-- `@r` reads the ref.
+```clojure
+(defn make-account [initial-balance])
+(defn deposit [account amount])
+(defn get-balance [account])
+```
 
 ## Run the tests
 

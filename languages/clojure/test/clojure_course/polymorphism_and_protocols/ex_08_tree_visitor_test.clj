@@ -50,4 +50,22 @@
     (let [result (sut/visit (sut/->Mul (sut/->Add (sut/->Num 1) (sut/->Num 2))
                                         (sut/->Add (sut/->Num 3) (sut/->Num 4))))]
       (is (= 21 (:result result)))
-      (is (= ["add" "add" "mul"] (:ops result))))))
+      (is (= ["add" "add" "mul"] (:ops result)))))
+  (testing "2 * 3 + 4 * (5 + 6): the left subtree comes first, and the node itself last"
+    (is (= {:result 50 :ops ["mul" "add" "mul" "add"]}
+           (sut/visit (sut/->Add (sut/->Mul (sut/->Num 2) (sut/->Num 3))
+                                 (sut/->Mul (sut/->Num 4)
+                                            (sut/->Add (sut/->Num 5) (sut/->Num 6)))))))))
+
+(deftest neg-test
+  (testing "evaluate knows the new type"
+    (is (= -3 (sut/evaluate (sut/->Neg (sut/->Num 3)))))
+    (is (= 3 (sut/evaluate (sut/->Neg (sut/->Neg (sut/->Num 3)))))))
+  (testing "visit knows it too"
+    (is (= {:result -3 :ops ["neg"]} (sut/visit (sut/->Neg (sut/->Num 3))))))
+  (testing "it works inside of the old types, and around them"
+    (is (= 5 (sut/evaluate (sut/->Add (sut/->Num 8) (sut/->Neg (sut/->Num 3))))))
+    (is (= {:result -6 :ops ["neg" "mul"]}
+           (sut/visit (sut/->Mul (sut/->Neg (sut/->Num 2)) (sut/->Num 3)))))
+    (is (= {:result -5 :ops ["add" "neg"]}
+           (sut/visit (sut/->Neg (sut/->Add (sut/->Num 2) (sut/->Num 3))))))))

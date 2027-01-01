@@ -2,25 +2,35 @@
 
 ## What you're learning
 
-Some atom updates need conditional logic — "only withdraw if the balance is
-sufficient." You can't just `swap!` with subtraction because that might produce
-a negative balance. You need a CAS loop that checks the condition atomically.
+Some updates need a decision first, such as "only if there's enough". The decision and the update have
+to be one step.
 
 ## The problem
 
-Implement a single bank account using an atom:
+Write a bank account:
 
-- `make-account` — creates an account with initial balance
-- `get-balance` — reads the balance
-- `deposit` — always succeeds, adds amount
-- `withdraw` — returns `true` and decrements if sufficient funds, `false` otherwise
+- `make-account` gives an account with an initial balance. It's an atom that holds the balance.
+- `get-balance` reads the balance.
+- `deposit` adds an amount, and always works.
+- `withdraw` takes an amount off and gives `true`. If there isn't enough, it changes nothing and gives
+  `false`.
 
-The withdraw must be atomic — no negative balances even under contention.
+Amounts are greater than 0. The balance is never below 0, no matter how many threads withdraw at once.
+
+`withdraw` has to *say* whether it paid. `swap!` gives you the new balance. Is that enough to know?
+
+## The interface
+
+```clojure
+(defn make-account [initial-balance])   ;; an atom that holds the balance
+(defn get-balance [account])
+(defn deposit [account amount])
+(defn withdraw [account amount])        ;; true if it paid, false if there wasn't enough
+```
 
 ## Hints
 
-- `compare-and-set!` lets you CAS: read, check, write atomically.
-- Or use `swap!` with a function that conditionally updates.
+- Search for: clojure swap-vals!, compare-and-set!.
 
 ## Run the tests
 

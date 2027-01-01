@@ -2,19 +2,20 @@
 
 ## What you're learning
 
-Protocols can have multiple methods. Records implementing a protocol must
-provide all of them. `reify` creates anonymous, one-off protocol implementations.
+A protocol can have several methods. `reify` makes a one-off object that implements a protocol, without
+naming a type.
 
 ## The problem
 
-Implement a `Shape` protocol with `area` and `perimeter`. Create three records:
+`Circle` and `Rectangle` are records. Fill in their `area` and `perimeter`.
 
-- **Circle** (field: `radius`) — area = pi*r^2, perimeter = 2*pi*r
-- **Rectangle** (fields: `width`, `height`) — standard formulas
-- **Triangle** (fields: `a`, `b`, `c` — side lengths) — Heron's formula for area
+The other two functions give back a `Shape` that has no record of its own:
 
-Also implement `make-composite` that takes a collection of shapes and returns
-a new Shape (via `reify`) whose area and perimeter are the sums of its parts.
+- `make-composite` takes shapes and is all of them together. They lie next to each other and don't
+  overlap, so their areas and their perimeters add up.
+- `scale` takes a shape, and is the same shape with every length multiplied by `factor`.
+
+Both have to work for shapes that somebody else writes next year. The test brings one.
 
 ## The interface
 
@@ -23,14 +24,17 @@ a new Shape (via `reify`) whose area and perimeter are the sums of its parts.
   (area [this])
   (perimeter [this]))
 
-(defn make-composite [shapes])  ;; returns a Shape
+(defn make-composite [shapes])           ;; returns a Shape
+(defn scale [shape factor])              ;; returns a Shape
+
+(perimeter (->Rectangle 3 4))            ;=> 14
+(perimeter (scale (->Rectangle 3 4) 2))  ;=> 28
 ```
 
 ## Hints
 
-- Heron's formula: `s = (a+b+c)/2`, area = `sqrt(s*(s-a)*(s-b)*(s-c))`.
-- `Math/PI`, `Math/sqrt` are available.
-- `reify Shape (area [this] ...) (perimeter [this] ...)` creates an anonymous impl.
+- With another protocol: `(reify Greetable (greet [this] "Hi!"))` is an object that can only greet.
+- `Math/PI` is the number that you'd expect.
 
 ## Run the tests
 

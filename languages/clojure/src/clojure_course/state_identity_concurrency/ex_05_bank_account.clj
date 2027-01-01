@@ -1,8 +1,6 @@
 (ns clojure-course.state-identity-concurrency.ex-05-bank-account)
 
-;; Implement a single bank account using an atom.
-;; - withdraw must fail atomically if balance would go negative
-;; - deposit always succeeds
+;; A bank account is an atom that holds the balance. It's never below 0.
 
 (defn make-account [initial-balance]
   (throw (ex-info "not implemented" {})))
@@ -13,5 +11,7 @@
 (defn deposit [account amount]
   (throw (ex-info "not implemented" {})))
 
-(defn withdraw [account amount]
+(defn withdraw
+  "Takes the amount off and gives true. Gives false, and changes nothing, if there isn't enough."
+  [account amount]
   (throw (ex-info "not implemented" {})))

@@ -2,29 +2,29 @@
 
 ## What you're learning
 
-A **protocol** declares a named set of polymorphic functions. Each function
-dispatches on the type of its first argument. Records can implement protocols
-inline at definition time.
+A **protocol** is a named set of functions that choose their implementation by the type of their first
+argument. In Java, a class names its interfaces when it's written, so a class that you didn't write
+can't join later. Here it can.
 
 ## The problem
 
-Fill in the blanks to:
+`greet` has to work for a `Person`, for a plain string, and for `nil`, when nobody told us the name. You
+can't edit `String`, and `nil` has no class to edit.
 
-1. Complete the `Greetable` protocol with a `greet` method.
-2. Implement `greet` for `Person` — return `"Hello, <name>!"`.
-3. Implement `greet` for `Robot` — return `"BEEP BOOP, I am <id>"`.
+Everything else, such as a number, should still be an error.
 
 ## The interface
 
 ```clojure
 (greet (->Person "Alice"))   ;=> "Hello, Alice!"
-(greet (->Robot "R2D2"))     ;=> "BEEP BOOP, I am R2D2"
+(greet "Bob")                ;=> "Hello, Bob!"
+(greet nil)                  ;=> "Hello, whoever you are!"
+(greet 42)                   ; throws
 ```
 
 ## Hints
 
-- Protocol methods look like: `(method-name [this])`.
-- Inside a `defrecord`, fields are in scope as locals.
+- Search for: clojure extend-protocol nil.
 
 ## Run the tests
 

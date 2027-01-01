@@ -2,30 +2,27 @@
 
 ## What you're learning
 
-Protocols let you define operations that traverse recursive data structures.
-A visitor pattern collects information as it walks a tree.
+With classes, a new node type is easy, and a new operation means editing every class. The Visitor
+pattern turns that around: each class gets an `accept` method in advance. What does it take here?
 
 ## The problem
 
-Implement an `Expr` protocol with:
+The top of the starter is somebody else's library: the protocol `Expr` with `evaluate`, and the records
+`Num`, `Add` and `Mul`. Leave it as it is. Below it, add
 
-- `evaluate` — returns the numeric result
-- `visit` — returns `{:result n :ops [list-of-strings]}` where `:ops` logs each
-  operation (`"add"` or `"mul"`) in post-order (left subtree, right subtree,
-  then the current node)
-
-Create three record types:
-
-- `Num` (field: `value`) — a leaf
-- `Add` (fields: `left`, `right`) — addition
-- `Mul` (fields: `left`, `right`) — multiplication
+1. a new **operation** for their three types. `visit` gives the result and a log of what was done:
+   `"add"` or `"mul"`, left subtree first, then right, then the node itself.
+2. a new **type** for both operations. `Neg` has one field, `inner`, and stands for minus `inner`. It
+   logs `"neg"`.
 
 ## The interface
 
 ```clojure
-(defprotocol Expr
-  (evaluate [this])
-  (visit [this]))
+(visit (->Num 5))                              ;=> {:result 5 :ops []}
+(visit (->Add (->Num 5) (->Num 3)))            ;=> {:result 8 :ops ["add"]}
+
+(evaluate (->Neg (->Num 3)))                   ;=> -3
+(visit (->Mul (->Neg (->Num 2)) (->Num 3)))    ;=> {:result -6 :ops ["neg" "mul"]}
 ```
 
 ## Run the tests

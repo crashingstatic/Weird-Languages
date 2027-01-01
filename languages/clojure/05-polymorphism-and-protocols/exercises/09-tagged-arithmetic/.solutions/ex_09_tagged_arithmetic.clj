@@ -9,20 +9,25 @@
 (defn contents [tagged]
   (:datum tagged))
 
-(defmulti add (fn [a b] [(type-tag a) (type-tag b)]))
+;; The table is a map from [operation tags] to a function. `defmulti` keeps one like it, with one
+;; difference: there's one table for everybody, and `defmethod` changes it. Here `install` gives back a
+;; new table, so two parts of a program can disagree about what `:add` can do.
+(defn install [table op tags f]
+  (assoc table [op tags] f))
 
-(defmethod add [:integer :integer] [a b]
-  (attach-tag :integer (+ (contents a) (contents b))))
+(defn apply-generic [table op & args]
+  (let [tags (mapv type-tag args)
+        f    (get table [op tags])]
+    (if f
+      (apply f (map contents args))
+      (throw (ex-info (str "No implementation of " op " for " tags) {:op op :tags tags})))))
 
-(defmethod add [:rational :rational] [a b]
-  (let [[an ad] (contents a)
-        [bn bd] (contents b)]
-    (attach-tag :rational [(+ (* an bd) (* bn ad)) (* ad bd)])))
+(defn- add-rationals [[an ad] [bn bd]]
+  (attach-tag :rational [(+ (* an bd) (* bn ad)) (* ad bd)]))
 
-(defmethod add [:integer :rational] [a b]
-  (let [ai (contents a)
-        [bn bd] (contents b)]
-    (attach-tag :rational [(+ (* ai bd) bn) bd])))
-
-(defmethod add [:rational :integer] [a b]
-  (add b a))
+(def arithmetic
+  (-> {}
+      (install :add [:integer :integer]   (fn [a b] (attach-tag :integer (+ a b))))
+      (install :add [:rational :rational] add-rationals)
+      (install :add [:integer :rational]  (fn [a b] (add-rationals [a 1] b)))
+      (install :add [:rational :integer]  (fn [a b] (add-rationals a [b 1])))))

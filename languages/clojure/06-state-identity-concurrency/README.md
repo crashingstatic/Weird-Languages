@@ -21,64 +21,70 @@ Reference types manage identity. Each is suited to a different concurrency story
 A Java programmer says "this counter has the value 5." A Clojure programmer says
 "the counter identity currently refers to the immutable value 5; in a moment it
 may refer to the immutable value 6." This sounds like word games until you've
-debugged a race condition that the Clojure formulation makes literally impossible
-to write.
+debugged a race condition. Values can't change, so nobody ever sees half an
+update. But two steps are still two steps, and the exercises show where that
+hurts.
+
+Transactions come back in the Haskell module. There, a transaction can also wait.
 
 ## SICP mapping
 
-Chapter 3.1–3.4: assignment, local state, the environment model, concurrency,
-streams as an alternative to assignment.
+Chapters 3.1 and 3.4: assignment, local state and concurrency. The environment
+model (3.2) comes in aspect 08.
 
 ## Prerequisites
 
-Aspects 01–04 (Functional Foundations, Higher-Order Functions, Recursion, Data
-and Abstraction). Aspect 05 helpful but not required.
+Aspects 01–05.
 
 ## Vocabulary
 
 | Term | What it is |
 |------|-----------|
-| `atom` | Uncoordinated reference; updated with `swap!` or `reset!` |
-| `swap!` | Atomically applies a function to an atom's value (CAS loop) |
-| `reset!` | Sets an atom's value directly |
-| `ref` | Coordinated reference; updated inside `dosync` transactions |
-| `dosync` | Starts an STM transaction |
+| `atom` | A reference to one value; updated with `swap!` |
+| `swap!` | Applies a function to an atom's value, as one step. It may call your function more than once |
+| `swap-vals!` | Like `swap!`, but gives you the old value and the new one |
+| `compare-and-set!` | Changes an atom only if it still holds the value that you expect |
+| `ref` | A reference that can change together with others, in a transaction |
+| `dosync` | Starts a transaction |
 | `alter` | Updates a ref inside a transaction |
-| `commute` | Like `alter` but allows reordering (for commutative ops) |
-| `agent` | Asynchronous reference; updated with `send` / `send-off` |
-| `send` | Dispatches a function to an agent (CPU-bound pool) |
-| `send-off` | Dispatches to an agent (I/O-bound pool) |
-| `await` | Blocks until the actions sent so far from this thread complete |
-| `promise` / `deliver` | A one-time value another thread fills in; `@p` blocks until it arrives |
-| `deref` / `@` | Reads the current value of any reference type |
+| `agent` | A reference that is updated later, on another thread |
+| `send` | Puts an update in an agent's queue |
+| `await` | Waits until an agent is done with what this thread has sent so far |
+| `deref` / `@` | Reads the current value of any reference |
+| `promise` / `deliver` | A value that another thread fills in once. `@p` waits for it |
+| `delay` | Work that's done when somebody first asks for it, and only once |
+| `locking` | Holds the lock of an object while its body runs, like Java's `synchronized` |
+
+Worth knowing, but no exercise needs them: `reset!` sets an atom without looking at the old value,
+`commute` is an `alter` for updates whose order doesn't matter, and `send-off` is a `send` for actions
+that wait for a disk or a network.
 
 ## Exercises
 
-| # | Slug | Tier | Key concept |
-|---|------|------|-------------|
-| 01 | atom-counter | T1 | `swap!` to increment an atom |
-| 02 | ref-balance | T1 | `dosync` + `alter` to modify a ref |
-| 03 | agent-logger | T1 | `send` to append to an agent's state |
-| 04 | thread-safe-counter | T2 | Atom under contention (100 futures x 1000 increments) |
-| 05 | bank-account | T2 | Atomic withdraw that rejects negative balance |
-| 06 | bank-transfer | T2 | Refs + STM for multi-account transfers |
-| 07 | memoize-with-atom | T2 | Atom-backed memoization cache |
-| 08 | thread-safe-queue | T3 | FIFO queue with concurrent producers/consumers |
-| 09 | agent-counter-ring | T3 | Ring of agents passing a token |
-| 10 | deadlock-and-fix | T3 | Diagnose and fix a deadlock using STM |
+1. **Atom Counter** — keep a counter and a high score
+2. **Ref Balance** — repair a deposit
+3. **Agent Logger** — read a log that's still being written
+4. **Thread-Safe Counter** — give everybody a different number
+5. **Bank Account** — never pay out more than there is
+6. **Bank Transfer** — move money while somebody adds it up
+7. **Memoize with Atom** — compute an answer once, no matter who asks
+8. **Thread-Safe Queue** — a queue whose readers wait
+9. **Agent Counter Ring** — pass a token around a ring, and find out when it's over
+10. **Deadlock and Fix** — a transfer that hangs
 
 ## When you're done
 
 You should be able to:
 
 - Choose between atoms, refs, and agents for a given problem.
-- Write correct concurrent code without explicit locks.
-- Explain why Clojure's STM eliminates entire classes of concurrency bugs.
-- Build thread-safe data structures using reference types.
+- Write correct concurrent code without explicit locks, and repair code with them.
+- Say what an update tells you about the old value, and what it doesn't.
+- Explain what a transaction does for you that you have to do yourself with locks.
+- Wait for something without asking again and again.
 
 ## Where to go deeper
 
-- SICP 3.1–3.4 (assignment, environment model, concurrency)
+- SICP 3.1 and 3.4 (assignment, concurrency)
 - Clojure Reference: [Atoms](https://clojure.org/reference/atoms)
 - Clojure Reference: [Refs and Transactions](https://clojure.org/reference/refs)
 - Clojure Reference: [Agents](https://clojure.org/reference/agents)

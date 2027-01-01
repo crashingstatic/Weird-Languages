@@ -2,28 +2,33 @@
 
 ## What you're learning
 
-Multimethods and protocols solve overlapping but different problems. This
-exercise asks you to convert a multimethod-based design to a protocol-based
-one — and then reflect on when you'd choose each.
+You have two ways to choose behavior now. Here a requirement arrives that one of them can't meet.
 
 ## The problem
 
-The starter file contains a commented-out multimethod version of a `render`
-function that dispatches on a `:type` field. Convert it to use:
+The starter renders texts and links as HTML twice: with a multimethod, and with a protocol. Both work.
 
-1. A `Renderable` protocol with a `render` method
-2. `Text`, `Image`, and `Link` records
-3. Same behavior: text wraps in `<p>`, image produces `<img>`, link produces `<a>`
+Now the same items are also needed as plain text, so `render` gets a second argument. And other teams
+will add formats of their own, from their own files, without touching yours.
 
-In a comment in your solution, explain in 2 sentences when you'd choose the
-multimethod version instead.
+Pick the version that can grow that way, turn it into `render`, and delete the other one. When the tests
+pass, write two sentences in a comment: when would you have picked the other one?
 
 ## The interface
 
 ```clojure
-(render (->Text "Hello"))         ;=> "<p>Hello</p>"
-(render (->Image "pic.jpg" "x"))  ;=> "<img src=\"pic.jpg\" alt=\"x\">"
-(render (->Link "http://..." "Click")) ;=> "<a href=\"http://...\">Click</a>"
+(render {:type :text :content "Hi"} :html)
+;=> "<p>Hi</p>"
+(render {:type :link :url "x.org" :label "X"} :html)
+;=> "<a href=\"x.org\">X</a>"
+
+(render {:type :text :content "Hi"} :plain)
+;=> "Hi"
+(render {:type :link :url "x.org" :label "X"} :plain)
+;=> "X (x.org)"
+
+;; This is how another team adds a format. The test does it too:
+(defmethod render [:text :shout] [item _] ...)
 ```
 
 ## Run the tests

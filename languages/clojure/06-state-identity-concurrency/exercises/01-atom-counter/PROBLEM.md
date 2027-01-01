@@ -2,23 +2,32 @@
 
 ## What you're learning
 
-An **atom** is Clojure's simplest reference type. It holds a single value that
-can be updated atomically using `swap!` (apply a function) or `reset!` (set
-directly). `@` (or `deref`) reads the current value.
+Until now, every value stayed the way it was. An **atom** is a box for one value, and the box can hold
+a different value later. You don't change the old value. You say which function makes the new one.
 
 ## The problem
 
-Fill in the blanks to implement:
+Write a counter, and a high score:
 
-1. `make-counter` — creates an atom initialized to 0
-2. `increment` — uses `swap!` to add 1
-3. `get-count` — dereferences the atom
+1. `make-counter` gives a new counter. It starts at 0.
+2. `increment` adds 1 to it.
+3. `get-count` reads it.
+4. `record-high!` gets an atom that holds the best score so far, and a new score. Afterwards the atom
+   holds the better of the two.
+
+## The interface
+
+```clojure
+(defn make-counter [])        ;; a new counter, at 0
+(defn increment [counter])    ;; adds 1
+(defn get-count [counter])    ;; the current value
+(defn record-high! [best n])  ;; best is an atom
+```
 
 ## Hints
 
-- `(atom 0)` creates an atom holding 0.
-- `(swap! a inc)` applies `inc` to the atom's value.
-- `@a` reads the atom.
+- After `(def a (atom "Hi"))` and `(swap! a str "!")`, `@a` is `"Hi!"`. Where did `swap!` put the
+  extra argument?
 
 ## Run the tests
 

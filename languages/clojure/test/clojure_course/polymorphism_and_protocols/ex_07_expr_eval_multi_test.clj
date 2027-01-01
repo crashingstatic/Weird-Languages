@@ -50,3 +50,15 @@
            (sut/stringify {:op :product
                            :left {:op :sum :left five :right three}
                            :right two})))))
+
+(deftest new-op-test
+  (testing "an :op that is added from this file, inside a sum"
+    (defmethod sut/eval-expr :negate [{:keys [inner]}]
+      (- (sut/eval-expr inner)))
+    (defmethod sut/stringify :negate [{:keys [inner]}]
+      (str "-" (sut/stringify inner)))
+    (let [expr {:op    :sum
+                :left  five
+                :right {:op :negate :inner {:op :product :left three :right two}}}]
+      (is (= -1 (sut/eval-expr expr)))
+      (is (= "(5 + -(3 * 2))" (sut/stringify expr))))))

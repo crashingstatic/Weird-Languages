@@ -40,3 +40,29 @@
       (is (= 1 (f 1)))
       (is (= 3 (f 1 2)))
       (is (= 6 (f 1 2 3))))))
+
+(deftest many-threads-test
+  (testing "twenty threads ask the same question at once, and f runs once"
+    (let [call-count (atom 0)
+          f (sut/memoize-with-atom
+              (fn [x]
+                (swap! call-count inc)
+                (Thread/sleep 200)
+                (* x x)))
+          start   (promise)
+          answers (doall (for [_ (range 20)] (future @start (f 7))))]
+      (deliver start true)
+      (is (= (repeat 20 49) (map #(deref % 5000 :no-answer) answers)))
+      (is (= 1 @call-count))))
+  (testing "while f works on one question, a different one isn't held up"
+    (let [fast-is-done (promise)
+          f (sut/memoize-with-atom
+              (fn [question]
+                (case question
+                  ;; :slow gives up after 2 seconds if :fast can't get through.
+                  :slow (deref fast-is-done 2000 :held-up)
+                  :fast (deliver fast-is-done :got-through))))
+          slow (future (f :slow))]
+      (Thread/sleep 100)
+      (f :fast)
+      (is (= :got-through (deref slow 5000 :no-answer))))))

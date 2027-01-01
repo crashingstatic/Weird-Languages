@@ -28,31 +28,42 @@
       (is (= 25 (sut/area r)))
       (is (= 20 (sut/perimeter r))))))
 
-(deftest triangle-test
-  (testing "3-4-5 right triangle"
-    (let [t (sut/->Triangle 3 4 5)]
-      (is (approx= 6.0 (sut/area t)))
-      (is (= 12 (sut/perimeter t)))))
-  (testing "equilateral triangle"
-    (let [t (sut/->Triangle 6 6 6)]
-      (is (approx= 15.5885 (sut/area t)))
-      (is (= 18 (sut/perimeter t))))))
-
 (deftest composite-test
   (testing "composite shape sums areas and perimeters"
     (let [c (sut/->Circle 1)
           r (sut/->Rectangle 3 4)
-          comp (sut/make-composite [c r])]
-      (is (approx= (+ Math/PI 12) (sut/area comp)))
-      (is (approx= (+ (* 2 Math/PI) 14) (sut/perimeter comp)))))
+          both (sut/make-composite [c r])]
+      (is (approx= (+ Math/PI 12) (sut/area both)))
+      (is (approx= (+ (* 2 Math/PI) 14) (sut/perimeter both)))))
   (testing "empty composite"
-    (let [comp (sut/make-composite [])]
-      (is (= 0 (sut/area comp)))
-      (is (= 0 (sut/perimeter comp))))))
+    (let [none (sut/make-composite [])]
+      (is (= 0 (sut/area none)))
+      (is (= 0 (sut/perimeter none))))))
 
-(deftest satisfies-protocol-test
-  (testing "all types satisfy Shape"
-    (is (satisfies? sut/Shape (sut/->Circle 1)))
-    (is (satisfies? sut/Shape (sut/->Rectangle 1 1)))
-    (is (satisfies? sut/Shape (sut/->Triangle 3 4 5)))
-    (is (satisfies? sut/Shape (sut/make-composite [])))))
+(def ^:private yard
+  "Somebody else's shape. It isn't a record, and nothing is known about it but these two."
+  (reify sut/Shape
+    (area [_] 50)
+    (perimeter [_] 30)))
+
+(deftest scale-test
+  (testing "a rectangle"
+    (let [r (sut/scale (sut/->Rectangle 3 4) 2)]
+      (is (= 48 (sut/area r)))
+      (is (= 28 (sut/perimeter r)))))
+  (testing "a circle"
+    (let [c (sut/scale (sut/->Circle 1) 3)]
+      (is (approx= (* 9 Math/PI) (sut/area c)))
+      (is (approx= (* 6 Math/PI) (sut/perimeter c)))))
+  (testing "smaller than before"
+    (is (= 3 (sut/area (sut/scale (sut/->Rectangle 3 4) 1/2)))))
+  (testing "a shape that you've never seen"
+    (is (= 450 (sut/area (sut/scale yard 3))))
+    (is (= 90 (sut/perimeter (sut/scale yard 3)))))
+  (testing "a composite, and a composite of scaled shapes"
+    (let [shapes [(sut/->Rectangle 3 4) yard]]
+      (is (= 248 (sut/area (sut/scale (sut/make-composite shapes) 2))))
+      (is (= 88 (sut/perimeter (sut/scale (sut/make-composite shapes) 2))))
+      (is (= 248 (sut/area (sut/make-composite (map #(sut/scale % 2) shapes)))))))
+  (testing "scaled twice"
+    (is (= 432 (sut/area (sut/scale (sut/scale (sut/->Rectangle 3 4) 2) 3))))))

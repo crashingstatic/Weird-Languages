@@ -2,24 +2,30 @@
 
 ## What you're learning
 
-An atom holding a map is a natural cache. `memoize-with-atom` wraps a function
-so that repeated calls with the same arguments return a cached result instead of
-recomputing.
+Remembering results is easy with one thread. With many, two of them can ask the same new question at
+the same moment.
 
 ## The problem
 
-Implement `(memoize-with-atom f)` that returns a new function. The new function:
+`(memoize-with-atom f)` gives a function that answers like `f`, and remembers the answers. Keep them in
+an atom.
 
-1. Checks the cache (an atom holding `{args result}`)
-2. If found, returns the cached result
-3. If not found, calls `f`, stores the result, and returns it
+- It remembers a result of `nil` too.
+- `f` may be slow, or send a bill. So for each question it runs **once**, even if twenty threads ask at
+  the same time. All twenty get the answer. (Clojure's own `memoize` doesn't promise that.)
+- While `f` works on one question, nobody has to wait with a different one.
 
-Must correctly cache `nil` results (not re-call `f` for nil).
+## The interface
+
+```clojure
+(defn memoize-with-atom [f])    ;; returns a function with the same arguments as f
+```
 
 ## Hints
 
-- `(find m key)` returns `[key val]` or `nil` — distinguishes "key mapped to nil" from "key absent."
-- `(apply f args)` calls f with a sequence of arguments.
+- `(fn [& args] ...)` takes any number of arguments, as a list. `(apply f args)` calls `f` with them.
+- `swap!` may call your function more than once. Count how often `f` runs if you call it in there.
+- Search for: clojure delay.
 
 ## Run the tests
 

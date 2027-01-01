@@ -2,8 +2,7 @@
 
 ## What you're learning
 
-Multimethods excel when you need to dispatch on a value stored in data (like an
-`:op` keyword), not on the Java type. Expression trees are a natural fit.
+A formula can be plain data, and a program can look at it in more than one way: compute it, or print it.
 
 ## The problem
 
@@ -17,20 +16,21 @@ Expressions are maps with an `:op` key:
 
 Implement two multimethods:
 
-1. `eval-expr` — evaluates the expression tree to a number
-2. `stringify` — returns a parenthesized string like `"((5 + 3) * 2)"`
+1. `eval-expr` gives the number that the expression stands for.
+2. `stringify` gives a string like `"((5 + 3) * 2)"`. Each sum and each product gets its parentheses,
+   also the outermost one.
+
+The test adds an `:op` of its own, `:negate`, from its own file.
 
 ## The interface
 
 ```clojure
 (defmulti eval-expr :op)
 (defmulti stringify :op)
+
+(eval-expr {:op :number :value 5})    ;=> 5
+(stringify {:op :number :value 5})    ;=> "5"
 ```
-
-## Hints
-
-- `:number` is the base case for both.
-- `stringify` for `:sum` returns `"(<left> + <right>)"`.
 
 ## Run the tests
 

@@ -1,21 +1,25 @@
 (ns clojure-course.polymorphism-and-protocols.ex-06-when-to-use-which)
 
-(defprotocol Renderable
-  (render [this]))
+;; Two things decide here: what the item is, and what it should become. A dispatch function may look at
+;; both. Each combination is one method, and everybody can add a row or a column.
+(defmulti render
+  (fn [item format] [(:type item) format]))
 
-(defrecord Text [content]
-  Renderable
-  (render [this] (str "<p>" content "</p>")))
+(defmethod render [:text :html] [{:keys [content]} _]
+  (str "<p>" content "</p>"))
 
-(defrecord Image [url alt]
-  Renderable
-  (render [this] (str "<img src=\"" url "\" alt=\"" alt "\">")))
+(defmethod render [:link :html] [{:keys [url label]} _]
+  (str "<a href=\"" url "\">" label "</a>"))
 
-(defrecord Link [url label]
-  Renderable
-  (render [this] (str "<a href=\"" url "\">" label "</a>")))
+(defmethod render [:text :plain] [{:keys [content]} _]
+  content)
 
-;; When would you choose the multimethod version?
-;; Use multimethods when dispatch is on a value (like a :type keyword in a map)
-;; rather than on the Java type — e.g., when data arrives as plain maps from
-;; JSON and you don't control the types.
+(defmethod render [:link :plain] [{:keys [url label]} _]
+  (str label " (" url ")"))
+
+;; When would I pick the protocol? When the type of the first argument is all that matters, and when
+;; several functions belong together, like `area` and `perimeter`.
+;;
+;; A protocol never looks at the second argument. With one, `format` would end in a `case` inside each
+;; method, and another team would have to edit it. It's faster than a multimethod, which counts in code
+;; that runs millions of times. Both let types join that somebody else wrote.

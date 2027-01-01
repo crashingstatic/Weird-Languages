@@ -1,8 +1,6 @@
 (ns clojure-course.state-identity-concurrency.ex-06-bank-transfer)
 
-;; Implement a bank transfer system using refs and STM.
-;; Transfers between accounts must be atomic — money never
-;; disappears or appears mid-transfer.
+;; Money never disappears and never appears, not even for a moment.
 
 (defn make-account [initial-balance]
   (throw (ex-info "not implemented" {})))
@@ -10,8 +8,12 @@
 (defn get-balance [account]
   (throw (ex-info "not implemented" {})))
 
-(defn transfer [from to amount]
+(defn transfer
+  "Moves the amount and gives true. Gives false, and changes nothing, if there isn't enough."
+  [from to amount]
   (throw (ex-info "not implemented" {})))
 
-(defn total-balance [accounts]
+(defn total-balance
+  "The sum of all balances, as it was at one single moment."
+  [accounts]
   (throw (ex-info "not implemented" {})))

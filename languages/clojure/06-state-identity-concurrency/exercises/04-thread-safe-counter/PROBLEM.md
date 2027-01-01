@@ -2,22 +2,25 @@
 
 ## What you're learning
 
-Atoms use compare-and-swap (CAS) internally. When multiple threads call `swap!`
-simultaneously, each thread's function may be retried, but the final value is
-always correct. This exercise proves it under real contention.
+`swap!` is safe on any number of threads. What you do with the atom before or after it isn't part of it.
 
 ## The problem
 
-Implement a counter with:
+An order system hands out numbers: 1, 2, 3 and so on. Many threads ask at the same time.
 
-- `make-counter` — starts at 0
-- `increment` — adds 1
-- `increment-by` — adds n
-- `get-count` — reads the value
-- `reset-counter` — resets to 0
+- `next-id!` gives the next number.
+- `take-ids!` gives `n` numbers in a row, for somebody who has `n` orders to send.
 
-The test spawns 100 futures each incrementing 1000 times and asserts the final
-value is exactly 100,000.
+No number is ever given out twice, and none is skipped. `n` is at least 1.
+
+## The interface
+
+```clojure
+(defn make-counter [])
+(defn get-count [counter])     ;; the last number given out, 0 at first
+(defn next-id! [counter])      ;; 1, then 2, ...
+(defn take-ids! [counter n])   ;; (take-ids! c 3) might be [3 4 5]
+```
 
 ## Run the tests
 

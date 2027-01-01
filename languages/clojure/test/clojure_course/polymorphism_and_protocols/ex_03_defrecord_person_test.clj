@@ -5,28 +5,21 @@
 
 (use-fixtures :each (timeout-after 10000))
 
-(deftest employee-describe-test
-  (testing "Employee describe format"
-    (is (= "Alice is a Engineer earning $120000"
-           (sut/describe (sut/->Employee "Alice" "Engineer" 120000))))
-    (is (= "Bob is a Manager earning $95000"
-           (sut/describe (sut/->Employee "Bob" "Manager" 95000))))))
+(def ^:private ann (sut/->Employee "Ann" "nurse" 52000))
 
-(deftest product-describe-test
-  (testing "Product describe format"
-    (is (= "Widget costs $9.99"
-           (sut/describe (sut/->Product "Widget" 9.99))))
-    (is (= "Gizmo costs $42"
-           (sut/describe (sut/->Product "Gizmo" 42))))))
+(deftest describe-test
+  (testing "an employee with a name"
+    (is (= "Ann (nurse) earns $52000" (sut/describe ann)))
+    (is (= "Bob (cook) earns $41000" (sut/describe (sut/->Employee "Bob" "cook" 41000))))))
 
-(deftest records-satisfy-protocol-test
-  (testing "both records satisfy Describable"
-    (is (satisfies? sut/Describable (sut/->Employee "x" "y" 0)))
-    (is (satisfies? sut/Describable (sut/->Product "x" 0)))))
-
-(deftest record-fields-accessible-test
-  (testing "Employee fields accessible as keywords"
-    (let [e (sut/->Employee "Alice" "Engineer" 120000)]
-      (is (= "Alice" (:name e)))
-      (is (= "Engineer" (:role e)))
-      (is (= 120000 (:salary e))))))
+(deftest anonymize-test
+  (testing "the name is gone, and the rest is still there"
+    (let [someone (sut/anonymize ann)]
+      (is (nil? (:name someone)))
+      (is (= "nurse" (:role someone)))
+      (is (= 52000 (:salary someone)))))
+  (testing "describe still works"
+    (is (= "Someone (nurse) earns $52000" (sut/describe (sut/anonymize ann)))))
+  (testing "the original hasn't changed"
+    (sut/anonymize ann)
+    (is (= "Ann" (:name ann)))))

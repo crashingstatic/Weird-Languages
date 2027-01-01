@@ -3,36 +3,46 @@
             [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.state-identity-concurrency.ex-04-thread-safe-counter :as sut]))
 
-(use-fixtures :each (timeout-after 10000))
+(use-fixtures :each (timeout-after 30000))
 
-(deftest basic-operations-test
-  (testing "make, increment, get"
+(deftest one-thread-test
+  (testing "a new counter has given out nothing"
+    (is (= 0 (sut/get-count (sut/make-counter)))))
+  (testing "next-id! counts from 1"
     (let [c (sut/make-counter)]
-      (is (= 0 (sut/get-count c)))
-      (sut/increment c)
-      (is (= 1 (sut/get-count c)))))
-  (testing "increment-by"
+      (is (= 1 (sut/next-id! c)))
+      (is (= 2 (sut/next-id! c)))
+      (is (= 2 (sut/get-count c)))))
+  (testing "a block starts after the last number, and the next one starts after the block"
     (let [c (sut/make-counter)]
-      (sut/increment-by c 10)
-      (is (= 10 (sut/get-count c)))))
-  (testing "reset"
-    (let [c (sut/make-counter)]
-      (sut/increment-by c 50)
-      (sut/reset-counter c)
-      (is (= 0 (sut/get-count c))))))
+      (sut/next-id! c)
+      (is (= [2 3 4] (sut/take-ids! c 3)))
+      (is (= 5 (sut/next-id! c)))
+      (is (= [6] (sut/take-ids! c 1)))
+      (is (= 6 (sut/get-count c)))))
+  (testing "counters are independent"
+    (let [a (sut/make-counter)
+          b (sut/make-counter)]
+      (sut/take-ids! a 10)
+      (is (= 1 (sut/next-id! b))))))
 
-(deftest concurrent-increment-test
-  (testing "100 futures x 1000 increments = 100000"
-    (let [c (sut/make-counter)
-          futures (doall (for [_ (range 100)]
-                           (future (dotimes [_ 1000] (sut/increment c)))))]
-      (doseq [f futures] @f)
+(defn- ids-from-many-threads
+  "Runs `take!` on 50 threads at once, `n` times on each. Gives all the numbers that they got."
+  [n take!]
+  (let [start   (promise)
+        threads (doall (for [_ (range 50)]
+                         (future @start (doall (mapcat (fn [_] (take!)) (range n))))))]
+    (deliver start true)
+    (vec (mapcat deref threads))))
+
+(deftest many-threads-test
+  (testing "next-id! never gives a number twice"
+    (let [c   (sut/make-counter)
+          ids (ids-from-many-threads 1000 #(vector (sut/next-id! c)))]
+      (is (= 50000 (count (distinct ids))))
+      (is (= 50000 (sut/get-count c)))))
+  (testing "nobody gets a number from somebody else's block"
+    (let [c   (sut/make-counter)
+          ids (ids-from-many-threads 500 #(cons (sut/next-id! c) (sut/take-ids! c 3)))]
+      (is (= 100000 (count (distinct ids))))
       (is (= 100000 (sut/get-count c))))))
-
-(deftest concurrent-increment-by-test
-  (testing "concurrent increment-by is correct"
-    (let [c (sut/make-counter)
-          futures (doall (for [_ (range 50)]
-                           (future (dotimes [_ 100] (sut/increment-by c 3)))))]
-      (doseq [f futures] @f)
-      (is (= 15000 (sut/get-count c))))))

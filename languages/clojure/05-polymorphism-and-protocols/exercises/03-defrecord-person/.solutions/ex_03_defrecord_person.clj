@@ -5,8 +5,11 @@
 
 (defrecord Employee [name role salary]
   Describable
-  (describe [this] (str name " is a " role " earning $" salary)))
+  (describe [this]
+    (str (or name "Someone") " (" role ") earns $" salary)))
 
-(defrecord Product [name price]
-  Describable
-  (describe [this] (str name " costs $" price)))
+;; `(dissoc employee :name)` looks right, and `:name` is `nil` afterwards too. But an Employee has a
+;; name by definition, so what's left isn't an Employee any more. It's a plain map, and a plain map
+;; doesn't implement the protocol. `assoc` changes a value and keeps the type.
+(defn anonymize [employee]
+  (assoc employee :name nil))

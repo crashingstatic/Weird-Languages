@@ -2,27 +2,39 @@
 
 ## What you're learning
 
-A FIFO queue can be implemented with an atom holding a persistent queue.
-The tricky part is `dequeue` — you need to atomically read *and* remove the
-front element, which requires a CAS loop (not just `swap!`).
+So far, whoever found nothing went away with `false` or `nil`. A worker that reads from a queue wants to
+*wait*.
 
 ## The problem
 
-Implement:
+Build a queue that many threads can use. It's one atom. What the atom holds is up to you.
 
-- `make-queue` — creates an atom holding an empty queue
-- `enqueue` — adds an item to the back
-- `dequeue` — removes and returns the front item (nil if empty)
-- `queue-size` — number of items
-- `queue-empty?` — true if no items
+- `enqueue` adds an item to the back and returns at once.
+- `dequeue` takes the front item. If there's none, it waits until somebody adds one.
+- `queue-size` is the number of items that nobody has taken yet.
 
-Must be safe under concurrent producers and consumers.
+Each item goes to exactly one caller, in order, and whoever has waited longest is served first. Items
+are never `nil`.
+
+Don't poll: a loop that sleeps and looks again isn't waiting. Java has classes for this. Leave them
+alone, because you're building one.
+
+## The interface
+
+```clojure
+(defn make-queue [])      ;; an atom
+(defn enqueue [q item])
+(defn dequeue [q])        ;; the front item. Waits if there's none
+(defn queue-size [q])     ;; 0 for a new queue
+```
 
 ## Hints
 
-- `clojure.lang.PersistentQueue/EMPTY` is Clojure's persistent FIFO queue.
-- `conj` adds to the back, `peek` reads the front, `pop` removes the front.
-- For dequeue, use `compare-and-set!` to atomically read-and-remove.
+- `clojure.lang.PersistentQueue/EMPTY` is an immutable queue. `conj` adds to the back, `peek` reads the
+  front, and `pop` drops it.
+- Search for: clojure promise deliver.
+- If a caller sometimes waits forever, ask what can happen between looking at the queue and starting to
+  wait.
 
 ## Run the tests
 

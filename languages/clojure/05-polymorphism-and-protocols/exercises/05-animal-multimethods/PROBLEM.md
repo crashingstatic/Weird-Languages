@@ -2,13 +2,12 @@
 
 ## What you're learning
 
-`derive` creates ad-hoc hierarchies that multimethods can dispatch on. A method
-installed for `::mammal` handles any species that `isa?` mammal. This lets you
-write general behavior at a parent level and specific behavior at a child level.
+`derive` says that one keyword is a kind of another: `(derive ::square ::rectangle)`. Multimethods know
+about it.
 
 ## The problem
 
-Build an animal taxonomy:
+Build this tree:
 
 ```
 ::animal
@@ -18,21 +17,29 @@ Build an animal taxonomy:
   ::bird
     ::sparrow
     ::parrot
+    ::penguin
 ```
 
-Implement:
+An animal is a map like `{:species ::cat :name "Whiskers"}`. Write two multimethods and a function:
 
-- `sound` multimethod (dispatches on `:species`) — each species has a unique sound
-- `locomotion` multimethod — mammals walk, birds fly (dispatch at the parent level)
-- `describe` function — returns `"<name> the <species> says <sound>"`
+- `sound` is `"meow"` for a cat, `"woof"` for a dog, `"chirp"` for a sparrow, `"squawk"` for a parrot and
+  `"honk"` for a penguin.
+- `locomotion` is `"walk"` for mammals and `"fly"` for birds. But penguins walk.
+- `describe` is a sentence like `"Rex the dog says woof"`.
 
-Animals are maps like `{:species ::cat :name "Whiskers"}`.
+The test adds some species that you haven't heard of. It calls `derive`, and nothing else.
+
+## The interface
+
+```clojure
+(sound      {:species ::cat :name "Whiskers"})   ;=> "meow"
+(locomotion {:species ::cat :name "Whiskers"})   ;=> "walk"
+(describe   {:species ::cat :name "Whiskers"})   ;=> "Whiskers the cat says meow"
+```
 
 ## Hints
 
-- `(derive ::cat ::mammal)` establishes the relationship.
-- `(defmulti sound :species)` dispatches on the `:species` value.
-- `(name ::cat)` returns `"cat"`.
+- `(name ::cat)` is `"cat"`.
 
 ## Run the tests
 

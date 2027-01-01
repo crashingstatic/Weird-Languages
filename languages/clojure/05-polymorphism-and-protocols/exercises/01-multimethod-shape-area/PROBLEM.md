@@ -2,27 +2,31 @@
 
 ## What you're learning
 
-A **multimethod** is Clojure's open-dispatch mechanism. `defmulti` declares the
-dispatch function; `defmethod` installs an implementation for a specific dispatch
-value. New shapes can be added without touching existing code.
+A **multimethod** is a function with many implementations. `defmulti` says what to look at, and each
+`defmethod` says what to do when it finds a certain value. Anybody can add a method later, from any
+file.
 
 ## The problem
 
-A multimethod `area` dispatches on the `:shape` key. Two methods are provided
-(`:circle` and `:rectangle`). Fill in the blanks to add the `:triangle` method.
+Two methods of `area` are there, for circles and rectangles. But nobody has told `area` how to choose
+between them.
 
-Triangle area = `(* 0.5 base height)`.
+1. Fill that in.
+2. Add `:triangle`, with `:base` and `:height`. Its area is half of base times height.
 
 ## The interface
 
 ```clojure
-(area {:shape :triangle :base 3 :height 4})  ;=> 6.0
+(area {:shape :circle :radius 1})             ;=> 3.141592653589793
+(area {:shape :triangle :base 3 :height 4})   ;=> 6.0
 ```
 
 ## Hints
 
-- `defmethod area :triangle [{:keys [base height]}]` destructures the map.
-- The body is a single arithmetic expression.
+- `defmulti` wants a function that's called with the same arguments as `area`. Which function turns
+  `{:shape :circle :radius 1}` into `:circle`? You've used it since aspect 04.
+- In the REPL, a second `defmulti` with the same name does nothing. After a change, run
+  `(ns-unmap *ns* 'area)` first, and then load the file again.
 
 ## Run the tests
 
