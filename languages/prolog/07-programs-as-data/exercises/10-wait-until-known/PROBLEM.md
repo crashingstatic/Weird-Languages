@@ -10,12 +10,13 @@ Tax is Price // 5,
 Price is 100
 ```
 
-Prolog runs them from top to bottom, and raises an error at the first. Every language would. You'd
-put them in the right order, and that's easy, because you can see it.
+Prolog runs them from top to bottom, and raises an error at the first. Haskell wouldn't. In the
+spreadsheet from 03/08, you asked for the total, and it worked out the tax first. But there, every
+cell had a formula.
 
-Later you won't. In the capstone, Eve's messages have holes in them, and **you don't know which
-hole will get filled first**. A question about something unknown has endless answers, so you
-shouldn't ask it yet. But you mustn't forget it, either.
+A hole has none. In the capstone, Eve's messages have holes in them, and **you don't know which hole
+will get filled first**. A question about something unknown has endless answers, so you shouldn't
+ask it yet. But you mustn't forget it, either.
 
 ## The problem
 

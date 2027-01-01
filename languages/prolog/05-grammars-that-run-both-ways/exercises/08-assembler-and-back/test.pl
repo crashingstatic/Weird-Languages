@@ -13,9 +13,6 @@ question("What does it do if you start at byte 1?",
 question("Which bytes are add 1 to al, then return?", phrase(program([add(al, 1), ret]), Bytes),
          bag(Bytes, [[4, 1, 195]])).
 question("Which bytes in eax hide mov(al, 5), jump(1), ret?",
-         ( phrase(program([mov(eax, Four), ret]), Bytes),
-           starting_at(1, Bytes, [mov(al, 5), jump(1), ret]) ),
-         bag(Four, [[176, 5, 235, 1]])).
-question("Which programs have two bytes, and end with ret?",
-         ( Bytes = [_, 0xC3], phrase(program(Is), Bytes) ),
-         set(Is, [[nop, ret], [ret, ret], [jump(195)], [mov(al, 195)], [add(al, 195)]])).
+         hides([mov(eax, Four), ret], [mov(al, 5), jump(1), ret]), bag(Four, [[176, 5, 235, 1]])).
+question("Which programs hide a ret, and nothing else?", hides(Program, [ret]),
+         set(Program, [[nop, ret], [ret, ret], [jump(195)], [mov(al, 195)], [add(al, 195)]])).

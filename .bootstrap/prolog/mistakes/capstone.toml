@@ -272,6 +272,12 @@ new = "    once(member(event(Maker, T, send(_)), Trace))."
 
 [[mistake]]
 exercise = "07"
+why = "stops the clock one minute too early"
+old = "Last is Max + 1,"
+new = "Last is Max,"
+
+[[mistake]]
+exercise = "07"
 why = "only checks time, and forgets the other claims"
 old = "broken(Claim, Settings, Play, Times) :- fooled(Claim, Play), schedule(Settings, 0, Play, Times).\n"
 new = ""

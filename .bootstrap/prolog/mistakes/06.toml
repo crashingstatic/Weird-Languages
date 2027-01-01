@@ -14,6 +14,12 @@ old = "5 * F #= 9 * C + 160"
 new = "5 * F #= 9 * C + 32"
 
 [[mistake]]
+exercise = "01"
+why = "drops what's left over from the division"
+old = "5 * F #= 9 * C + 160"
+new = "F #= 9 * C // 5 + 32"
+
+[[mistake]]
 exercise = "02"
 why = "lets two letters be the same digit"
 old = "all_different(Letters),\n"
@@ -37,6 +43,12 @@ exercise = "03"
 why = "doesn't add up the two digits"
 old = "Counts #= Twice // 10 + Twice mod 10"
 new = "Counts #= Twice"
+
+[[mistake]]
+exercise = "03"
+why = "lets the last digit change, too"
+old = "valid([B, A, C])"
+new = "valid([B, A, _])"
 
 [[mistake]]
 exercise = "04"
@@ -76,9 +88,15 @@ new = "safe_from(Qs, Q, 1), Next > 0"
 
 [[mistake]]
 exercise = "07"
-why = "numbers the digits from 0"
-old = "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
-new = "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+why = "goes on with the old mix"
+old = "after(Ks, Sum1, Mix1, Sum, Mix)"
+new = "Mix1 #>= 0, after(Ks, Sum1, Mix0, Sum, Mix)"
+
+[[mistake]]
+exercise = "07"
+why = "adds up, and mixes nothing"
+old = "Mix1 #= (Mix0 * 7 + K) mod 97"
+new = "Mix1 #= (Mix0 + K) mod 97"
 
 [[mistake]]
 exercise = "07"

@@ -35,8 +35,8 @@ tool finds it in about 10,000 steps of work, a few milliseconds.
 
 **It's the kind of problem Prolog is for.** Eve can send infinitely many messages, so you
 can't try them all. But a message that Bob will accept has a known shape with a few holes in
-it. Leave the holes open, carry on, and fill one only when something depends on it. In most
-languages you'd build that machinery first. Here it's how variables work.
+it. Leave the holes open, carry on, and fill one only when something depends on it. In the
+Haskell capstone, students built that machinery. Here it's how variables work.
 
 **The old way fails here too.** The first instinct is to generate messages and try each one.
 Students have done exactly that in 08/10, and watched it slow down.

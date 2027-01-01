@@ -3,17 +3,17 @@
 ## What you're learning
 
 `a a b c c c` can be written as "2 a, 1 b, 3 c". That's called run-length encoding, and fax
-machines used it. It needs an encoder and a decoder.
+machines used it.
 
-If you did the Haskell module, you wrote both in exercise 01/08, and then you knew that they fit
-because of a law:
+In exercise 01/08 of the Haskell module you wrote an encoder and a decoder, and in 05/01 you wrote
+the law that ties them together:
 
 ```haskell
 decode (encode xs) == xs
 ```
 
-In 03/08 you wrote one relation for a list and its groups. It couldn't count, since counting had a
-direction. **Now it doesn't.**
+Here, in 03/08, you wrote one relation for a list and its groups. It couldn't count, since counting
+had a direction. **Now it doesn't.**
 
 ## The problem
 
@@ -41,9 +41,8 @@ encoded(?List, ?Runs)       % one of them must be known
 
 ## Hints
 
-- This has the same shape as your solution to 03/08, with a number where the group was.
-- For the search to end, the number of items that are still to come has to reach 0, and must not
-  go below.
+- If decoding finds the right list and then never ends: what did you do about that in `size` from
+  06/01?
 
 ## Run the tests
 

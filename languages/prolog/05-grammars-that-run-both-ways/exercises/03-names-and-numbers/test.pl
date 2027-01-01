@@ -8,3 +8,5 @@ question("What does width=120 mean?", phrase(setting(S), `width=120`), set(S, [w
 question("Is width= a setting?", phrase(setting(_), `width=`), no).
 question("Is my width=3 a setting?", phrase(setting(_), `my width=3`), no).
 question("Is width=wide a setting?", phrase(setting(_), `width=wide`), no).
+question("What does width2=120 mean?", phrase(setting(S), `width2=120`), set(S, [width2 = 120])).
+question("Is 2width=3 a setting?", phrase(setting(_), `2width=3`), no).

@@ -29,8 +29,9 @@ Proof = because(step(printer, mail),
                  because(flawed(oldmail), [])]).
 ```
 
-[programs.pl](programs.pl) has the network from 01/10. For a large proof, `print_term(Proof, [])`
-prints it as a tree.
+[programs.pl](programs.pl) has the network from 01/10, with simpler rules: a password only works
+from the machine that it's stored on. For a large proof, `print_term(Proof, [])` prints it as a
+tree.
 
 ## The interface
 

@@ -9,14 +9,15 @@ But `parse_old` calls `log_old`, and `log_old` calls `parse_old`. Nobody else ha
 them for years, and each has one caller. (This is the same problem that a reference-counting
 garbage collector has with circles.)
 
-What you mean is this: **a function is dead if it can't be reached from the start.** That's a
-"not" in front of a search, and it's only true if the search has looked everywhere.
+What you mean is this: **a function is dead if it can't be reached from the start.** That's a "not"
+in front of a search, and it's only true if the search has looked everywhere. (That's why your
+Datalog engine came without a `not`.)
 
 ## The problem
 
 Fill in two predicates. The call graph is given.
 
-- `live(App, F)`: F may run. It's the entry point of App, or a live function calls it.
+- `live(App, F)`: F may run, when App starts.
 - `dead(App, F)`: F is a function in App, and it isn't live.
 
 ## The interface
@@ -28,7 +29,6 @@ dead(+App, ?F)
 
 ## Hints
 
-- Functions call each other in circles. What does `live` need?
 - In 04/05, `\+` was only safe if everything is known at that point.
 
 ## Run the tests

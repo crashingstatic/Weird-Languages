@@ -17,13 +17,13 @@ bool valid(const int k[10]) {          // ten digits, 0 to 9
     int sum = 0, mix = 0;
     for (int i = 0; i < 10; i++) {
         sum += k[i];
-        mix += (i + 1) * k[i];
+        mix = (mix * 7 + k[i]) % 97;
     }
     return k[0] == k[1] + 7
         && k[9] == k[0] - 5
         && k[4] * k[5] == 42
         && sum == 48
-        && mix % 97 == 11;
+        && mix == 11;
 }
 ```
 
@@ -40,8 +40,8 @@ key(?Digits)        % ten digits
 
 ## Hints
 
-- `sum(List, #=, S)` says that the numbers in List add up to S. For `mix` there's
-  `scalar_product(Factors, List, #=, S)`.
+- `mix` changes ten times, and in Prolog nothing changes. In milestone 2 of the Haskell capstone,
+  what did the store hold after `x = a + 1; y = x * 2;`?
 
 ## Run the tests
 
@@ -55,10 +55,11 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 ## After it passes
 
-The C function and your program have the same five conditions. You translated it line by line, and
-never thought about how to undo it.
+The C function and your program have the same five conditions, and you never thought about how to
+undo them. `secret-key.txt` in the Haskell capstone was a small crackme, too. There, you had to
+write the solver first.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) is the loop: go through all keys, and call the
 function. Given a key it's as good as yours. Given a hole, it starts with 0000000000. Tools for
-reverse engineering use a solver for this. It's called an SMT solver, and it knows far more kinds
-of facts than `clpfd`, such as bytes that overflow. The idea is the same.
+reverse engineering use an SMT solver for this, such as Z3. It knows far more kinds of facts than
+`clpfd`, such as bytes that overflow. The idea is the same.

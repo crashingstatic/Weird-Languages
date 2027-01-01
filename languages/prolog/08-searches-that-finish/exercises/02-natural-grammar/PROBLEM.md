@@ -2,18 +2,19 @@
 
 ## What you're learning
 
-In 05/06 you wanted to write that an expression can be an expression, a minus, and a product.
-That's how everybody explains it, and you weren't allowed to, because it never ends. So you wrote
-a grammar with a "rest" and an accumulator. It's right, but you have to look twice to see that it
-is.
+What's an expression? A number. Or an expression, a minus, and an expression. That's how everybody
+explains it, and in 05/06 you couldn't write it down, because it never ends. So you wrote a grammar
+with an accumulator, and you have to look twice to see that it's right.
 
 A grammar rule is a predicate with two more arguments, so it can have a table as well:
-`:- table expression//1.` (Two slashes, as in the module line.)
+`:- table expression//1.` (Two slashes, as in the module line.) Now the explanation ends. But it
+finds two ways to read `8-3-2`, and 14 ways to read `1-1-1-1-1`. **What does it leave out?**
 
 ## The problem
 
-Fill in the grammar from 05/06 as you'd explain it to somebody. `*` comes before `+` and `-`, and
-everything goes from left to right.
+Write the grammar from 05/06 again, without an accumulator, and add `^` for powers. `^` comes before
+`*`, and `*` before `+` and `-`. Everything goes from left to right, except `^`: `2^3^2` is
+`2^(3^2)`. There's only one way to read each expression.
 
 ## The interface
 
@@ -25,8 +26,7 @@ expression(-E)      % a grammar rule
 
 ## Hints
 
-- Every rule reads like the table in a language manual. There's no accumulator, and there's
-  nothing left to be clever about.
+- Search for: associativity in a grammar.
 
 ## Run the tests
 

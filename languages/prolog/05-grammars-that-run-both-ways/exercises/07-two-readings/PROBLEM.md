@@ -7,8 +7,8 @@ allows the host `good`. Then it hands the address to a library that fetches the 
 **two programs that read the same text**, and each has its own idea of what an address looks like.
 
 If there's one address that they read differently, an attacker can get anywhere. People look for
-these by hand, or by throwing millions of random strings at both. You have two grammars, and you
-can ask for a text that fits both.
+these by hand, or by throwing millions of random strings at both, as QuickCheck would. Most random
+strings aren't even addresses. **What can you ask instead, if you have a grammar for each reader?**
 
 ## The problem
 
@@ -46,7 +46,6 @@ disagreement(?Checked, ?Fetched, ?Address)
 ## Hints
 
 - `anything` is a rule for any list of tokens.
-- Each `phrase` is a condition on the address. You can have two.
 
 ## Run the tests
 

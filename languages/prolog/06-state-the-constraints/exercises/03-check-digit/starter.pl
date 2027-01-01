@@ -1,4 +1,4 @@
-:- module(a06_check_digit, [valid/1]).
+:- module(a06_check_digit, [valid/1, unnoticed/2]).
 
 :- use_module(library(clpfd)).
 
@@ -20,3 +20,6 @@ added_up([D1, D2|Ds], Total) :-
     % TASK: the total is D1, and what D2 counts, and the rest.
     Total #= ___,
     added_up(Ds, Rest).
+
+% unnoticed(?A, ?B)
+unnoticed(_A, _B) :- ___.

@@ -17,22 +17,20 @@ valid if the total ends with 0.
 
 Fill in the blanks. `//` divides and drops the rest, and `mod` gives the rest.
 
-Then ask something that no web shop asks: **what does this check *miss*?** The most common typing
-mistake is to swap two digits that are next to each other. The last test wants to know which swaps
-nobody will notice.
+Then write down a question that no web shop asks: **what does this check *miss*?** The most common
+typing mistake is to swap two digits that are next to each other.
+
+- `unnoticed(A, B)`: A and B are digits, and A is the smaller one. There's a valid number in which
+  they're next to each other, and it's still valid if you swap them. Give every such pair.
 
 ## The interface
 
 ```prolog
 valid(?Digits)      % a list of digits. Its length must be known.
+unnoticed(?A, ?B)
 ```
 
 `valid` leaves digits open if there are several possibilities. Use `label` to try them.
-
-## Hints
-
-- If D is a number with two digits, its digits are `D // 10` and `D mod 10`. For a smaller number,
-  the first of these is 0.
 
 ## Run the tests
 

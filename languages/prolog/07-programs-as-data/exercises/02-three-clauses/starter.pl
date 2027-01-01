@@ -15,8 +15,6 @@ rule(Module, Goal, Body) :-
 
 % solve(+Module, ?Goal): Goal is true, by the rules in Module.
 solve(_, true).
-% TASK: two goals
 solve(Module, (A, B)) :- ___.
-% TASK: a goal that has a rule
 solve(Module, Goal) :- ___.
 solve(_, Goal) :- built_in(Goal), call(Goal).

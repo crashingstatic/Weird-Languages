@@ -338,25 +338,27 @@ and know what a cut throws away.
 **Big idea:** A grammar is a relation between text and structure. So it parses, prints,
 generates, and finishes your sentences.
 **Why it matters:** Parsers, printers and autocomplete are usually three programs that have to
-agree. Here they're one.
+agree. In the Haskell module a law tied two of them together. Here they're one.
 **Prerequisites:** Aspects 01–04.
 **Vocabulary:** DCG, `-->`, `phrase/2`, `{ }`, terminals, character codes, left recursion.
 
-1. **[T1] first-grammar** — Fill in a grammar for greetings, and list every sentence.
-2. **[T1] under-the-arrow** — Fill in the plain rule that `-->` stands for. It's 03/07's list
-   with a hole.
-3. **[T1] names-and-numbers** — Fill in conditions inside `{ }`.
+1. **[T1] first-grammar** — Complete a grammar for greetings, and list every sentence.
+2. **[T1] under-the-arrow** — Work out which two arguments `-->` adds, and write the plain rules.
+   It's 03/07's list with a hole, and it replaces Haskell's `String -> Maybe (a, String)`.
+3. **[T1] names-and-numbers** — Conditions inside `{ }`. A name starts with a letter and goes on
+   with letters and digits.
 4. **[T2] finish-my-sentence [payoff]** — A grammar for commands. Give it half a line and a
    hole for the rest, and it lists what could come next. *Uses 03/02.*
 5. **[T2] print-with-the-same-rules [payoff] [contrast]** — One grammar that parses *and*
    prints query strings. The obvious version prints forever. Find out why.
 6. **[T2] minus-goes-left** — `8-3-2` is 3, not 7. The natural rule never ends. Write one
-   that does.
+   that does. Haskell's `chainLeft` did this with a fold. This one also finds the signs that are
+   missing from a text.
 7. **[T2] two-readings [payoff]** — A checker and a fetcher read the same web address in
    different ways. Find the shortest address on which they disagree. *Uses 04/08.*
 8. **[T3] assembler-and-back [payoff]** — A table of six machine instructions, assembled and
-   disassembled by one grammar. Then start reading at the wrong byte, and find instructions
-   hidden inside others.
+   disassembled by one grammar. Then write `hides`: which program contains another one, if you
+   start reading at the wrong byte?
 9. **[T3] message-notation [core]** — Read and print `{Na, A}pk(B)`. *Uses 02/09.*
 10. **[T3] protocol-files [core]** — Whole files: steps, claims and comments, with the line
     number of the first mistake. *Uses 09.*
@@ -365,9 +367,9 @@ agree. Here they're one.
 |---|---|---|
 | 04 | A parser that needs the whole line | What can come next? ✔ |
 | 05 | Write a separate printer | Print, asked of the parser |
-| 06 | Turn the rule straight into recursion | `8-3-2`: it says 7, or never ends |
+| 06 | Turn the rule straight into recursion | `8-3-2`: it says 7, or never ends. Which signs make 3? |
 | 07 | Try some requests by hand, or random ones | The shortest one, for any two programs |
-| 08 | A `switch` on each byte | The bytes for this program, and what starts at byte 1 |
+| 08 | A `switch` on each byte | The bytes for this program, and which programs hide a `ret` |
 | 09 | Split the text at the commas | `{{Na, A}pk(B), C}k(A,S)` |
 | 10 | Say "syntax error" | On which line? |
 
@@ -378,24 +380,27 @@ agree. Here they're one.
 **SICP:** 3.3.5
 **Big idea:** `X #= Y + 2` is a fact about two numbers, even when you know neither. State all
 the facts first, and search last.
-**Why it matters:** Arithmetic finally runs both ways. This is also the closest thing here
-to an SMT solver.
+**Why it matters:** Arithmetic finally runs both ways. Students wrote a small solver in the Haskell
+capstone. This is the closest thing here to a real SMT solver.
 **Prerequisites:** Aspects 01–04.
 **Vocabulary:** CLP(FD), `#=`, `ins`, domain, propagation, `all_different`, `label`,
 `labeling`, `#<==>`.
 
 1. **[T1] arithmetic-both-ways** — Replace `is` in 03/05's length and sum. Now they run
-   backward. Then SICP's Celsius and Fahrenheit.
-2. **[T1] narrow-then-try** — Fill in `SEND + MORE = MONEY`. See how much Prolog knows before
-   it tries a single digit.
+   backward. Then SICP's Celsius and Fahrenheit, in whole numbers only.
+2. **[T1] narrow-then-try** — The sum for `SEND + MORE = MONEY` is given, and its answers are
+   nonsense. Add what everyone knows about such a puzzle. Then see how much Prolog knows before it
+   tries a single digit.
 3. **[T1] check-digit [payoff]** — Fill in the check for card numbers. The same code finds
-   the check digit, a digit that can't be read, and the typing mistakes that go unnoticed.
+   the check digit and a digit that can't be read. Then write `unnoticed`: which swapped neighbors
+   does the check miss?
 4. **[T2] run-length [contrast]** — `encode` and `decode` as one relation. *Uses 03/08.*
 5. **[T2] sudoku [payoff]** — The rules of the game are the program.
 6. **[T2] choose-well** — Place 24 queens. State what must hold for all of them before you
    place any, and then pick which one to try first.
 7. **[T2] serial-keys [payoff]** — You're given the function that checks a serial number.
-   Turn it into one that makes them.
+   Turn it into one that makes them. Its loop changes a variable ten times, and no library
+   predicate does that.
 8. **[T3] fit-the-formula [payoff]** — A shop won't explain its bulk discount, but you have some
    receipts. List every rule that explains them. Then find the next order to place, the one that
    tells the remaining rules apart.
@@ -426,9 +431,11 @@ for.
 **Prerequisites:** Aspects 01–05.
 **Vocabulary:** goal, `call/N`, `clause/2`, `=..`, meta-interpreter, proof tree.
 
-1. **[T1] goals-are-terms** — Fill in `call` with goals built from parts, and with goals
-   that are missing arguments.
-2. **[T1] three-clauses** — Fill in the interpreter.
+1. **[T1] goals-are-terms** — Put goals together from parts. Then write `mapped`, a `map` that
+   takes a goal with two missing arguments. It has no direction, and it can even find a missing
+   part of the goal.
+2. **[T1] three-clauses** — Fill in the interpreter. When is `(A, B)` true, and where did Tiny's
+   environment go?
 3. **[T1] what-was-replaced** — Fill in search-and-replace for any term. Then give it the before
    and the after, and ask what was replaced by what.
 4. **[T2] limit-the-depth [payoff]** — Add a depth limit. 01/07's rules now find their
@@ -471,17 +478,20 @@ looked at.
 symmetry, sound, complete.
 
 1. **[T1] one-line-fix [payoff]** — Add one line. The rules now end on maps with round trips, in
-   any order. So does the math book's definition of a group of friends.
-2. **[T1] natural-grammar** — 05/06's rule, written the obvious way and tabled.
+   any order. So does the math book's definition of a group of friends. The starter has no blank,
+   so that the tests first show what goes wrong: they run out of memory or time.
+2. **[T1] natural-grammar** — 05/06's rule, written the obvious way and tabled. Now it ends, and
+   reads `8-3-2` in two ways. Which side may repeat the rule's own name? `^` goes the other way.
 3. **[T1] dead-code** — Fill in a rule for functions that nothing calls, directly or not. `\+` is
-   safe here, because the table is finished first.
+   safe here, because the table is finished first. Nobody says that `live` needs a table.
 4. **[T2] cheapest-route [payoff]** — A table that keeps only the smallest cost. One of the fares
    is negative.
 5. **[T2] neither-won-nor-lost [payoff]** — You win if you can move to a position where your
    opponent loses. That sentence is the program, even for games that can go round forever. For
    some positions the answer is neither yes nor no.
 6. **[T2] points-to [payoff]** — Which objects can each pointer refer to? Four assignment
-   rules that need each other's answers.
+   rules that need each other's answers. The text doesn't say what the two with a `*` mean. The
+   engine from the Clojure capstone can run the same rules.
 7. **[T2] both-inside [payoff]** — Can two threads hold the lock at once? Find the order that
    breaks a naive lock, show that Peterson's algorithm has none, and find the one that breaks it
    after two of its lines are swapped. *Uses 04/08.*

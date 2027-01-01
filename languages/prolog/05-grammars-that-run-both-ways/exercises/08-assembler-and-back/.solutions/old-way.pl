@@ -1,4 +1,4 @@
-:- module(a05_assembler_and_back, [program//1, starting_at/3]).
+:- module(a05_assembler_and_back, [program//1, starting_at/3, hides/2]).
 
 % The old way: look at the byte, and decide.
 program(Is, Bytes, Rest) :-
@@ -15,3 +15,5 @@ decode([Byte|Bytes], I, Rest) :-
 
 starting_at(Offset, Bytes, Instructions) :-
     length(Skipped, Offset), append(Skipped, Rest, Bytes), phrase(program(Instructions), Rest).
+
+hides(Program, Hidden) :- starting_at(1, Bytes, Hidden), phrase(program(Program), Bytes).

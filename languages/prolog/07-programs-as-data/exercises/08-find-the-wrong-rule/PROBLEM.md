@@ -6,9 +6,8 @@ A program gives a wrong answer. You set a breakpoint, step through it, and at ev
 yourself: is this still right? You're the one who knows what's right, and the debugger is only
 there to show you things.
 
-Turn that around. **The answer has a proof, and the proof is a tree of smaller answers.** The top
-is wrong. If everything below a step is right, and the step itself is wrong, then its rule is the
-one that made the mistake. There's no other place for it to be.
+Turn that around. **The answer has a proof, and the proof is a tree of smaller answers.** The top is
+wrong. Which step made the mistake?
 
 ## The problem
 
@@ -34,8 +33,7 @@ culprit(+Module, +Goal, :Judge, -Step)
 
 ## Hints
 
-- Start at the top, which is known to be wrong. What do you do if one of the conditions is wrong,
-  too? And if none is?
+- Search for: algorithmic debugging.
 
 ## Run the tests
 

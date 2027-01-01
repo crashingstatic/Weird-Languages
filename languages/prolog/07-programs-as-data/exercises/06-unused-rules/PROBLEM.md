@@ -6,8 +6,9 @@ An access policy grows. Someone adds a rule for a project, the project ends, and
 Every rule that nobody needs is one that an attacker might. But who dares to delete one?
 
 You have a list of all accesses from last year. For each rule you'd like to know whether **any of
-these was allowed because of it**. A coverage tool can't tell you. It counts the lines that ran,
-and to decide about one access, the program goes through nearly every rule.
+these was allowed because of it**. Your coverage machine from 07/09 of the Haskell module can't tell
+you. It writes down what ran, and to decide about one access, the program goes through nearly every
+rule.
 
 ## The problem
 

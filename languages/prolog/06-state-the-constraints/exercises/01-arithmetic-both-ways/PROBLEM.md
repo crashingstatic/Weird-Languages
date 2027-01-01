@@ -28,7 +28,8 @@ Fill in three predicates:
   search ends.
 - `total(Numbers, Sum)`: this also finds a number that's missing from the list.
 - `celsius(C, F)`: C degrees Celsius are F degrees Fahrenheit. The formula is F = C × 9/5 + 32.
-  Whole numbers only, so get rid of the division first.
+  Whole numbers only. 69 degrees Fahrenheit isn't a whole number in Celsius, so there the answer is
+  no.
 
 ## The interface
 
@@ -40,9 +41,7 @@ celsius(?C, ?F)
 
 ## Hints
 
-- For `size` to end when only N is known, N must run out. Say that a list with a first item has
-  more than 0 items, *before* you go on to the rest.
-- Multiply both sides of the formula by 5.
+- If `size` doesn't end when only N is known: what could N still be?
 
 ## Run the tests
 

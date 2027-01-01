@@ -9,12 +9,14 @@ it is an expression again:
 expression(A - B) --> expression(A), "-", number(B).
 ```
 
-That's true, and as a program it never ends. To find an expression, it first looks for an
-expression. You know this from 01/07, but this time changing the order doesn't help, since the
-order is part of the grammar.
+You couldn't write that in 06/09 of the Haskell module, and you can't write it here. To find an
+expression, it first looks for an expression. You know this from 01/07, but this time changing the
+order doesn't help, since the order is part of the grammar. Turned around (a number, a minus, and an
+expression), it ends, and **8 - 3 - 2 is 7.**
 
-The usual way out is to turn the rule around: a number, a minus, and an expression. **Then it
-ends, and 8 - 3 - 2 is 7.**
+In Haskell, `chainLeft` read all the numbers and signs first. Then a fold put them together from the
+left. Here you can do it in one pass. **What does a rule for the rest of an expression have to
+know?**
 
 ## The problem
 
@@ -33,6 +35,9 @@ right. If it prints `8-(3-2)`, it isn't.
 
 There must be only one way to read an expression, and it must also end when the text isn't one.
 
+Then ask something that `chainLeft` can't answer: **which two signs between 8, 3 and 2 make 3?** A
+sign that you don't know is a hole in the text: `[0'8, A, 0'3, B, 0'2]`.
+
 ## The interface
 
 ```prolog
@@ -43,11 +48,9 @@ expression(-E)      % a grammar rule
 
 ## Hints
 
-- Read the first number. From then on you always have an expression that's complete so far, and
-  maybe it becomes part of a larger one.
 - An accumulator is an argument that carries what you have so far. Until now yours have been
   numbers and lists.
-- Products first: a sum consists of products, and a product consists of numbers.
+- Search for: DCG left recursion.
 
 ## Run the tests
 
@@ -64,7 +67,7 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 The accumulator holds a tree that grows from the leaves up. The part that's been read becomes the
 left side of whatever comes next, and that's what "goes left" means.
 
-[.solutions/old-way.pl](.solutions/old-way.pl) follows the rule from the grammar book, turned
-around so that it ends. That's the most common bug in hand-written parsers, and `8-3` and
-`8-3+2-2` don't show it... or do they? Work out the second one. In 08/02, one line at the top of
-the file makes the natural rule work as it stands.
+[.solutions/old-way.pl](.solutions/old-way.pl) follows the rule from the grammar book, turned around
+so that it ends. That's the most common bug in hand-written parsers. `8-3` doesn't show it, and
+neither does the value of `8-3+2-2`. Look at the two terms. In 08/02, one line at the top of the
+file makes the natural rule end.

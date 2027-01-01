@@ -5,10 +5,11 @@
 Your service takes questions from strangers and runs them on your data. Most are harmless. One of
 them deletes a file.
 
-The usual protection reads the question first, and refuses it if there's anything bad in it. It
-fails in the same way in every language. **The bad thing isn't there yet.** It gets put together
-while the program runs, from two halves that look like nothing. The other usual protection is a
-virtual machine.
+The usual protection reads the question first, and refuses it if there's anything bad in it. In
+07/06 of the Haskell module, a type could promise that a plugin does nothing bad. Here there are no
+types, and looking for bad words isn't the same. **The bad thing isn't there yet.** It gets put
+together while the program runs, from two halves that look like nothing. The other usual protection
+is a virtual machine.
 
 You own the machine, and it's a few lines long.
 

@@ -8,8 +8,8 @@ half a line?
 
 ## Why it matters
 
-Parsers, printers and autocomplete are usually three programs. They have to agree, and at some
-point they don't. Here they're one.
+In the Haskell module, the parser and the printer were two programs, and a law checked that they
+agree. Here they're one, and the same rules also complete what you've typed.
 
 Two programs that read the same text differently are also a security hole. In exercise 07 you'll
 ask for the shortest address on which a filter and a browser disagree. In exercise 08 you'll read

@@ -2,22 +2,24 @@
 
 ## What you're learning
 
-`-->` isn't a parser library. When a file is loaded, Prolog rewrites each of these rules into an
-ordinary one, with two more arguments: **the words before it, and the words that are left after
-it.**
+In exercise 06/08 of the Haskell module, a parser was a function. It got a text, and returned what
+the text means, together with the part that it hadn't read:
 
-```prolog
-person --> [ann].             person([ann|Rest], Rest).
-
-greeting --> hi, person.      greeting(Words, Rest) :-
-                                  hi(Words, Words1),
-                                  person(Words1, Rest).
+```haskell
+newtype Parser a = Parser {runParser :: String -> Maybe (a, String)}
 ```
 
-You've seen this pair of arguments before. It's the list with a hole from 03/07: a rule describes
-the piece between the two. No piece is ever copied or joined, and that's why grammars are fast.
+Prolog has no functions. And `-->` isn't a parser library, either. When a file is loaded, each of
+these rules is rewritten into an ordinary one, with **two more arguments**. So
+`animal --> [the, cat].` becomes this:
 
-`phrase(greeting, Words)` just asks `greeting(Words, [])`: nothing may be left at the end.
+```prolog
+animal([the, cat|Rest], Rest).
+```
+
+What are the two? And what happens if a rule has more than one piece?
+
+`phrase(animal, Words)` just asks `animal(Words, [])`.
 
 ## The problem
 
@@ -34,7 +36,7 @@ sentence --> animals, [sleep].
 ```
 
 When you're done, ask `phrase(sentence, Words)` in `./ask 05/02`. It works, because this *is* the
-grammar. Then ask `listing(greeting)` in `./ask 05/01`, and compare that with what you wrote here.
+grammar.
 
 ## The interface
 
@@ -46,9 +48,9 @@ sentence(?Words, ?Rest)
 
 ## Hints
 
-- Words in the middle of a rule can be taken off with `=`: `Words1 = [and|Words2]`.
-- Give each point between two pieces a name: before the first, between the first and the second,
-  and so on.
+- Where have you seen such a pair in aspect 03?
+- If you're stuck, ask `listing(greeting)` in `./ask 05/01`. It shows what Prolog has made of your
+  own grammar.
 
 ## Run the tests
 

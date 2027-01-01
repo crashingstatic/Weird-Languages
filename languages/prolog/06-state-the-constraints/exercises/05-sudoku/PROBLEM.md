@@ -18,8 +18,8 @@ Useful parts:
 - `all_distinct(List)` says that all items are different. It takes longer than `all_different`,
   and it finds out more: if two cells can only be 1 or 2, it knows that no other cell can be.
 - `transpose(Rows, Columns)` from `clpfd` turns a table on its side.
-- `maplist(all_distinct, Rows)` says it about each of the Rows. `maplist(P, Xs)` is true if `P` is
-  true for each X.
+- `maplist(all_distinct, Rows)` says it about each of the Rows. So `maplist(P, Xs)` is Haskell's
+  `all`, and not its `map`: nothing comes back.
 
 Then ask whether a puzzle has a *second* solution. A solver in C stops at the first one. If you
 make puzzles and not only solve them, this is the question that matters.
@@ -32,9 +32,7 @@ sudoku(?Rows)
 
 ## Hints
 
-- State all the rules first. Try values at the end.
 - `append(Rows, Cells)` with two arguments joins a list of lists into one.
-- For the blocks, take three rows, and then three items from each of them at a time.
 
 ## Run the tests
 

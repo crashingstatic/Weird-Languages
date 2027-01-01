@@ -7,10 +7,10 @@ right as well. So you write a handful of examples, and think hard about what to 
 case that breaks it is the one that you didn't think of, and you didn't think of it when you wrote
 the code, either.
 
-In aspect 05 of the Haskell module, you let the computer make up random examples, and when one
-failed, it shrank it until it was small. **Prolog can do something simpler: try them all, the
-smallest first.** Then there's nothing to shrink. And if it finds nothing, you can say exactly
-what you know. (You don't need to know Haskell for this.)
+In aspect 05 of the Haskell module, you let the computer make up random examples, and you wrote
+`shrinkExpr` to make the failing ones small. In the capstone, you didn't have to. There were two
+inputs from 0 to 15, and you tried all 256 pairs. **Do that with lists: try them all, the smallest
+first.** Then there's nothing to shrink. And if it finds nothing, you can say exactly what you know.
 
 ## The problem
 
@@ -31,13 +31,6 @@ second would find. Which kind do you write more often?
 ```prolog
 counterexample(+Max, +Items, :Fast, :Slow, -List)
 ```
-
-`shortest` comes from 04/08.
-
-## Hints
-
-- You've already written "shortest first", and also "at most Max".
-- "Disagree" has two cases.
 
 ## Run the tests
 

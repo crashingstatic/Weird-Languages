@@ -4,7 +4,7 @@
 
 % size(?List, ?N): List has N items.
 size([], 0).
-size([_|Xs], N) :- N #> 0, ___, size(Xs, N0).
+size([_|Xs], N) :- ___.
 
 % total(?Numbers, ?Sum): the numbers add up to Sum.
 total([], 0).

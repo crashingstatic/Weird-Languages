@@ -13,3 +13,9 @@ question("Can you read a sum of 40 numbers?",
          ( numlist(1, 40, Ns), atomic_list_concat(Ns, +, Text), atom_codes(Text, Codes),
            phrase(expression(E), Codes), X is E ),
          bag(X, [820])).
+question("Which signs between 8, 3 and 2 make 3?",
+         ( Text = [0'8, A, 0'3, B, 0'2], phrase(expression(E), Text), 3 =:= E ),
+         bag([A, B], [`--`])).
+question("Which signs between 9, 4, 2 and 1 make 4?",
+         ( Text = [0'9, A, 0'4, B, 0'2, C, 0'1], phrase(expression(E), Text), 4 =:= E ),
+         bag([A, B, C], [`--+`])).

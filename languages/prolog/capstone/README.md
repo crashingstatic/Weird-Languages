@@ -42,10 +42,14 @@ needs more is missed.
 
 ## Why this capstone exists
 
+Your Datalog engine found bad patterns in code, and your crash finder found bad inputs. This tool
+finds mistakes in a design, before there's any code.
+
 Eve can send infinitely many messages, so she can't try them all. In 08/10 you tried all the small
 ones, and saw how quickly that gets slow. But a message that Bob accepts has a known shape, with a
 few holes in it. So don't choose. **Leave the holes open, go on, and fill one only when something
-depends on it.** In most languages, you'd have to build that first. Here, it's how variables work.
+depends on it.** In the Haskell capstone, you built that yourself: a machine whose values were
+formulas, and a solver. Here, it's how variables work.
 
 You've already written most of the parts:
 
@@ -203,7 +207,7 @@ This is 04/10, with three changes.
 **There are holes now.** A hole in a message is something that a player accepted without knowing
 what it is. It came from Eve, so she can make it. If it's a key, she knows that key, and can open
 the box. But never fill a hole in here. If it's possible that two things are the same, that's a
-decision, and decisions are for milestone 4. So compare with `==`.
+decision, and decisions are for milestone 4. Aspect 02 has the right way to compare them.
 
 **There are more keys.** Eve can open `pk(eve)`, and any `k(X, Y)` if one of the two is `eve`. She
 can also open a box if she can make its key, even if the key has several parts. She can never open
@@ -234,7 +238,7 @@ everything open that doesn't matter.
 There are only two ways to make something. Either it's one of the pieces, or Eve puts it together
 from its parts. Write that down as rules, as in 04/10. If you ask Prolog directly, a hole is a
 problem: it will try every message there is. But in 07/10, you wrote a `solve_waiting` that lets
-goals wait. Tell it what `make` waits for, and you're nearly done:
+goals wait. What does `make` have to wait for? This is how it should look:
 
 ```
 $ ./ask capstone/4
@@ -270,8 +274,8 @@ with this:
 - **All that's sent goes to Eve, and all that arrives comes from her.** To accept a message is one
   more goal for milestone 4, with the pieces that Eve has at this point. The goals that wait come
   along. A hole that's filled now may belong to a message that she sent long ago.
-- If someone can send, let them do it at once. It never hurts Eve to hear more, so there's no need
-  to try the other orders.
+- Sending and accepting can happen in many orders. Which of them can you leave out, because another
+  one is at least as good for Eve?
 - Plays with fewer accepted messages come first. `shortest` from 04/08 does that. The most that
   makes sense is what one cast of players can accept.
 - A server that starts doesn't know who it's talking to. When it accepts its first message, `A` and
@@ -333,17 +337,16 @@ kinds of claims, shortest first, and fills in the times, as early as possible. F
 minutes have passed since that Run first sent it. If N isn't that, there's nothing to
 measure.
 
-How long does the clock have to run? The attack is over when the key is Max + 1 minutes old, so
-that's enough. And for the other claims, everything can happen in minute 0. Small numbers make a
-real difference here, as in aspect 06.
+How long does the clock have to run? Too short, and you miss an attack. Too long, and the search
+takes forever, as in aspect 06. What's enough for each kind of claim?
 
 **About the frog.** This version is the one in textbooks. The original has more checks, and they
 stop this attack.
 
 ### Milestone 8: Explain it, and earn trust
 
-A tool like this can be wrong in two ways. It can report an attack that isn't one, and it can miss
-one. You'll check both, but first, say how an attack works.
+In the Haskell capstone you had `everyCrashIsReal` and `noCrashIsMissed`. You'll check both here as
+well, but first, say how an attack works.
 
 `explain(Play, N, Sources)`: number N in the trace is a message that someone accepts. What did Eve
 use for it? Sources is a list of `Piece-K`, for each piece she needed that she couldn't have made
@@ -366,8 +369,8 @@ to know whether Eve gets a secret. How could a run look that only finishes if sh
 `disagreement(Tool, Claim, Items, Steps)` finds a protocol for which Tool and `slowly` give
 different answers: the shortest, with at most 3 steps, and all of them from Items. This is 08/09.
 
-As in the other parts, your checks are tested too. They have to accept your tool, and catch several
-broken ones.
+As in the Haskell module, your checks are tested too. They have to accept your tool, and catch
+several broken ones.
 
 **What these checks found.** The reference solution has a mistake, too. Milestone 3 says that a
 hole in the place of a key is a key that Eve knows. But what if she filled it with `pk(bob)`? She
@@ -407,7 +410,7 @@ None of this is needed, and all of it is real:
 - **More runs.** Let Alice and Bob each take part twice. This finds more attacks, and the search
   grows quickly.
 - **Keys with rules of their own.** In Diffie-Hellman, two different-looking terms can be the same
-  key. Now `==` isn't enough.
+  key. Now the comparison from milestone 3 isn't enough.
 - **Passwords.** Eve can guess them, if she has something to check her guess against.
 - **Prove that there's no attack.** [ProVerif](https://proverif.inria.fr) and
   [Tamarin](https://tamarin-prover.com) can do that for many protocols, with any number of runs.

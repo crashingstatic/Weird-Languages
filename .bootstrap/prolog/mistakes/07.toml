@@ -9,9 +9,9 @@ new = "Goal =.. [Name, Args], call(Goal)"
 
 [[mistake]]
 exercise = "01"
-why = "forgets the test in the last rule"
-old = "\\+ call(Test, X), kept(Test, Xs, Kept)"
-new = "kept(Test, Xs, Kept)"
+why = "turns the two parts around"
+old = "call(Goal, X, Y)"
+new = "call(Goal, Y, X)"
 
 [[mistake]]
 exercise = "02"

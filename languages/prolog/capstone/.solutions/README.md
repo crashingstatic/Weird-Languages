@@ -24,8 +24,8 @@ The whole memory of a player is one list of `Name=Value`. The first clause of `s
 up, whether it's a name or a box. That's why a box that can't be opened comes out as the same hole
 the second time, without another rule.
 
-The result is a term with holes, and `new_run` copies it. A script in most languages would be
-a function, with a state and an instance for each run.
+The result is a term with holes, and `new_run` copies it. In Haskell you'd write it as a function or
+a state machine, with a value for each run.
 
 ### [Milestone 3](../03-eve/.solutions/solution.pl): aspect 04
 

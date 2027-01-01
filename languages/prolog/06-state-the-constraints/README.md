@@ -9,8 +9,8 @@ can't be, and only what's left gets tried.
 ## Why it matters
 
 Arithmetic finally runs both ways. A function that checks a serial number becomes one that makes
-them, and nobody has to work out the inverse. If you've used an SMT solver such as Z3, you'll feel
-at home. If you haven't, this is a gentle way in.
+them, and nobody has to work out the inverse. You wrote a small solver in the Haskell capstone. This
+one is a library, and it's much better at it.
 
 ## SICP mapping
 
@@ -28,10 +28,10 @@ Aspects 01 to 04.
 - `#=`, `#\=`, `#<`, `#>`, `#=<`, `#>=`: facts about numbers that may not be known yet
 - **Domain**, `in`, `ins`: the values that a number can still have
 - **Propagation**: what follows from the facts, without trying anything
-- `label/1`, `labeling/2`: now try what's left. `ff` starts with the number that has the fewest
-  choices, and `min(X)` finds the smallest X first.
+- `label/1`, `labeling/2`: now try what's left. The options say what to try first. `min(X)` finds
+  the smallest X first.
 - `all_different/1`, `all_distinct/1`: the second one thinks harder
-- `sum/3`, `scalar_product/4`, `cumulative/2`: facts about many numbers at once
+- `cumulative/2`: one fact about many tasks at once
 
 ## Exercises
 

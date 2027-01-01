@@ -6,8 +6,9 @@ When you press Tab after `git comm`, a shell script answers. It knows all comman
 git, thousands of lines of them, and it doesn't share a single one with git's own parser. Someone
 keeps the two in step by hand.
 
-A parser takes a finished text and says yes or no. But a grammar never said that the text has to
-be finished. **What does it say about a text that has a hole at the end?**
+A parser takes a finished text. For half a program, `parseProgram` in the Haskell module gave you
+`Nothing`. But a grammar never said that the text has to be finished. **What does it say about a
+text that has a hole at the end?**
 
 ## The problem
 
@@ -41,7 +42,6 @@ finished(+Start, ?Command)
 
 ## Hints
 
-- What do you know about the complete line? It's Start, and then what?
 - Don't change the grammar for this. You don't need to know how it works inside.
 
 ## Run the tests

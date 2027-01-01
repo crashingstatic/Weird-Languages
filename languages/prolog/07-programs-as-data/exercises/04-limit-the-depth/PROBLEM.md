@@ -7,7 +7,9 @@ If it had been someone else's program, or if the data had gone around in a circl
 have done that.
 
 A C program that never ends gets a timeout, and then you have nothing. You can't tell a running C
-program "go on, but don't go deeper than 5 calls". It's the machine that makes the calls.
+program "go on, but don't go deeper than 5 calls". It's the machine that makes the calls. (`cutoff`
+in 03/09 of the Haskell module could do that, but only because you had built the search as a tree
+yourself.)
 
 **Here you are the machine.** You wrote the interpreter, and it's three clauses long.
 
@@ -30,10 +32,6 @@ solve_within(+Depth, +Module, ?Goal)
 ```
 
 `rule` and `built_in` come from 07/02.
-
-## Hints
-
-- The two sides of an `(A, B)` don't use up each other's depth.
 
 ## Run the tests
 

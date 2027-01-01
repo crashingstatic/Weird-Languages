@@ -8,7 +8,7 @@ animal(___, ___).
 % animals --> animal.
 animals(Words, Rest) :- ___.
 % animals --> animal, [and], animals.
-animals(Words, Rest) :- animal(Words, Words1), ___.
+animals(Words, Rest) :- ___.
 
 % sentence --> animals, [sleep].
 sentence(Words, Rest) :- ___.

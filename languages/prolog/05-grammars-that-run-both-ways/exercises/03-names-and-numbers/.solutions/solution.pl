@@ -15,9 +15,13 @@ value([D|Ds], N0, N) :- N1 is N0 * 10 + D, value(Ds, N1, N).
 
 letter(Code) --> [Code], { between(0'a, 0'z, Code) }.
 
-letters([C|Cs]) --> letter(C), letters(Cs).
-letters([C]) --> letter(C).
+% more(-Codes): letters and digits, maybe none
+more([C|Cs]) --> letter_or_digit(C), more(Cs).
+more([]) --> [].
 
-name(Name) --> letters(Cs), { atom_codes(Name, Cs) }.
+letter_or_digit(C) --> letter(C).
+letter_or_digit(C) --> [C], { between(0'0, 0'9, C) }.
+
+name(Name) --> letter(C), more(Cs), { atom_codes(Name, [C|Cs]) }.
 
 setting(Name = N) --> name(Name), "=", number(N).

@@ -2,20 +2,18 @@
 
 ## What you're learning
 
-Each constraint limits what its numbers can be. If one of them loses a value, the others that
-share a constraint with it hear about it, and may lose some values too. That's called
+`solve` in your Haskell capstone had a range for each unknown. It judged a condition on whole
+ranges, and if it couldn't be sure, it split a range and looked at both halves. This library can do
+that too, but it does something else first. Each constraint removes the values that can't be right.
+The others that share a number with it hear about that, and may remove some more. That's called
 **propagation**, and it happens before Prolog tries anything.
-
-SICP builds a small system like that in 3.3.5, with connectors that pass on values. It can pass on
-"this is 25". Yours can also pass on "this is at most 5".
 
 If something is still open at the end, `label(Numbers)` tries what's left, one value after the
 other. So a program has two parts: **say everything that's true, and then try.**
 
 ## The problem
 
-Each letter is a digit, and different letters are different digits. The first digit of a number
-isn't 0.
+Each letter is a digit.
 
 ```
     S E N D
@@ -24,10 +22,12 @@ isn't 0.
   M O N E Y
 ```
 
-Fill in the constraints in `puzzle`. Don't try anything there. `solved` does that.
+The starter has this sum, and `solved` finds digits for it. Ask `solved(Letters)` in `./ask 06/02`.
+The first answer is correct, and nobody would accept it. **What does everyone know about such a
+puzzle that you haven't told Prolog?** Add it to `puzzle`, and ask again, until there's only one
+answer. Don't try anything in `puzzle`. `solved` does that.
 
-Before you run the tests, load it with `./ask 06/02` and ask `puzzle([S,E,N,D,M,O,R,Y])`. Prolog
-hasn't tried one digit. See how much it knows.
+Then ask `puzzle([S,E,N,D,M,O,R,Y])`. Prolog hasn't tried one digit. See how much it knows.
 
 ## The interface
 
@@ -38,8 +38,8 @@ solved(?Letters)     % the same, with a digit for each letter
 
 ## Hints
 
-- `Letters ins 0..9` gives every number in the list the same limits. `all_different(Letters)` says
-  that no two are equal.
+- `Letters ins 0..9` gives every number in the list the same limits.
+- The library also has facts about a whole list. Search for: clpfd global constraints.
 
 ## Run the tests
 

@@ -6,8 +6,7 @@ Now for whole files. A user of your tool will write these by hand, so some of th
 mistakes. A grammar says "no" to a wrong text, and that's all it says. Where the mistake is, you
 need to ask yourself.
 
-**A good question is smaller than the whole file.** You have a relation that says how a list and
-its parts belong together. And you have a grammar that can judge a part.
+**A good question is smaller than the whole file.**
 
 ## The problem
 
@@ -68,5 +67,5 @@ is said somewhere else, in two short sentences.
 
 [.solutions/old-way.pl](.solutions/old-way.pl) gives the whole text to one grammar. It reads every
 correct file. For a wrong one it can only say "syntax error", because by the time a grammar gives
-up, it has also given up on everything that it knew about where it was. You've probably used tools
-like that.
+up, it has also given up on everything that it knew about where it was. `parseProgram` in the
+Haskell module was like that. It said `Nothing`.

@@ -5,9 +5,10 @@
 "Nothing found" only means something if you've looked everywhere. In this aspect you'll make
 endless searches end, and learn to say what a search has covered.
 
-There are two tools. A table remembers which questions were asked already, so going in circles
-adds nothing new. And if a problem is too large for that, you try *every* case up to a small size,
-and say so.
+There are two tools. A table remembers which questions were asked already, so going in circles adds
+nothing new. It's the cache from the Clojure module, together with the loop of your Datalog engine:
+go on until nothing new appears. And if a problem is too large for that, you try *every* case up to
+a small size, and say so.
 
 ## Why it matters
 

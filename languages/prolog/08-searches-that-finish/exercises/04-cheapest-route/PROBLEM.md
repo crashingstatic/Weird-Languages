@@ -6,8 +6,10 @@ Cost has come into it. There are endlessly many ways from Oslo to Athens, if you
 and only the cheapest interests you.
 
 You know an algorithm for this. It has a priority queue, a set of cities that are done, and a loop
-that starts in Oslo. In Prolog you say what a route is. **Then you say what the table should
-keep**:
+that starts in Oslo. And you know tables. In edit distance (03/06 of the Haskell module), each cell
+only needed smaller ones. Here, Oslo needs Athens, and Athens needs Oslo.
+
+In Prolog you say what a route is. **Then you say what the table should keep**:
 
 ```prolog
 :- table cheapest(_, _, min).
@@ -37,7 +39,6 @@ route(+From, +To, -Stops)
 
 ## Hints
 
-- `cheapest` has the same two rules as `reachable`, and a sum.
 - Don't try to keep the route in the table. Once you know all lowest prices, you can recognize the
   first flight of a cheapest route. How?
 

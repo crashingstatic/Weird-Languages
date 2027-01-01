@@ -2,8 +2,7 @@
 
 ## What you're learning
 
-This is the second piece of the capstone. Papers about security protocols write messages like
-this:
+The capstone uses this exercise as it is. Papers about security protocols write messages like this:
 
 ```
 {Na, A}pk(B)
@@ -17,7 +16,8 @@ is a box that's handed on to someone else:
 ```
 
 You'll read files with these messages, and you'll print the attacks you find. **So you need both
-directions, and they must agree.** You have the tools for that since exercise 05.
+directions, and they must agree.** In the Haskell module, you said twice when an expression needs
+parentheses: in `render`, and again in the parser.
 
 An atom that begins with a capital letter needs quotes: `'Na'` is an atom, and `Na` would be a
 hole.

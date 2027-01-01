@@ -2,7 +2,7 @@
 
 :- use_module(library(clpfd)).
 
-% puzzle(?Letters): what must be true
+% puzzle(?Letters): what must be true. (S #\= 0 could go, because it follows from the rest.)
 puzzle([S,E,N,D,M,O,R,Y]) :-
     Letters = [S,E,N,D,M,O,R,Y],
     Letters ins 0..9,

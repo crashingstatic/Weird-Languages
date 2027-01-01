@@ -15,29 +15,30 @@ List = [member, X, [a, b]].
 ?- Goal =.. [member, X, [a, b]], call(Goal).
 ```
 
-`call` can also add parts at the end. `call(<(3), X)` asks `3 < X`.
-
 ## The problem
 
 Fill in three predicates:
 
 - `ask(Name, Args)`: put the question together, and ask it.
 - `name_of(Goal, Name, N)`: Goal has the name Name, and N parts.
-- `kept(Test, List, Kept)`: Kept has the items of List for which Test is true. Test is a question
-  that still needs its last part, like `<(3)`.
+- `mapped(Goal, Xs, Ys)`: for each X and the Y in the same place, Goal is true. Goal is a question
+  that still needs its last *two* parts, like `plus(10)`. (`plus(A, B, C)` is true if A + B is C.)
+
+By now you've written `map` in two languages, and it always took a function. **A question has no
+direction.** So what does `mapped(plus(10), L, [11, 12])` say? And what's
+`mapped(plus(N), [1, 2], [4, 5])`?
 
 ## The interface
 
 ```prolog
 ask(+Name, +Args)
 name_of(+Goal, -Name, -N)
-kept(:Test, +List, -Kept)
+mapped(:Goal, ?Xs, ?Ys)
 ```
 
 ## Hints
 
-- A pair of rules for `kept`: one for an item that passes the test, and one with `\+` for an item
-  that doesn't.
+- Search for: Prolog call/N.
 
 ## Run the tests
 

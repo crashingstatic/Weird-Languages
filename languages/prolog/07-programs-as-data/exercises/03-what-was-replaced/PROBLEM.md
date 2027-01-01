@@ -6,9 +6,6 @@
 data: an address, a formula, a program. In Java you'd need reflection for that, or a visitor for
 each kind of tree.
 
-It needs two cases. Either the term is what you're looking for, or it has a name and parts, and
-you look at the parts.
-
 ## The problem
 
 Fill in search and replace:

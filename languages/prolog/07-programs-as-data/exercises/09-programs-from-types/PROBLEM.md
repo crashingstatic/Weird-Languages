@@ -7,8 +7,8 @@ was a surprise how little choice there was. The type `a -> b -> a` allows only o
 
 If there's no choice, why did *you* have to write it?
 
-In 02/08 you wrote down when a program has a type. You gave it a program and got the type. **Now
-you have the type, and the program is the hole.** (You don't need to know Haskell for this.)
+In 02/08 you wrote down when a program has a type. You gave it a program and got the type. **Now you
+have the type, and the program is the hole.**
 
 ## The problem
 
@@ -27,19 +27,15 @@ The names a, b and c in a type are atoms, and they stand for types that you know
 There are no other ways to get a value of type `a`. Nobody can make one up.
 
 Turning around the rules from 02/08 as they are doesn't get you far. For a `call`, you'd have to
-guess A, and there's no end to types. **So think about what you'd do by hand:**
-
-- You need a function. What must the program look like?
-- You need a pair. What must it look like?
-- You need an `a`. Where can it come from? Everything you have is in scope: some values, some
-  functions, some pairs. Take one of them, and look at what you can get out of it.
+guess A, and there's no end to types. **So do what you did by hand in Haskell's 01/07.** You had
+`swapArgs f b a = _`, and GHC told you that it needs a `c`. Where did you look for one? And what did
+you write when it needed a function, or a pair?
 
 Write programs in their simplest form: never `call(fun(...), ...)`, or `first(pair(...))`. Each
 search has to end.
 
-**A question to think about:** a Haskell programmer reads a type and says "there's only one
-function like that". You ask your program, and it says so. Which of the two would you believe, and
-why?
+**A question to think about:** in Haskell's 01/07 you read a type and said "there's only one
+function like that". Now your program says so. Which of the two would you believe, and why?
 
 ## The interface
 
@@ -72,7 +68,7 @@ one that never ends, but yours doesn't know that trick. Then ask for `((a -> a) 
 with Max 5, and look at what you get. These are the numbers 0, 1, 2, and so on, as functions. You
 didn't mention numbers.
 
-[.solutions/old-way.pl](.solutions/old-way.pl) makes programs and checks their types, which is
-what you'd do in Haskell with a generator. It finds the short ones. Most of what it makes has no
-type at all, and it can't know that before it's done. Tools like Idris and Agda have a key for
-"fill in the rest", and it works like yours.
+[.solutions/old-way.pl](.solutions/old-way.pl) makes programs and checks their types, like the
+generators in aspect 05 of the Haskell module. It finds the short ones. Most of what it makes has no
+type at all, and it can't know that before it's done. Tools like Idris and Agda have a key for "fill
+in the rest", and it works like yours.

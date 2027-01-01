@@ -2,9 +2,10 @@
 
 ## What this teaches
 
-Rules are terms, so a program can read them. An interpreter for Prolog, written in Prolog, is
-three clauses long. You'll write it in exercise 02. Then you'll change a line at a time, and each
-change gives you a new language.
+Rules are terms, so a program can read them. An interpreter for Prolog, written in Prolog, is three
+clauses long. You'll write it in exercise 02. In aspect 07 of the Haskell module, you left the
+interpreter alone and gave it another machine. Here you change the interpreter, a line at a time,
+and each change gives you a new language.
 
 ## Why it matters
 

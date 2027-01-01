@@ -7,3 +7,4 @@ question("Which number is missing, if 3, X and 5 make 12?", total([3, X, 5], 12)
 question("What is 100 degrees Celsius in Fahrenheit?", celsius(100, F), bag(F, [212])).
 question("What is 68 degrees Fahrenheit in Celsius?", celsius(C, 68), bag(C, [20])).
 question("At which temperature do both scales agree?", celsius(T, T), bag(T, [-40])).
+question("Is 69 degrees Fahrenheit a whole number in Celsius?", celsius(_, 69), no).

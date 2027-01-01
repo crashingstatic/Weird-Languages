@@ -1,8 +1,5 @@
 :- module(a08_dead_code, [live/2, dead/2]).
 
-% TASK: one line is missing here.
-:- table ___.
-
 entry(shop, main).
 entry(editor, start).
 
@@ -22,8 +19,7 @@ function(App, F) :- calls(App, F, _).
 function(App, F) :- calls(App, _, F).
 
 % live(+App, ?F)
-live(App, F) :- entry(App, F).
-live(App, F) :- ___.
+live(_App, _F) :- ___.
 
 % dead(+App, ?F)
 dead(App, F) :- ___.

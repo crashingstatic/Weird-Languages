@@ -36,8 +36,7 @@ earliest(+Events, +Rules, -Times)
 
 ## Hints
 
-- The order of Events is a set of constraints, too.
-- `label` tries small numbers first.
+- How do you know that no event can be earlier in another schedule?
 
 ## Run the tests
 

@@ -14,6 +14,10 @@ rule(Module, Goal, Body) :-
     clause(Module:Goal, Body).
 
 % solve(+Module, ?Goal): Goal is true, by the rules in Module.
+%
+% There's no environment, because Prolog's own holes do its work. `clause` gives you a fresh copy of
+% the rule each time, as `copy_term` does in 02/10. So each call has its own variables. Your Datalog
+% engine started from the facts and worked forward. This one starts from the question.
 solve(_, true).
 solve(Module, (A, B)) :- solve(Module, A), solve(Module, B).
 % If the body fails, Prolog comes back to `rule` and gets the next one. We don't have to say so.

@@ -22,7 +22,7 @@ greeting(hi(Who)) --> [hello], person(Who).
 
 ## The problem
 
-Fill in the grammar:
+Complete the grammar. It should have these greetings, for every person and every time of day:
 
 | Words | Meaning |
 |-------|---------|
@@ -30,9 +30,12 @@ Fill in the grammar:
 | good morning bob | `good(morning, bob)` |
 | good evening all of you | `good(evening, everyone)` |
 
+There are two times of day, and nine greetings altogether.
+
 Then ask it four things in `./ask 05/01`: what `[hello, bob]` means, how to say
-`good(evening, ann)`, how to finish `[good, evening | Rest]`, and what *all* the greetings are. A
-parser answers the first one. You didn't write the other three programs.
+`good(evening, ann)`, how to finish `[good, evening | Rest]`, and what *all* the greetings are. Your
+parser from the Haskell module could answer the first. You didn't write a program for the other
+three.
 
 ## The interface
 
@@ -42,8 +45,7 @@ greeting(?Meaning)      % a grammar rule. Use it with phrase(greeting(Meaning), 
 
 ## Hints
 
-- A rule can have any number of words: `[all, of, you]`.
-- Give `time` an argument, like `person`.
+- Search for: Prolog DCG, phrase/2.
 
 ## Run the tests
 

@@ -25,11 +25,15 @@ Fill in the grammar for settings, like `width=120`. The meaning is `width = 120`
 and a real number.
 
 - A number is one or more digits.
-- A name is one or more small letters. `atom_codes(Atom, Codes)` turns a list of codes into an
-  atom.
+- A name starts with a small letter. After that it can have more letters, and digits: `width2=120`
+  is a setting, and `2width=3` isn't. `atom_codes(Atom, Codes)` turns a list of codes into an atom.
 
 The `portray_text` line at the top of the starter makes Prolog print a list of codes as text, so
 that you can read the answers.
+
+**A question to think about:** in Haskell, `some` took as many digits as it could, and that was the
+only answer. Here, `phrase/3` also gives you what's left. Ask ``phrase(number(N), `120`, Rest)`` in
+`./ask 05/03`. Why isn't that a problem for `setting`?
 
 ## The interface
 
@@ -42,7 +46,6 @@ setting(-Setting)
 ## Hints
 
 - `value(Digits, 0, N)` in the starter works out the number. It's an accumulator, as in 03/05.
-- `letter` is `digit` without the calculation.
 
 ## Run the tests
 

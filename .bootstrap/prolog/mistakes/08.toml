@@ -26,6 +26,21 @@ old = "expression(A - B) --> expression(A), \"-\", product(B)."
 new = "expression(A - B) --> expression(A), \"-\", product(B).\nexpression(A * B) --> expression(A), \"*\", number(B)."
 
 [[mistake]]
+exercise = "02"
+why = "leaves the explanation as it is, with two ways to read it"
+old = "expression(A - B) --> expression(A), \"-\", product(B)."
+new = "expression(A - B) --> expression(A), \"-\", expression(B)."
+
+[[mistake]]
+exercise = "02"
+why = "reads powers from the left"
+old = """
+power(A ^ B) --> number(A), "^", power(B)."""
+new = """
+:- table power//1.
+power(A ^ B) --> power(A), "^", number(B)."""
+
+[[mistake]]
 exercise = "03"
 why = "only counts direct callers"
 old = "live(App, G), calls(App, G, F)."

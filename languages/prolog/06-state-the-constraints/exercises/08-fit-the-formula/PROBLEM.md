@@ -5,8 +5,7 @@
 A shop gives a discount on large orders, and won't tell you how it works. You have a few receipts.
 In any language you can write a function that works out a price when you know the rule.
 
-Now the *rule* is what's missing. **So put the holes there.** The receipts are known, the function
-is the same, and the question is which rules fit.
+Now the *rule* is what's missing, and the receipts are known. **Do you need a second function?**
 
 ## The problem
 
@@ -34,7 +33,6 @@ next_order(+Receipts, ?N)
 ## Hints
 
 - A discount or not: that can be two rules.
-- For `next_order`, you need two rules at the same time.
 
 ## Run the tests
 

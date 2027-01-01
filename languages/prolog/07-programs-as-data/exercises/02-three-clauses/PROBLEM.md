@@ -2,19 +2,16 @@
 
 ## What you're learning
 
-Chapter 4 of SICP has an interpreter for Lisp, written in Lisp. It's one of the most famous
-programs in computer science, and it fills about ten pages.
+In aspect 08 of the Clojure module you wrote an interpreter for a small Lisp. It took ten exercises:
+environments, `let`, function calls, closures. An interpreter for Prolog in Prolog takes three
+clauses. It's called a **meta-interpreter**.
 
 Prolog's rules are data too. `clause(Head, Body)` finds a rule, and gives you its body as a term.
-A fact has the body `true`, and several conditions are joined by commas: `(A, B)`. So the
-interpreter needs to say **when a goal is true**:
+A fact has the body `true`, and several conditions are joined by commas: `(A, B)`. So you only have
+to say **when a goal is true**. `true` is. When is `(A, B)`? And when is a goal true that isn't
+built in?
 
-- `true` is true.
-- `(A, B)` is true if A is true and B is true.
-- Any other goal is true if there's a rule for it, and the body of that rule is true.
-
-That's everything. It's called a **meta-interpreter**. Unification and backtracking come from the
-Prolog that you write it in.
+**A question to think about:** where's the environment in this one?
 
 ## The problem
 
@@ -36,10 +33,6 @@ solve(+Module, ?Goal)
 rule(+Module, +Goal, -Body)     % given. You'll import these two later.
 built_in(?Goal)
 ```
-
-## Hints
-
-- Write the three sentences above as three rules, in the same order.
 
 ## Run the tests
 

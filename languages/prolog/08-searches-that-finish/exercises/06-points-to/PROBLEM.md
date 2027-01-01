@@ -20,18 +20,16 @@ many ifs.
 |---|-----------|---------------------|
 | `p = &x;` | `address(P, X)` | always |
 | `p = q;` | `copy(P, Q)` | Q can point to X |
-| `p = *q;` | `load(P, Q)` | Q can point to some variable, and that one can point to X |
-| `*q = r;` | `store(Q, R)` | Q can point to P, and R can point to X |
+| `p = *q;` | `load(P, Q)` | ? |
+| `*q = r;` | `store(Q, R)` | ? |
+
+The last two are for you. What do they do in C?
 
 ## The interface
 
 ```prolog
 points_to(+Statements, ?P, ?X)
 ```
-
-## Hints
-
-- Write the last column of the table in Prolog.
 
 ## Run the tests
 
@@ -45,10 +43,14 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 ## After it passes
 
-You wrote the definition, and it runs. Published pointer analyses really are written in this way,
-in a small relative of Prolog called Datalog.
+You wrote the definition, and it runs. Published pointer analyses really are written in this way, in
+Datalog. Your own engine from the Clojure module can run these rules, too. This is `p = *q`:
 
-[.solutions/old-way.pl](.solutions/old-way.pl) goes through the statements from top to bottom,
-like the program would. It only sees what was known when it came by. With a loop around it until
-nothing changes, it would be right. That loop is what a table is, and in most programs you write
-it by hand each time.
+```clojure
+[(points-to ?p ?x) [?p :load ?q] (points-to ?q ?r) (points-to ?r ?x)]
+```
+
+[.solutions/old-way.pl](.solutions/old-way.pl) goes through the statements from top to bottom, like
+the program would. It only sees what was known when it came by. With a loop around it until nothing
+changes, it would be right. That loop is milestone 7 of your Datalog engine, and here it's what a
+table is.

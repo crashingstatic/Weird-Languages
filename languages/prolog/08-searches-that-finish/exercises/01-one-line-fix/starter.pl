@@ -1,6 +1,6 @@
 :- module(a08_one_line_fix, [reachable/2, same_group/2]).
 
-:- table ___.
+% TASK: one line is missing here.
 
 train(paris, lyon).
 train(lyon, milan).

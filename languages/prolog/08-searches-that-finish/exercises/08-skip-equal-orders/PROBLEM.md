@@ -41,8 +41,7 @@ enough_orders(:Swap, +Threads, -Order)
 - You've just taken Bob's step, and now you could take Ann's. If the two can trade places, then
   there's another order where Ann's comes first. Do you need both?
 - Which of the two do you keep? It doesn't matter, as long as it's always decided in the same way.
-  `A @< B` compares any two terms, in an order that never changes.
-- So you only have to know the last step.
+- Search for: partial order reduction; Prolog standard order of terms.
 
 ## Run the tests
 

@@ -1,4 +1,4 @@
-:- module(a06_check_digit, [valid/1]).
+:- module(a06_check_digit, [valid/1, unnoticed/2]).
 
 :- use_module(library(clpfd)).
 
@@ -17,3 +17,7 @@ added_up([D1, D2|Ds], Total) :-
     Counts #= Twice // 10 + Twice mod 10,
     Total #= D1 + Counts + Rest,
     added_up(Ds, Rest).
+
+% unnoticed(?A, ?B): the same C makes both numbers valid. Three digits are enough, because the
+% others count the same before and after the swap.
+unnoticed(A, B) :- A #< B, valid([A, B, C]), valid([B, A, C]), label([A, B, C]).

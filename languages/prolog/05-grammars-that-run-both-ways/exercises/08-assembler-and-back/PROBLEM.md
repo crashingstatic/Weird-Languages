@@ -31,22 +31,25 @@ Write a grammar for these six instructions. The items are bytes, which are numbe
 Then find out what's hidden in `[0xB8, 0xB0, 7, 0x90, 0x90, 0xC3]` if you start at byte 1. Prolog
 prints numbers in decimal, so `0xB0` comes back as 176.
 
-**At last, go for the harder question.** Which four bytes must you put into eax, so that starting
-at byte 1 gives `[mov(al, 5), jump(1), ret]`? Work out how to *ask* that. Don't write a new
-predicate for it.
+Now write the question that an attacker asks:
+
+- `hides(Program, Hidden)`: if you read the bytes of Program from byte 1 on, you get Hidden.
+
+Which four bytes must you put into eax, so that `[mov(eax, Four), ret]` hides
+`[mov(al, 5), jump(1), ret]`? And which programs hide nothing but a `ret`? Both searches have to
+end.
 
 ## The interface
 
 ```prolog
 program(?Instructions)      % a grammar rule. Instructions or the bytes must be known.
 starting_at(+Offset, ?Bytes, ?Instructions)
+hides(?Program, +Hidden)
 ```
 
 ## Hints
 
-- The table above already is the grammar.
-- For the last question, start with the list of bytes, and write a hole for each one that you
-  don't know.
+- If a search never ends: what's known at the moment when it starts?
 
 ## Run the tests
 
@@ -60,7 +63,7 @@ Write your code in [starter.pl](starter.pl). To ask your own questions, run `./a
 
 ## After it passes
 
-The last question has one unknown, and two readings of it. Neither direction is "assemble" or
+`hides` has one list of bytes, and two readings of it. Neither direction is "assemble" or
 "disassemble". You know a bit of the bytes and a bit of the program, and the grammar fills in the
 rest.
 
