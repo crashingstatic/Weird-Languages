@@ -20,9 +20,15 @@ new = "iterate (+ 2) 1"
 
 [[mistake]]
 exercise = "02"
-why = "multiplies instead of adding"
-old = "zipWith (+) fibs"
-new = "zipWith (*) fibs"
+why = "adds the list to itself without moving it"
+old = "zipWith (+) fibs (drop 1 fibs)"
+new = "zipWith (+) fibs fibs"
+
+[[mistake]]
+exercise = "02"
+why = "needs an item before it exists"
+old = "zipWith (+) fibs (drop 1 fibs)"
+new = "zipWith (+) (drop 1 fibs) (drop 2 fibs)"
 
 [[mistake]]
 exercise = "02"
@@ -31,10 +37,22 @@ old = "(0 : totals)"
 new = "(0 : xs)"
 
 [[mistake]]
+exercise = "02"
+why = "gives the totals nothing to start from"
+old = "(0 : totals)"
+new = "totals"
+
+[[mistake]]
 exercise = "03"
 why = "looks at the rest of the list first"
-old = "x && allTrue rest"
-new = "allTrue rest && x"
+old = "foldr (&&) True"
+new = "foldr (\\x rest -> rest && x) True"
+
+[[mistake]]
+exercise = "03"
+why = "starts from the wrong end value"
+old = "foldr (&&) True"
+new = "foldr (&&) False"
 
 [[mistake]]
 exercise = "03"
@@ -53,6 +71,28 @@ exercise = "04"
 why = "keeps both copies"
 old = "| otherwise = x : merge xs ys"
 new = "| otherwise = x : y : merge xs ys"
+
+[[mistake]]
+exercise = "04"
+why = "collects the result in an accumulator, as in Clojure, so an endless list never gives an item"
+old = """
+merge [] ys = ys
+merge xs [] = xs
+merge (x : xs) (y : ys)
+  | x < y = x : merge xs (y : ys)
+  | x > y = y : merge (x : xs) ys
+  | otherwise = x : merge xs ys
+"""
+new = """
+merge = go []
+  where
+    go done [] ys = reverse done ++ ys
+    go done xs [] = reverse done ++ xs
+    go done (x : xs) (y : ys)
+      | x < y = go (x : done) xs (y : ys)
+      | x > y = go (y : done) (x : xs) ys
+      | otherwise = go (x : done) xs ys
+"""
 
 [[mistake]]
 exercise = "04"

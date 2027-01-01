@@ -8,17 +8,16 @@ because `x` has to exist before you can use it. Here it's a definition.
 
 ## The problem
 
-`zipWith f xs ys` walks two lists together and combines each pair with `f`. To see how it
-builds the Fibonacci numbers, write the list above itself, moved along by one:
+`zipWith` is the function that you wrote as `myZipWith` in 01/05. Write down the first
+Fibonacci numbers, and below them the same numbers again, moved along by one. Add up each
+column:
 
 ```
-fibs          0  1  1  2  3  5 ...
-drop 1 fibs   1  1  2  3  5  8 ...
-              -------------------- combine
-              1  2  3  5  8 13 ...     which is fibs from its third item on
+0  1  1  2  3  5 ...
+1  1  2  3  5  8 ...
 ```
 
-Fill in the function that combines them.
+Which list do you get? Use that to fill in the two blanks in `fibs`.
 
 Then do the same for `runningTotals`. Each total is the current item plus the total before
 it, and the total before the first item is 0.
@@ -32,9 +31,9 @@ runningTotals :: [Int] -> [Int]   -- runningTotals [3, 1, 4] is [3, 4, 8]
 
 ## Hints
 
-- For the second blank, GHC lists every name with the type `[Int]`. Try the picture above
-  with `[3, 1, 4]`: which list, moved along by one, holds "the total before"?
-- `[1 ..]` is short for "1, 2, 3 and so on forever".
+- `drop 1 list` is the list without its first item.
+- For the last blank, try it on paper with `[3, 1, 4]`. Which list holds "the total before"
+  each item?
 
 ## Run the tests
 

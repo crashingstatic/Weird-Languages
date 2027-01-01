@@ -4,6 +4,10 @@ safeHead :: [a] -> Maybe a
 safeHead [] = Nothing
 safeHead (x : _) = Just x
 
+-- The smallest `Int` has no positive twin, so minBound / -1 doesn't fit. In C that's
+-- undefined behavior. `quot` in Clojure gives you the negative number back without a word,
+-- and `div` throws.
+
 safeDiv :: Int -> Int -> Maybe Int
 safeDiv _ 0 = Nothing
 safeDiv n (-1) | n == minBound = Nothing

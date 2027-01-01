@@ -7,6 +7,8 @@ module A01.Ex01FirstEquations where
 area :: Int -> Int -> Int
 area width height = width * height
 
--- | The distance around a rectangle.
+-- Swap the call for its body, and you get 2 * (width + height).
+
+-- | The distance around a rectangle, as one call of `area`.
 perimeter :: Int -> Int -> Int
-perimeter width height = 2 * (width + height)
+perimeter width height = area 2 (width + height)

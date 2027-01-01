@@ -5,9 +5,15 @@ starters_that_dont_compile = ["04"]
 
 [[mistake]]
 exercise = "01"
-why = "treats yellow as go"
-old = "canGo Yellow = False"
-new = "canGo Yellow = True"
+why = "thinks that one step either way is the same"
+old = "previous = next . next"
+new = "previous = next"
+
+[[mistake]]
+exercise = "01"
+why = "goes all the way around"
+old = "previous = next . next"
+new = "previous = next . next . next"
 
 [[mistake]]
 exercise = "01"
@@ -17,15 +23,21 @@ new = "next Yellow = Green"
 
 [[mistake]]
 exercise = "02"
-why = "forgets to halve the distance around the triangle"
-old = "(a + b + c) / 2"
-new = "a + b + c"
+why = "counts only the first shape in a group"
+old = "area (Group shapes) = sum (map area shapes)"
+new = "area (Group shapes) = case shapes of { [] -> 0; first : _ -> area first }"
 
 [[mistake]]
 exercise = "02"
-why = "scales only one side"
-old = "Rectangle (factor * w) (factor * h)"
-new = "Rectangle (factor * w) h"
+why = "doesn't look inside a group in a group"
+old = "area (Group shapes) = sum (map area shapes)"
+new = "area (Group shapes) = sum [area shape | shape <- shapes, not (isGroup shape)]\n  where\n    isGroup (Group _) = True\n    isGroup _ = False"
+
+[[mistake]]
+exercise = "02"
+why = "returns the group as it was"
+old = "scale factor (Group shapes) = Group (map (scale factor) shapes)"
+new = "scale _ (Group shapes) = Group shapes"
 
 [[mistake]]
 exercise = "03"
@@ -130,6 +142,24 @@ exercise = "07"
 why = "insert drops the other side"
 old = "Node (insert new left) x right"
 new = "Node (insert new left) x Empty"
+
+[[mistake]]
+exercise = "07"
+why = "delete loses a whole branch"
+old = "| otherwise = join left right"
+new = "| otherwise = left"
+
+[[mistake]]
+exercise = "07"
+why = "delete joins the two sides the wrong way around"
+old = "| otherwise = join left right"
+new = "| otherwise = join right left"
+
+[[mistake]]
+exercise = "07"
+why = "delete puts the smaller tree at the largest value, not the smallest"
+old = "join (Node left x middle) right = Node left x (join middle right)"
+new = "join (Node left x middle) right = Node (join left right) x middle"
 
 [[mistake]]
 exercise = "08"

@@ -6,8 +6,14 @@ Haskell doesn't compute a value until something needs it. This is called **lazin
 it means that a list can go on forever. You can name it, pass it around and transform it.
 The program only stops being fine if someone asks for the end.
 
-A Python generator can do something similar, but it's a separate kind of thing: you can
-only go through it once, and it isn't a list. In Haskell this is how every value works.
+Clojure's `map` was lazy too, but only because somebody wrote it that way. Your own `my-map`
+(02/04) probably wasn't. On `(range)`, it would never have given you a first element.
+
+Your `myMap` from 01/05 does the same steps. Run `./check --ghci 01/05`, and ask for
+`take 3 (myMap (+ 1) [0 ..])`. (`[0 ..]` is 0, 1, 2 and so on forever. If nothing happens,
+press `Ctrl+C`.)
+
+In Haskell this is how every value works.
 
 ## The problem
 
@@ -33,9 +39,7 @@ An `Integer` can be as large as you like. An `Int` has 64 bits.
 
 - For the last blank, GHC suggests more than one function with the right type. One of them
   never finishes. Why?
-- `(* 2)` is a function that doubles its argument.
-- To look at an endless list in GHCi, use `take 10 (countFrom 5)`. If you forget the
-  `take`, press `Ctrl+C`. The module README shows how to start GHCi.
+- To look at an endless list in GHCi, use `take`, as above. The module README shows more.
 
 ## Run the tests
 

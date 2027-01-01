@@ -24,8 +24,8 @@ main = exercise $ do
   it "assignAll on unknowns gives a formula" $
     fmap (fmap render) (valueOf "y" (assignAll steps (unknowns ["a"]))) `shouldBe` Right (Just "(a + 1) * 2")
   it "a later assignment sees the earlier ones" $
-    fmap (fmap render) (valueOf "a" (assignAll [("a", plus (Var "a") 1), ("a", plus (Var "a") 1)] (unknowns ["a"])))
-      `shouldBe` Right (Just "a + 1 + 1")
+    fmap (fmap (evalIn numbers)) (valueOf "a" (assignAll [("a", plus (Var "a") 1), ("a", plus (Var "a") 1)] (unknowns ["a"])))
+      `shouldBe` Right (Just (Right 12))
   it "a missing variable is a fault" $
     fmap (const ()) (assignAll [("y", Var "z")] (unknowns ["a"])) `shouldBe` Left (Unbound "z")
   it "putting numbers into the formula gives the same as running on numbers" $

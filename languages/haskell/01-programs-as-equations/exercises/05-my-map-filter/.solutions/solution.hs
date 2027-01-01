@@ -1,7 +1,7 @@
 module A01.Ex05MyMapFilter where
 
--- Both have the same skeleton as countWhere: one equation for [], one for (x : xs), and
--- the answer for xs used inside the answer for the whole list.
+-- The patterns do what `if`, `first` and `rest` did in Clojure, and GHC warns you if they
+-- leave out a case.
 
 -- | Apply a function to every item.
 myMap :: (a -> b) -> [a] -> [b]
@@ -14,3 +14,10 @@ myFilter _ [] = []
 myFilter test (x : xs)
   | test x = x : myFilter test xs
   | otherwise = myFilter test xs
+
+-- The second equation covers three cases: the first list ends, the second does, or both do.
+
+-- | Combine two lists, item by item, up to the end of the shorter one.
+myZipWith :: (a -> b -> c) -> [a] -> [b] -> [c]
+myZipWith f (x : xs) (y : ys) = f x y : myZipWith f xs ys
+myZipWith _ _ _ = []

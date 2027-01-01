@@ -6,8 +6,7 @@ Suppose you want the count, the total and the range of a million numbers. Three 
 wasteful. One loop that does all three is fast, but you can't reuse its parts, and splitting
 the work between two machines takes new code.
 
-Monoids give you both. If each part can be combined, then so can a record of the parts. That
-takes no cleverness, because each field uses its own instance.
+Monoids give you both. If each part can be combined, then so can a record of the parts.
 
 ## The problem
 
@@ -19,8 +18,8 @@ adding.
 3. Write `statsOf`, which works on anything `Foldable`, including your tree.
 4. Write `average`. There isn't one for an empty list.
 
-`average` is worked out at the end and isn't a field. What would go wrong if you combined
-averages? Compare the average of `[1]` and `[4, 4, 4]` with the average of all four numbers.
+In Clojure, `running-stats` (02/10) kept a `:mean` next to its `:count` and `:sum`. `Stats`
+has no field for the average. Why not?
 
 ## The interface
 
@@ -34,8 +33,6 @@ average :: Stats -> Maybe Double
 
 ## Hints
 
-- You can write an operator's equation with the operator in the middle:
-  `Stats c t s <> Stats c' t' s' = ...`.
 - `getSum` unwraps a `Sum`, and `Sum 1` wraps a number.
 - `fromIntegral` turns an `Int` into a `Double`.
 

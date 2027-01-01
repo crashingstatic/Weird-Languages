@@ -20,3 +20,7 @@ toSortedList = _
 
 fromList :: Ord a => [a] -> SearchTree a
 fromList = _
+
+-- | Take a value out. A value that isn't there changes nothing.
+delete :: Ord a => a -> SearchTree a -> SearchTree a
+delete = _

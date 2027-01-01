@@ -159,7 +159,18 @@ with_ghc() {
     "$start" ${argument:+"$argument"}
 }
 
-run_test() { with_ghc "$1" "$2" "" "runghc-$GHC"; }
+run_test() {
+  # GHC hangs if it prints an error into a pipe that was closed, as in `./check 02/04 2>&1 | head`.
+  # So when both outputs go to one pipe or file, it writes to a file first.
+  if [ -t 1 ] || ! [ /dev/stdout -ef /dev/stderr ]; then
+    with_ghc "$1" "$2" "" "runghc-$GHC"
+    return
+  fi
+  local result=0
+  with_ghc "$1" "$2" "" "runghc-$GHC" >"$work/output" 2>&1 || result=$?
+  cat "$work/output"
+  return $result
+}
 
 if [ -n "$program" ]; then
   with_ghc 9 capstone/Main.hs "$program" "runghc-$GHC"

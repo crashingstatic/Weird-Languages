@@ -2,9 +2,9 @@
 
 ## What you're learning
 
-In C, a function's arguments are computed before the call. So you can't write your own
-`if`: `my_if(d == 0, 0, n / d)` divides by zero before `my_if` gets a say. That's why `if`,
-`&&` and `?:` are built in.
+In Clojure, `unless` had to be a macro (07/02). A function's arguments are computed before
+the call, so a function would have run both branches. C has the same rule, which is why
+`if`, `&&` and `?:` are built in.
 
 In Haskell, an argument is computed when the function first needs it, and never if it
 doesn't. Control structures are ordinary functions, and you can add your own.
@@ -14,11 +14,12 @@ way to check that a value isn't needed.
 
 ## The problem
 
-Fill in three blanks:
+`myIf` is done, and it's an ordinary function. Fill in the blanks:
 
-- `myIf` gives its second or third argument, depending on the first.
 - `allTrue` says whether every item is `True`. It must not look past the first `False`.
-- `percent part total` uses *your* `myIf` to avoid dividing by zero.
+  It uses `foldr`. Clojure's `reduce` goes on to the end of the list, unless your function
+  calls `reduced`. Why does this one stop by itself, even on an endless list?
+- `percent part total` uses `myIf` to avoid dividing by zero.
 
 ## The interface
 
@@ -27,12 +28,6 @@ myIf    :: Bool -> a -> a -> a
 allTrue :: [Bool] -> Bool
 percent :: Int -> Int -> Int   -- percent 30 120 is 25
 ```
-
-## Hints
-
-- `a && b` looks at `a` first, and at `b` only if `a` is `True`. It's defined in the
-  standard library just as you'd write it.
-- Multiply by 100 before you divide, because `div` rounds down.
 
 ## Run the tests
 

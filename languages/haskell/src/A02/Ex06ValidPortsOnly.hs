@@ -1,5 +1,5 @@
 module A02.Ex06ValidPortsOnly
-  ( Port (..), -- TASK: this exports the constructor too, so anyone can build a Port
+  ( Port (..), -- TASK: with this, anyone can build a Port
     makePort,
     portNumber,
     nextPort,

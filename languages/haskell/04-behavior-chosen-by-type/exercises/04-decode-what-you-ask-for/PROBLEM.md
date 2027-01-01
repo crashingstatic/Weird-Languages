@@ -3,8 +3,9 @@
 ## What you're learning
 
 An object carries its methods, so you need an object before you can call one. That's a
-problem for decoding, where the object is what you're trying to get. So most languages wire
-decoders together by hand:
+problem for decoding, where the object is what you're trying to get. A Clojure protocol has
+the same problem: it chooses by its first argument, and here that's always a list of bytes.
+So most languages wire decoders together by hand:
 
 ```c
 // message: list of (port, flag, list of bytes)
@@ -40,8 +41,8 @@ are left, or `Nothing` if the bytes don't fit. The format is the one from exerci
 Write the instances for `Word16`, `Bool`, pairs and lists. Then write `decodeAll`, which
 decodes a whole message and refuses one that has bytes left over.
 
-A list may claim to have more items than there are bytes. Notice that you don't need a
-separate check for that. Reading an item that isn't there already gives `Nothing`.
+A list may claim to have more items than there are bytes. Do you need a separate check for
+that?
 
 ## The interface
 
@@ -54,12 +55,9 @@ decodeAll :: Decode a => [Word8] -> Maybe a
 
 ## Hints
 
-- `fromIntegral` turns a `Word8` into a `Word16`. Convert before you multiply by 256,
-  because 256 doesn't fit in a `Word8`.
-- Numbers can be patterns: `decode (1 : rest) = ...`.
-- For pairs, call `decode` twice. The second call gets what the first one left. GHC knows
-  which decoder each call needs, because the results end up in a pair `(a, b)`.
-- For lists, write a helper that reads a given number of items.
+- `fromIntegral` turns a `Word8` into a `Word16`. It matters where you do it.
+- You can call `decode` more than once in the instance for pairs. GHC knows which decoder
+  each call needs, because the results end up in a pair `(a, b)`.
 
 ## Run the tests
 

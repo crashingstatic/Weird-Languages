@@ -2,24 +2,29 @@
 
 ## What you're learning
 
-Haskell has no loops. A list has two possible shapes, so a function over a list has two
-equations:
+A list has two possible shapes, so a function over a list often has two equations:
 
 - `[]` is the empty list.
 - `x : xs` is a first item `x`, followed by the rest of the list, `xs`.
 
-Instead of asking "what do I do next?", ask "if I already had the answer for `xs`, what
-would the answer for `x : xs` be?"
+A pattern can look further ahead: `x : y : rest` is a list with at least two items.
 
 ## The problem
 
-`countWhere test list` counts the items for which `test` gives `True`. The empty case is
-done. Fill in the two blanks for a list with at least one item.
+`countWhere test list` counts the items for which `test` gives `True`. It's finished, to
+show you the notation.
+
+`climbs list` counts the items that are larger than the item just before them. Its first
+pattern takes *two* items off the list. Which lists are left for the second equation?
+
+Clojure's `[x y & rest]` would fit any list, and give you `nil` for what isn't there. This
+pattern doesn't fit a list that's too short.
 
 ## The interface
 
 ```haskell
 countWhere :: (a -> Bool) -> [a] -> Int   -- countWhere even [1, 2, 4] is 2
+climbs     :: [Int] -> Int                -- climbs [3, 1, 4, 5] is 2
 ```
 
 The lower-case `a` is a type variable, like `T` in a generic. `countWhere` works on a
@@ -29,9 +34,8 @@ A `String` is a list of characters, so it works on text too.
 
 ## Hints
 
-- Both blanks need the count for the rest of the list, `xs`.
-- A call that passes the whole list again never ends. The test stops it after 10 seconds.
-- Don't worry about recursion depth. One of the tests goes 100,000 calls deep.
+- In Clojure, a plain recursion that's 100,000 calls deep runs out of stack, so you'd use
+  `recur` and an accumulator. You don't need either here. One of the tests goes that deep.
 
 ## Run the tests
 

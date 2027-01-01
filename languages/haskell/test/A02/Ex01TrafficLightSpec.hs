@@ -10,4 +10,5 @@ main = exercise $ do
   it "yellow is followed by red" $ next Yellow `shouldBe` Red
   it "three steps bring you back" $
     map (next . next . next) [Red, Yellow, Green] `shouldBe` [Red, Yellow, Green]
+  it "previous" $ map previous [Red, Yellow, Green] `shouldBe` [Yellow, Green, Red]
   it "you can only go on green" $ map canGo [Red, Yellow, Green] `shouldBe` [False, False, True]

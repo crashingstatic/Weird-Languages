@@ -5,22 +5,19 @@
 In exercise 04, the shape of the type ruled out bad values. Some rules can't be drawn that
 way. A port is a number from 1 to 65535, and no list of constructors says that nicely.
 
-For those, hide the constructor. A module chooses what it exports:
+In Clojure, `make-rat` reduced every fraction to its lowest terms (04/05), and the other
+functions relied on that. Nothing stopped a caller from skipping `make-rat` and building the
+data by hand. Here the compiler can stop them, because a module chooses what it exports:
 
 ```haskell
-module Network (Port, makePort) where        -- the type only
-module Network (Port (..), makePort) where   -- the type and its constructors
+module Network (Port (..), makePort) where
 ```
 
-With the first line, other modules can use a `Port` but can't build one, except through
-`makePort`. So the check in `makePort` covers the whole program.
-
-You could do this with a private constructor in Java. The difference is that nothing gets
-around it by accident: there's no null `Port`, and no way to change one later.
+This exports the type `Port` *and* its constructor, so any module can write `Port 99999`.
 
 ## The problem
 
-1. Fix the export list, so that other modules can't use the constructor.
+1. Fix the export list, so that other modules can't build a `Port` themselves.
 2. Write `makePort`, which accepts 1 to 65535.
 3. Write `portNumber`, which gives the number back.
 4. Write `nextPort`. The port after 65535 isn't 65536, because that isn't a port.
@@ -40,6 +37,7 @@ nothing at run time: a `Port` is stored as a plain `Int`.
 
 ## Hints
 
+- Search for: Haskell export list, abstract type.
 - Inside this module you can still build a `Port` directly, so the compiler won't save you
   here. Which of your own functions can you reuse to stay safe?
 

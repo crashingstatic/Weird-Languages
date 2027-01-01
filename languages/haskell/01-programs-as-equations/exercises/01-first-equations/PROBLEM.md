@@ -13,14 +13,16 @@ square (2 + 1)
 = 9
 ```
 
-This looks like expanding a C macro, but it can't go wrong the way
-`#define square(x) x * x` does. Values are swapped, not text.
+In Clojure you could do this too, until a function touched an atom: two calls of
+`(swap! counter inc)` give two different results. Here you can always do it.
 
 You'll also learn to read what GHC says about a blank. You'll do that in every aspect.
 
 ## The problem
 
-Two functions about rectangles have one blank each, written `_`.
+Two functions about rectangles have blanks, written `_`. `perimeter` has to be a single
+call of `area`. Which rectangle has an area that's as large as the distance around this
+one?
 
 **Run the test before you change anything.** For the first blank, GHC says
 (shortened here):
@@ -41,7 +43,7 @@ Two functions about rectangles have one blank each, written `_`.
 - **Valid hole fits** lists values that GHC found with the right type. The right type
   isn't always the right answer: `width` fits this blank, and it's wrong.
 
-Now fill in both blanks.
+Now fill in the blanks.
 
 ## The interface
 
@@ -55,9 +57,9 @@ arguments.
 
 ## Hints
 
-- You call a function by writing its arguments after it, with spaces: `area 3 4`.
-- `*` binds tighter than `+`, as in C. A blank can hold more than one name, and may need
-  parentheses.
+- You call a function by writing its arguments after it, with spaces: `area 3 4`. In
+  Clojure, parentheses go around the call. Here they only group, so an argument needs them
+  if it's more than one name or number.
 
 ## Run the tests
 

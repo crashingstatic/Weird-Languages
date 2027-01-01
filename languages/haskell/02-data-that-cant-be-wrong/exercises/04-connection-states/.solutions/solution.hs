@@ -17,7 +17,7 @@ start = Connecting 1
 -- | The server accepted us and gave us a session ID.
 accepted :: String -> Connection -> Connection
 accepted sessionId (Connecting _) = Open sessionId
-accepted _ other = other
+accepted _ other = other -- a catch-all is fine here: it really means "every other state"
 
 -- | The server didn't answer in time.
 timedOut :: Connection -> Connection

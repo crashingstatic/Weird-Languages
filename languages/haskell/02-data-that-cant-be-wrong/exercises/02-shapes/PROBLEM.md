@@ -9,6 +9,7 @@ data Shape
   = Circle Double
   | Rectangle Double Double
   | Triangle Double Double Double
+  | Group [Shape]
 ```
 
 In C this would be a struct with a tag and a union, and nothing would stop you reading the
@@ -17,11 +18,12 @@ constructor, so you always know which shape you have.
 
 ## The problem
 
-Fill in three blanks:
+`area` and `scale` are done for the three simple shapes. In Clojure (05/04),
+`make-composite` made one shape out of many: a one-off object with its own `area`. Here
+it's one more constructor, `Group`.
 
-- the area of a rectangle;
-- `s` in the area of a triangle, which is half the distance around it;
-- a rectangle scaled by a factor. Every length is multiplied, so both sides change.
+Fill in the two blanks. A group's area is the area of everything in it, and scaling a
+group scales everything in it. A group can hold other groups.
 
 You take a shape apart with a pattern on the left, and put one together by using the
 constructor as a function on the right.
@@ -29,15 +31,12 @@ constructor as a function on the right.
 ## The interface
 
 ```haskell
-area  :: Shape -> Double            -- area (Rectangle 3 4)    is 12.0
-scale :: Double -> Shape -> Shape   -- scale 2 (Rectangle 3 4) is Rectangle 6.0 8.0
+area  :: Shape -> Double
+scale :: Double -> Shape -> Shape
+
+-- area (Group [Rectangle 3 4, Rectangle 1 1]) is 13.0
+-- scale 2 (Rectangle 3 4)                     is Rectangle 6.0 8.0
 ```
-
-## Hints
-
-- `/` divides `Double`s. `div` is only for whole numbers.
-- `Rectangle factor * w` means `(Rectangle factor) * w`. Use parentheses around each
-  argument that isn't a single name or number.
 
 ## Run the tests
 

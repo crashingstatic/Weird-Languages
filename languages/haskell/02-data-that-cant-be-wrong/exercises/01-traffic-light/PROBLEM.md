@@ -8,21 +8,22 @@
 data Light = Red | Yellow | Green
 ```
 
-`Red`, `Yellow` and `Green` are called **constructors**. They look like a C enum, but a C
-enum is a number in disguise: `(enum light)7` compiles, so careful code needs a `default`
-case. A `Light` is one of three things, and a function with three equations is complete.
+`Red`, `Yellow` and `Green` are called **constructors**. In Clojure these would be keywords,
+and `:gren` is a keyword too. In C they'd be an enum, and `(enum light)7` compiles. A
+`Light` is one of these three things, so a function with three equations is complete.
 
 You'll also see `deriving (Eq, Show)`. It asks GHC to write `==` and `show` for the type.
 Without it, you couldn't compare or print a `Light`.
 
 ## The problem
 
-Fill in the three blanks. After yellow comes red, and cars may only go on green.
+Fill in the two blanks. `previous` gives the light that comes *before* this one. Write it
+with `next`, and without listing any cases.
 
 Look at the hole fits that GHC lists for `next Yellow = _`. It finds all three
 constructors, because the type has no other values.
 
-Then try something. Delete the line `canGo Red = _` and run the test again. GHC warns you
+Then try something. Delete the line `canGo Red = False` and run the test again. GHC warns you
 before any test runs:
 
 ```
@@ -37,8 +38,9 @@ Put the line back when you've seen it.
 ```haskell
 data Light = Red | Yellow | Green
 
-next  :: Light -> Light   -- next Red  is Green
-canGo :: Light -> Bool    -- canGo Red is False
+next     :: Light -> Light   -- next Red is Green
+previous :: Light -> Light   -- previous Green is Red
+canGo    :: Light -> Bool    -- canGo Red is False
 ```
 
 ## Hints

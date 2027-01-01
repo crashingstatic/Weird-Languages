@@ -2,11 +2,12 @@
 
 ## What you're learning
 
-A program can be a value too. In this exercise you start the small language that runs
-through the rest of the course. By the capstone, you'll have a tool that finds the inputs
-that crash a program written in it.
+In Clojure, a program was lists and symbols, and an evaluator had to cope with any list
+that it was given. Here a program gets a type of its own. In this exercise you start the
+small language that runs through the rest of the module. By the capstone, you'll have a tool
+that finds the inputs that crash a program written in it.
 
-For now, `2 * (x - y)` is a value of type `Expr`:
+`2 * (x - y)` is a value of type `Expr`:
 
 ```haskell
 Arith Mul (Lit 2) (Arith Sub (Var "x") (Var "y"))

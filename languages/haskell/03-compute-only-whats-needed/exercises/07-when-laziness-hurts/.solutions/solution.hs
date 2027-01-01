@@ -1,7 +1,11 @@
 module A03.Ex07WhenLazinessHurts where
 
 -- A bang makes GHC compute a value before going on. Without it, `go` gets a longer and
--- longer note saying "add these up later", and never has a reason to do it.
+-- longer note saying "add these up later", and never has a reason to do it. At the end, a
+-- million additions wait for each other, and that takes a million levels of stack.
+--
+-- When should you worry about this? When you keep a running result over a long list, use
+-- `foldl'` or bangs. Elsewhere, wait until you have a problem.
 
 -- | The average of some numbers. The list isn't empty.
 average :: [Int] -> Double

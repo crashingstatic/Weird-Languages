@@ -2,11 +2,10 @@
 
 ## What you're learning
 
-Think of a loop that improves a guess until it's good enough. It mixes two decisions: how
-to get the next guess, and when to stop. To reuse one without the other, you'd have to pull
-the loop apart.
+In Clojure (01/05), `improve` and `good-enough?` were two functions, and `sqrt` was a loop
+that knew both. To stop another loop by the same rule, you'd have to write that loop too.
 
-With endless lists they were never together. One function makes *all* the guesses. Another
+With endless lists, nothing has to know both. One function makes *all* the guesses. Another
 picks the first one that's good enough. Neither knows about the other.
 
 ## The problem
@@ -18,10 +17,10 @@ Write the stopping half once:
 
 Then use it for two unrelated problems.
 
-**Square roots.** If `guess` is close to the square root of `n`, then the average of
-`guess` and `n / guess` is closer.
+**Square roots:**
 
-- `guesses n` starts from 1 and improves forever.
+- `guesses n` starts from 1 and improves forever, by the rule from Clojure. (Search for:
+  Newton's method square root.)
 - `squareRoot tolerance n` is the first one that's good enough.
 
 **Slopes.** The slope of `f` at `x` is close to `(f (x + h) - f x) / h`, and gets closer as
@@ -42,13 +41,6 @@ squareRoot :: Double -> Double -> Double
 slopes     :: (Double -> Double) -> Double -> [Double]
 slopeAt    :: Double -> (Double -> Double) -> Double -> Double
 ```
-
-## Hints
-
-- `iterate` does most of the work for both endless lists.
-- `(a : b : rest)` matches a list with at least two items. When you call `within` again,
-  don't drop `b`, because the next pair needs it.
-- `last` gives the last item of a list.
 
 ## Run the tests
 

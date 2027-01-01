@@ -10,6 +10,13 @@ between low high n = low <= n && n <= high
 applyTwice :: (a -> a) -> a -> a
 applyTwice f = f . f
 
+-- `applyTwice` takes one argument and gives a function, so it can be given to itself.
+-- Doing something n times, twice, is n * n times. That happens two times here: 2, 4, 16.
+
+-- | Apply a function sixteen times.
+sixteenTimes :: (a -> a) -> a -> a
+sixteenTimes = applyTwice applyTwice applyTwice
+
 -- `between` takes the number last so that `between 18 65` is useful by itself. Put the
 -- argument that changes most often at the end.
 

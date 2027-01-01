@@ -2,27 +2,32 @@
 
 ## What you're learning
 
-`map` and `filter` aren't built into the language. Each is a few lines of ordinary
-Haskell, with the same two equations as `countWhere`. This time the answer is a list, so
-you build it with `:` instead of adding with `+`.
+You wrote `my-map` and `my-filter` in Clojure (02/04 and 02/05). Here they're equations,
+with no `if`, no `first` and no `rest`. Then you'll write a third function, which Clojure
+has no need for.
 
 ## The problem
 
-Write both from scratch:
+Write three functions. All of them keep the original order.
 
 - `myMap f list` applies `f` to every item.
 - `myFilter test list` keeps the items for which `test` is `True`.
+- `myZipWith f xs ys` walks two lists together and combines each pair of items with `f`.
+  It stops at the end of the shorter list. Two equations are enough.
 
-Both keep the original order.
-
-Nothing is copied back or changed in place. `x : rest` makes a new list that starts with
-`x` and shares `rest`.
+Clojure's `map` does the last one as well: `(map + [1 2] [10 20])` is `(11 22)`. Haskell's
+`map` can't. Its type says that there's one list.
 
 ## The interface
 
 ```haskell
-myMap    :: (a -> b) -> [a] -> [b]      -- myMap (* 10) [1, 2]  is [10, 20]
-myFilter :: (a -> Bool) -> [a] -> [a]   -- myFilter even [1, 2] is [2]
+myMap     :: (a -> b) -> [a] -> [b]
+myFilter  :: (a -> Bool) -> [a] -> [a]
+myZipWith :: (a -> b -> c) -> [a] -> [b] -> [c]
+
+-- myMap (* 10) [1, 2]            is [10, 20]
+-- myFilter even [1, 2]           is [2]
+-- myZipWith (+) [1, 2] [10, 20]  is [11, 22]
 ```
 
 `myMap` has two type variables, because the result can hold a different type:
@@ -30,12 +35,12 @@ myFilter :: (a -> Bool) -> [a] -> [a]   -- myFilter even [1, 2] is [2]
 
 ## Constraints
 
-- Don't use `map`, `filter` or a list comprehension.
+- Don't use `map`, `filter`, `zip`, `zipWith` or a list comprehension.
 
 ## Hints
 
-- Replace `myMap = _` with two equations, one for `[]` and one for `(x : xs)`.
-- `f x : myMap f xs` needs no parentheses. Calling a function binds tighter than `:`.
+- Replace `myMap = _` with as many equations as you need.
+- Calling a function binds tighter than `:`, or any other operator.
 
 ## Run the tests
 

@@ -10,8 +10,8 @@ new = "= width"
 [[mistake]]
 exercise = "01"
 why = "forgets the parentheses"
-old = "2 * (width + height)"
-new = "2 * width + height"
+old = "area 2 (width + height)"
+new = "area 2 width + height"
 
 [[mistake]]
 exercise = "02"
@@ -27,33 +27,47 @@ new = "| otherwise = high"
 
 [[mistake]]
 exercise = "02"
-why = "gives a fixed text instead of the number"
-old = "label _ _ = show n"
-new = "label _ _ = \"n\""
+why = "swaps the remainders, so Fizz and Buzz change places"
+old = "label 0 _ = \"Fizz\""
+new = "label _ 0 = \"Fizz\""
+also = [["label _ 0 = \"Buzz\"", "label 0 _ = \"Buzz\""]]
 
 [[mistake]]
 exercise = "02"
-why = "mixes up Fizz and Buzz"
-old = "label _ 0 = \"Buzz\""
-new = "label _ 0 = \"Fizz\""
+why = "leaves the first equation open to every multiple of 3"
+old = "label 0 0 = \"FizzBuzz\""
+new = "label 0 _ = \"FizzBuzz\""
 
 [[mistake]]
 exercise = "03"
-why = "stops counting at the first match"
-old = "= 1 + countWhere test xs"
-new = "= 1"
+why = "drops the second item, so every other pair is skipped"
+old = "| x < y = 1 + climbs (y : rest)"
+new = "| x < y = 1 + climbs rest"
+also = [["| otherwise = climbs (y : rest)", "| otherwise = climbs rest"]]
 
 [[mistake]]
 exercise = "03"
-why = "stops counting at the first item that doesn't match"
-old = "| otherwise = countWhere test xs"
+why = "stops at the first item that isn't larger"
+old = "| otherwise = climbs (y : rest)"
 new = "| otherwise = 0"
 
 [[mistake]]
 exercise = "03"
+why = "counts the item that's left at the end"
+old = "climbs _ = 0"
+new = "climbs _ = 1"
+
+[[mistake]]
+exercise = "03"
 why = "passes the whole list again and never ends"
-old = "| otherwise = countWhere test xs"
-new = "| otherwise = countWhere test (x : xs)"
+old = "| otherwise = climbs (y : rest)"
+new = "| otherwise = climbs (x : y : rest)"
+
+[[mistake]]
+exercise = "03"
+why = "counts an equal neighbor"
+old = "| x < y ="
+new = "| x <= y ="
 
 [[mistake]]
 exercise = "04"
@@ -72,6 +86,12 @@ exercise = "04"
 why = "applies the function once"
 old = "applyTwice f = f . f"
 new = "applyTwice f = f"
+
+[[mistake]]
+exercise = "04"
+why = "joins applyTwice to itself, which applies the function eight times"
+old = "sixteenTimes = applyTwice applyTwice applyTwice"
+new = "sixteenTimes = applyTwice . applyTwice . applyTwice"
 
 [[mistake]]
 exercise = "04"
@@ -104,6 +124,24 @@ old = "| otherwise = myFilter test xs"
 new = "| otherwise = []"
 
 [[mistake]]
+exercise = "05"
+why = "myZipWith crashes when the lists don't end together"
+old = "myZipWith _ _ _ = []"
+new = "myZipWith _ [] [] = []"
+
+[[mistake]]
+exercise = "05"
+why = "myZipWith crashes when only the second list ends"
+old = "myZipWith _ _ _ = []"
+new = "myZipWith _ [] _ = []"
+
+[[mistake]]
+exercise = "05"
+why = "myZipWith combines every item with every other"
+old = "f x y : myZipWith f xs ys"
+new = "[f a b | a <- x : xs, b <- y : ys]"
+
+[[mistake]]
 exercise = "06"
 why = "folds from the left"
 old = "= f x (myFoldr f end xs)"
@@ -126,6 +164,18 @@ exercise = "06"
 why = "filterByFold drops everything after an item that fails"
 old = "then x : rest else rest"
 new = "then x : rest else []"
+
+[[mistake]]
+exercise = "06"
+why = "takeWhileByFold goes on after an item that fails, like filter"
+old = "then x : rest else []"
+new = "then x : rest else rest"
+
+[[mistake]]
+exercise = "06"
+why = "takeWhileByFold keeps the item that fails"
+old = "then x : rest else []"
+new = "then x : rest else [x]"
 
 [[mistake]]
 exercise = "07"

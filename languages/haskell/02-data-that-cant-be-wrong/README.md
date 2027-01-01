@@ -5,21 +5,22 @@
 Describe exactly the values that make sense, and no others. The compiler then checks that
 every function handles all of them. You'll choose types that can't hold a contradiction,
 return errors as ordinary values, hide a constructor so that every value of a type is
-valid, and start the small language that runs through the rest of the course.
+valid, and start the small language that runs through the rest of the module.
 
 ## Why it matters
 
-A struct with three booleans has eight states, and perhaps four make sense. The other four
-are bugs waiting for a caller. The usual answer is to check for them everywhere. Here you
-choose a type that can't express them, and the checks disappear.
+A struct with three booleans has eight states, and so does a Clojure map with three
+optional keys. Perhaps four of them make sense. The other four are bugs waiting for a
+caller. The usual answer is to check for them everywhere. Here you choose a type that can't
+express them, and the checks disappear.
 
 Exercise 04 shows this on a C struct you've probably seen many times.
 
 ## SICP mapping
 
 Chapters 2.1 and 2.3: data abstraction and symbolic data. SICP hides a representation
-behind constructor and selector functions, and trusts everyone to use them. Here the
-compiler enforces the barrier.
+behind constructor and selector functions, and trusts everyone to use them, as you did in
+Clojure's 04/05. Here the compiler enforces the barrier.
 
 ## Prerequisites
 
@@ -39,13 +40,13 @@ Aspect 01.
 
 ## Exercises
 
-1. **Traffic Light:** fill in the missing cases for a type with three values
-2. **Shapes:** constructors that carry data
+1. **Traffic Light:** a type with exactly three values
+2. **Shapes:** constructors that carry data, and a shape made of shapes
 3. **A New Constructor:** let warnings lead you to the code that has to change
 4. **Impossible States:** turn a C struct into a type that can't contradict itself
 5. **Errors with Reasons:** read settings, or say exactly what's wrong
 6. **Valid Ports Only:** hide a constructor, so every `Port` is a real port
-7. **A Search Tree:** a type that refers to itself
+7. **A Search Tree:** a type that refers to itself, and how to delete from it
 8. **Expressions:** the arithmetic and conditions of your own language
 9. **Statements:** assignment, `if`, `while` and `assert`, without changing anything
 10. **Simplify:** shrink an expression and keep its meaning

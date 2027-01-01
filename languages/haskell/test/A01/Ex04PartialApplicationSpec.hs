@@ -11,6 +11,7 @@ main = exercise $ do
   it "applyTwice on text" $ applyTwice ('!' :) "hi" `shouldBe` "!!hi"
   it "applyTwice works with a partly applied function" $
     applyTwice (map (* 2)) [1, 2, 3] `shouldBe` [4, 8, 12]
+  it "sixteenTimes" $ sixteenTimes (+ 1) 0 `shouldBe` 16
   it "workingAge counts 18 and 65, but not 17 or 66" $
     workingAge [17, 18, 40, 65, 66] `shouldBe` 3
   it "workingAge of nobody" $ workingAge [] `shouldBe` 0

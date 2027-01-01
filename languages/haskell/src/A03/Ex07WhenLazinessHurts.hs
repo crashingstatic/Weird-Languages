@@ -1,7 +1,7 @@
 module A03.Ex07WhenLazinessHurts where
 
--- Both functions give the right answer for short lists. Both run out of memory on long
--- ones. Find out why, and fix them.
+-- Both functions give the right answer for short lists, and both fail on long ones. Find
+-- out why, and fix them.
 
 -- | The average of some numbers. The list isn't empty.
 average :: [Int] -> Double

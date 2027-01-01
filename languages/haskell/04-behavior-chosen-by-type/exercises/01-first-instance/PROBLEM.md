@@ -12,16 +12,18 @@ instance Ord Version where
   compare (Version a b c) (Version x y z) = ...
 ```
 
-This looks like implementing a Java interface, with one difference that will matter more
-and more: the instance is separate from the type. You can add one to a type you didn't
-write, and the type doesn't have to know.
+This looks like extending a Clojure protocol to a type: the instance is separate from the
+type, and you can add one to a type that you didn't write. Two things are different. A
+missing instance is a compile error. And the choice doesn't have to depend on the first
+argument, which will matter more and more.
 
 ## The problem
 
 Compare versions such as 9.10.3. The major number counts first, then the minor number, then
 the patch. Comparing them as text would put 9.10 before 9.9.
 
-Fill in the blanks in `compare`, and the one in `tooOld`.
+Fill in the blanks in `compare`, and the one in `tooOld`. The three results in `compare` are
+right. When does each of them count?
 
 You only write `compare`. `Ord` defines `<`, `>`, `max` and `min` with it, and `sort` and
 `maximum` work for anything that has an `Ord` instance. The tests use them on your type.
@@ -32,13 +34,6 @@ You only write `compare`. `Ord` defines `<`, `>`, `max` and `min` with it, and `
 compare :: Version -> Version -> Ordering   -- LT, EQ or GT
 tooOld  :: Version -> [Version] -> [Version]
 ```
-
-## Hints
-
-- The blanks in `compare` have the type `Ordering`. `Int` already has an `Ord` instance, so
-  you can compare the parts.
-- `deriving (Ord)` would have written this instance for you, because it compares fields from
-  left to right. You write your own when that isn't the order you want.
 
 ## Run the tests
 

@@ -8,6 +8,9 @@ data Spread
 
 -- Combining is the whole idea of this type. Once we've said how to combine two, and what
 -- to start from, mconcat can combine any number of them.
+--
+-- Without `NoNumbers`, `mempty` would have to be a real spread, and any number you choose
+-- would show up in someone's answer.
 
 instance Semigroup Spread where
   NoNumbers <> other = other

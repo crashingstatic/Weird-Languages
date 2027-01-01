@@ -12,9 +12,9 @@ exercises in order. The capstone has its own brief in `CAPSTONE.md`.
 
 ### What makes Haskell worth learning
 
-In the languages you use now, a function's type tells you what goes in and what comes
-out. It doesn't tell you that the function also writes a file, reads the clock or changes
-a global. You find out by reading the body, and the body of everything it calls.
+In C, a function's type tells you what goes in and what comes out. In Clojure there wasn't
+one. Neither tells you that the function also writes a file, reads the clock or changes a
+global. You find out by reading the body, and the body of everything it calls.
 
 In Haskell, the type tells you. A function `Int -> Int` can't touch the outside world,
 and one that can says so in its type. That one rule changes how you design, test and
@@ -77,8 +77,10 @@ evaluation order isn't the source order.
 
 ## How it fits with the Clojure module
 
-Either module can be done first, so nothing here assumes Clojure. Where both cover a
-topic, this one goes somewhere different.
+Students have done the Clojure module, its capstone included. `../COURSE_MAP.md` says what
+they can do by then, and where the modules meet. The exercises refer to what the student
+wrote there, and don't explain it again. Where both modules cover a topic, this one goes
+somewhere different.
 
 - **SICP.** The Clojure module covers most of chapters 1 to 4.1. It skips streams (3.5),
   lazy evaluation (4.2) and nondeterministic programs (4.3). Those three are where
@@ -86,6 +88,11 @@ topic, this one goes somewhere different.
 - **Shared topics.** Both modules cover Newton's method, interval arithmetic and
   transactions. Each returns here with a different point: separating the loop from its
   stopping rule, running a program on ranges, and waiting inside a transaction.
+- **What isn't a puzzle anymore.** Recursion over lists, `map` and `filter`, search trees,
+  and data that never changes. Where such a function is needed, it's a quick port next to a
+  new one: `zipWith` in 01/05, `delete` in 02/07.
+- **What looks the same and isn't.** `reduce` and `foldr`, parentheses, `=`, a call with too
+  few arguments. The module's README has a table.
 - **Capstones.** Clojure builds a Datalog engine, the idea behind CodeQL. Haskell builds
   a symbolic executor, the idea behind KLEE and angr. Together they cover two major ways
   to find bugs by analyzing code.
@@ -149,23 +156,30 @@ on them. The student still designs the functions.
 **Big idea:** A definition is an equation. You can replace a call with its body, on
 paper, and always get the right answer. You write the type first, and it narrows down
 what the code can be.
-**Why it matters:** C-family programmers read code by running it in their heads, one
-step at a time. Equations let you read one line without knowing what ran before it.
-**Prerequisites:** None.
+**Why it matters:** In Clojure, change was rare and easy to see, but an atom still had a
+history. Here you can read one line without knowing what ran before it. And types do work
+that Clojure left to the reader.
+**Prerequisites:** The Clojure module. Recursion, `map`, `filter`, `comp` and data that never
+changes aren't puzzles anymore. Equations with patterns, one argument at a time, types and
+`foldr` are.
 **Vocabulary:** type signatures, pattern matching, guards, `where`, currying, partial
-application, `(.)`, `map`, `filter`, `foldr`, type variables, `Maybe`, typed holes.
+application, `(.)`, `zipWith`, `foldr`, type variables, `Maybe`, typed holes.
 
-1. **[T1] first-equations** — Fill two blanks in arithmetic functions. Run it before
-   changing anything: GHC reports the type each blank must have, and lists candidates.
-   Working from that message is a skill the whole module relies on.
-2. **[T1] guards-and-patterns** — Fill in the missing case of `clamp` and of a function
-   defined by pattern matching.
-3. **[T1] walk-a-list** — Fill in the recursive step of `countWhere`.
+1. **[T1] first-equations** — `area`, and `perimeter` as a single call of `area`. Run it
+   before changing anything: GHC reports the type each blank must have, and lists
+   candidates. Working from that message is a skill the whole module relies on.
+2. **[T1] guards-and-patterns** — Both conditions of `clamp`, and a `fizzBuzz` whose answers
+   are right and whose patterns are all `_`. GHC warns about each equation that can't be
+   reached.
+3. **[T1] walk-a-list** — `countWhere` is given. `climbs` counts the items that are larger
+   than the one before them. Its pattern takes two items, and dropping the second one is the
+   trap.
 4. **[T2] partial-application** — Write `between`, `applyTwice`, and a small pipeline
-   built with `(.)`. Every function takes one argument.
-5. **[T2] my-map-filter** — Write `map` and `filter`.
-6. **[T2] my-foldr** — Write `foldr`, then redo `countWhere`, `map` and `filter` with it.
-   *Uses 03, 05.*
+   built with `(.)`. Every function takes one argument, so `applyTwice applyTwice applyTwice`
+   makes sense (SICP 1.41).
+5. **[T2] my-map-filter** — `map` and `filter` as a quick port, and `zipWith` as the puzzle.
+6. **[T2] my-foldr** — Write `foldr`, then `map`, `filter` and `takeWhile` with it. Why isn't
+   it `reduce`? *Uses 05.*
 7. **[T2] one-possible-answer [payoff]** — Implement six functions given only their
    types, such as `(a -> b -> c) -> b -> a -> c`. Each type allows just one sensible
    definition. Lesson: a general type is a strong promise about behavior.
@@ -183,14 +197,17 @@ application, `(.)`, `map`, `filter`, `foldr`, type variables, `Maybe`, typed hol
 **SICP:** 2.1, 2.3
 **Big idea:** Describe exactly the values that make sense, and no others. Then the
 compiler checks that every function handles all of them.
-**Why it matters:** A struct with three booleans has eight states, and perhaps four make
-sense. The other four are bugs waiting for a caller. Here you can't build them.
+**Why it matters:** A struct with three booleans has eight states, and so does a Clojure map
+with three optional keys. Perhaps four of them make sense. The other four are bugs waiting
+for a caller. Here you can't build them.
 **Prerequisites:** Aspect 01.
 **Vocabulary:** `data`, constructors, records, exhaustive matching, `Either`, `newtype`,
 export lists, recursive types, `deriving`.
 
-1. **[T1] traffic-light** — Fill in the last case of `next` and `canGo`.
-2. **[T1] shapes** — Fill in `area` for a constructor that carries data.
+1. **[T1] traffic-light** — Fill in the last case of `next`, and write `previous` with it,
+   without listing any cases. That only works because there are exactly three lights.
+2. **[T1] shapes** — The simple shapes are given. Fill in `area` and `scale` for a `Group`,
+   a shape made of shapes.
 3. **[T1] new-constructor** — A constructor has been added to a type used by four
    functions. Follow the compiler's warnings to every place that needs a new case.
 4. **[T2] connection-states [payoff]** — `PROBLEM.md` shows a C struct with flags and
@@ -199,7 +216,8 @@ export lists, recursive types, `deriving`.
    result. *Uses 01/09.*
 6. **[T2] valid-ports-only** — A `newtype` whose constructor isn't exported, so every
    `Port` in the program is valid. A test proves that forging one doesn't compile.
-7. **[T2] search-tree** — `insert`, `member`, `toSortedList` for any ordered type.
+7. **[T2] search-tree** — The tree from Clojure's 04/08, now for any ordered type. New, and
+   the puzzle: `delete`.
 8. **[T3] expressions [core]** — The language's arithmetic and conditions: `evalExpr`,
    and `opposite`, which negates a condition. *Uses 01/10.*
 9. **[T3] statements [core]** — Assignment, `if`, `while` and `assert`: write `run`,
@@ -214,25 +232,28 @@ export lists, recursive types, `deriving`.
 **SICP:** 3.5, 4.2
 **Big idea:** Writing down a value and computing it are separate events. So you can
 define something infinite, and let whoever uses it decide how much of it exists.
-**Why it matters:** This is the biggest break from every language the student knows. It
-separates *what the possibilities are* from *how far we look*, which other languages mix
-into one loop.
+**Why it matters:** This is the biggest break from every language the student knows. In
+Clojure, some sequences were lazy. Here, everything is. That separates *what the
+possibilities are* from *how far we look*, which most loops mix.
 **Prerequisites:** Aspects 01, 02.
 **Vocabulary:** thunk, `undefined`, `iterate`, `takeWhile`, lazy arrays and maps,
 strictness, `foldl'`, bang patterns.
 
-1. **[T1] endless-lists** — Fill in definitions of the naturals and the powers of two.
-2. **[T1] fibs-from-fibs** — Complete a list defined in terms of itself.
-3. **[T1] what-gets-computed** — Fill in `myIf` and a short-circuit `allTrue`. Tests pass
-   `undefined` wherever a value shouldn't be needed.
+1. **[T1] endless-lists** — Fill in definitions of the naturals and the powers of two. First
+   the student sees that their own `myMap` from 01/05 works on an endless list.
+2. **[T1] fibs-from-fibs** — Complete two lists defined in terms of themselves.
+3. **[T1] what-gets-computed** — `myIf` is given: in Clojure, it had to be a macro. Fill in
+   `allTrue`, a `foldr` that can stop. Tests pass `undefined` wherever a value shouldn't be
+   needed.
 4. **[T2] hamming** — All numbers with no prime factor above 5, in order (SICP 3.56).
-5. **[T2] generate-then-stop** — Newton's method as an endless list of guesses, and a
-   separate `within` that decides when to stop. Reuse `within` for a second problem
-   without changing it (SICP 3.5.3).
+5. **[T2] generate-then-stop** — Newton's method, which was a loop in Clojure's 01/05, as an
+   endless list of guesses, and a separate `within` that decides when to stop. Reuse
+   `within` for a second problem without changing it (SICP 3.5.3).
 6. **[T2] edit-distance [payoff]** — Dynamic programming with no fill order: the array's
    cells refer to the array.
 7. **[T2] when-laziness-hurts** — An average that builds up a million unevaluated
-   additions. Find out why, and fix it with strictness. The honest exercise.
+   additions. The same loop with `recur` was fine in Clojure. Find out why, and fix it with
+   strictness. The honest exercise.
 8. **[T3] spreadsheet [payoff]** — Evaluate cells whose formulas read other cells, in any
    order. The core of the solution is one line.
 9. **[T3] tree-of-choices [core] [payoff]** — `Tree`, with `dfs`, `bfs`, `cutoff` and
@@ -249,20 +270,23 @@ strictness, `foldl'`, bang patterns.
 **Big idea:** A type class connects a type to its behavior, and the compiler works out
 which behavior you need, even from the type of the *result*.
 **Why it matters:** An object carries its methods, so there must be an object first. A
-type class doesn't need one. That lets one piece of code mean different things depending
-on the type you ask it for.
+Clojure protocol looks at its first argument, which is the same limit. A type class doesn't
+need one. That lets one piece of code mean different things depending on the type you ask it
+for.
 **Prerequisites:** Aspects 01–03.
 **Vocabulary:** `class`, `instance`, constraints, `Semigroup`, `Monoid`, `foldMap`,
 `Functor`, instances that need other instances.
 
-1. **[T1] first-instance** — Fill in an `Ord` instance and get sorting for free.
+1. **[T1] first-instance** — An `Ord` instance whose results are given. Fill in the
+   conditions, and get sorting for free.
 2. **[T1] combine-two** — Fill in `<>` for a type that tracks a minimum and maximum.
-3. **[T1] instances-from-instances** — Fill in an instance for lists of anything that
-   already has one.
+3. **[T1] instances-from-instances** — Fill in instances for pairs and lists. The pair's
+   conditions are missing, and GHC's error leads to them.
 4. **[T2] decode-what-you-ask-for [payoff]** — Decode bytes into whatever type the caller
    names, such as `(Bool, [Word16])`. The compiler assembles the decoder.
 5. **[T2] fold-the-tree** — Write `foldMap` for the tree from 03/09, and get length, sum,
-   search and maximum without writing them.
+   search and maximum without writing them. In Clojure's 03/07 to 03/09, each of those was a
+   function of its own.
 6. **[T2] map-the-tree** — Write `Functor` for `Tree`. Then work out why it would be a
    mistake for 02/07's search tree. *Uses 02/07, 03/09.*
 7. **[T2] many-answers-one-pass** — Combine several monoids to get count, sum and range
@@ -297,11 +321,12 @@ must all fail.
 1. **[T1] first-law** — Fill in the round-trip law for run-length encoding. *Uses 01/08.*
 2. **[T1] read-the-counterexample** — A law that is false. Use the shrunk counterexample
    to find the missing condition.
-3. **[T1] combining-laws** — Fill in associativity and identity for 04/02's type.
-4. **[T2] catch-the-bad-sort** — Write laws that accept a correct sort and reject five
+3. **[T1] combining-laws** — Fill in associativity and identity for 04/02's type. Then write
+   an operation that obeys both and is still the wrong one.
+4. **[T2] catch-the-bad-sort** — Write a law that accepts a correct sort and rejects eight
    broken ones. "The output is ordered" isn't enough.
-5. **[T2] check-any-monoid** — One reusable law checker for every `Monoid`.
-   *Uses 03.*
+5. **[T2] check-any-monoid** — One reusable law checker for every `Monoid`. Use it to find
+   three numbers that show that `Sum Double` breaks a law. *Uses 03.*
 6. **[T2] generate-valid-data** — A generator that only makes valid search trees, and a
    check that they aren't all tiny. *Uses 02/07.*
 7. **[T2] shrink-well** — Write `shrink` so that a known bug is reported with its
@@ -322,9 +347,9 @@ must all fail.
 **Big idea:** An action is an ordinary value that describes something to do. Failing,
 keeping state, trying alternatives, parsing and doing I/O all combine through the same
 small interface.
-**Why it matters:** Other languages build each of these in separately: exceptions,
-mutable variables, generators, `async`. Here they are libraries, and you'll write four of
-them.
+**Why it matters:** Most languages build each of these in: exceptions, mutable variables,
+generators, `async`. In Clojure, a macro could add one. Here they're ordinary functions, and
+you'll write four of them.
 **Prerequisites:** Aspects 01–05.
 **Vocabulary:** `IO`, `do`, `>>=`, `pure`, `Functor`, `Applicative`, `Monad`,
 `traverse`, `guard`, `Alternative`.
@@ -337,7 +362,8 @@ learn its name.
    list. Building the list prints nothing.
 2. **[T1] and-then** — Fill in `andThen` for `Maybe`, and flatten the staircase from
    01/09.
-3. **[T1] do-notation** — Rewrite 02/08's `evalExpr` with `do`. The nesting disappears.
+3. **[T1] do-notation** — Rewrite 02/08's `evalExpr` with `do`. The nesting disappears. It's a
+   shorthand, like `let` in Clojure's 08/08.
 4. **[T2] state-from-scratch** — Build `State` and use it to number a tree's leaves.
    *Uses 03/09.*
 5. **[T2] one-traverse** — Use `traverse` to validate, look up, number and print a list.
@@ -348,7 +374,9 @@ learn its name.
    Pythagorean triples with no upper limit: the list version never finishes, and the tree
    version with `bfs` does. *Uses 03/09, 06.*
 8. **[T3] parser-core [core]** — A `Parser` type, its instances, `many` and `<|>`.
-9. **[T3] parse-expressions [core]** — Precedence and left associativity. *Uses 08.*
+9. **[T3] parse-expressions [core]** — Precedence and left associativity. In Clojure's 07/05,
+   the student solved both on a finished list. Here the text comes one character at a time.
+   *Uses 08.*
 10. **[T3] parse-programs [core] [payoff]** — The whole language. The main test is a law:
     parsing any rendered random program gives it back. *Uses 09, 04/08, 05/09.*
 
@@ -410,7 +438,8 @@ steps*, which is where many vulnerabilities live.
 5. **[T2] typed-terms** — Merge 02/08's expressions and conditions into one type whose
    evaluator needs no error cases, because ill-typed terms can't be built.
 6. **[T2] wait-for-funds** — A transfer that *waits* for enough money, with no condition
-   variables. Doing I/O inside a transaction doesn't compile.
+   variables. `payAll` pays several people at once, or nobody yet. Doing I/O inside a
+   transaction doesn't compile. *Builds on Clojure's 06/06 and 06/08.*
 7. **[T2] whichever-comes-first [payoff]** — Combine two waiting transactions into one
    that takes whichever is ready, without editing either. *Uses 06.*
 8. **[T3] confirmed-findings [core]** — A `Finding` is a candidate until it's reproduced.
@@ -457,7 +486,9 @@ from a real run. My first guess was wrong.
 **Timeouts.** Every test needs one. A 10-second limit stops both tight loops and runaway
 recursion. ✔ Also set `GHCRTS=-K64m`: without it, one runaway recursion used 2.5 GB
 before it failed, and with it the same test fails in under a second. ✔ Don't use a heap
-limit (`-M`), because reaching it ends the whole run. ✔
+limit (`-M`), because reaching it ends the whole run. ✔ `TestKit` stops a test that has made
+4 GB of data. A student who collects an endless list in an accumulator, as in Clojure, would
+otherwise fill the memory in 10 seconds. ✔
 
 **Starters whose types are the puzzle.** A blank in a type signature is an error, so give
 a type that's too loose (`add :: Length a -> Length b -> Length c`) and ask for a better one.

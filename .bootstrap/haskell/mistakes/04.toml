@@ -2,15 +2,21 @@
 
 [[mistake]]
 exercise = "01"
-why = "always compares the major numbers"
-old = "| b /= y = compare b y"
-new = "| b /= y = compare a x"
+why = "asks only whether the major number is smaller"
+old = "| a /= x = compare a x"
+new = "| a < x = compare a x"
 
 [[mistake]]
 exercise = "01"
-why = "compares backwards"
-old = "| otherwise = compare c z"
-new = "| otherwise = compare z c"
+why = "asks only whether the minor number is smaller"
+old = "| b /= y = compare b y"
+new = "| b < y = compare b y"
+
+[[mistake]]
+exercise = "01"
+why = "lets the minor number count although the major ones differ"
+old = "| a /= x = compare a x"
+new = "| a /= x && b == y = compare a x"
 
 [[mistake]]
 exercise = "01"
@@ -47,6 +53,13 @@ exercise = "03"
 why = "counts bytes, not items"
 old = "fromIntegral (length items) : concatMap encode items"
 new = "fromIntegral (length (concatMap encode items)) : concatMap encode items"
+
+[[mistake]]
+exercise = "03"
+why = "forgets that the parts need instances too (GHC catches it, not the test)"
+old = "instance (Encode a, Encode b) => Encode (a, b)"
+new = "instance Encode (a, b)"
+compiles = false
 
 [[mistake]]
 exercise = "04"

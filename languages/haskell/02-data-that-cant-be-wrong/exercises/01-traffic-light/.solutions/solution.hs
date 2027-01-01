@@ -13,6 +13,13 @@ next Red = Green
 next Green = Yellow
 next Yellow = Red
 
+-- There are exactly three lights, so two steps forward are one step back. If someone adds
+-- a fourth, GHC warns about `next` and `canGo`, but not about this.
+
+-- | The light that comes before this one.
+previous :: Light -> Light
+previous = next . next
+
 -- | May a car drive through? Only on green.
 canGo :: Light -> Bool
 canGo Green = True

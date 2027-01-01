@@ -8,12 +8,14 @@ A type can refer to itself. That's all a tree needs: no null pointers and no nod
 data SearchTree a = Empty | Node (SearchTree a) a (SearchTree a)
 ```
 
-Functions over a recursive type nearly write themselves. There's one equation for each
-constructor, and a recursive call wherever the type refers to itself.
+You built this tree in Clojure (04/08) from maps, with `nil` for the empty one. Nothing
+checked what a node looked like, and `<` only took numbers. This one can hold anything that
+has an order.
 
 ## The problem
 
-Write four functions for a binary search tree without duplicates:
+Write five functions for a binary search tree without duplicates. You wrote the first three
+in Clojure.
 
 - `insert value tree` adds a value in the right place. If it's already there, the tree
   stays the same.
@@ -21,11 +23,10 @@ Write four functions for a binary search tree without duplicates:
   don't search both sides.
 - `toSortedList tree` gives every value in order.
 - `fromList list` builds a tree from a list.
+- `delete value tree` takes a value out. If it isn't there, the tree stays the same. When
+  the value has trees on both sides, what takes its place?
 
 You don't need to balance the tree.
-
-`insert` doesn't change its argument. It builds new nodes along one path and shares every
-other branch with the old tree, so it isn't as wasteful as it sounds.
 
 ## The interface
 
@@ -34,6 +35,7 @@ insert       :: Ord a => a -> SearchTree a -> SearchTree a
 member       :: Ord a => a -> SearchTree a -> Bool
 toSortedList :: SearchTree a -> [a]
 fromList     :: Ord a => [a] -> SearchTree a
+delete       :: Ord a => a -> SearchTree a -> SearchTree a
 ```
 
 `Ord a =>` means that `a` can be compared with `<` and `>`. `toSortedList` doesn't need
@@ -45,7 +47,6 @@ compiles. In aspect 05 you'll write a generator that only makes good ones.
 ## Hints
 
 - `insert new tree@(Node left x right)` names the whole tree *and* its parts.
-- `fromList` is a fold.
 
 ## Run the tests
 

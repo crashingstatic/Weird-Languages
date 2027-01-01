@@ -2,19 +2,20 @@
 
 ## What this teaches
 
-A definition is an equation. You can replace a call with its body, on paper, and always
-get the right answer. You'll write functions as sets of equations, replace loops with
-recursion and then with `foldr`, and use a function's type to work out what its code can
-be.
+A definition is an equation. You can replace a call with its body, on paper, and always get
+the right answer. You've written functions without loops and assignment before, in Clojure.
+What's new is the form: equations with patterns, functions that take one argument at a
+time, and types that say what a function's code can be.
 
 ## Why it matters
 
-You're used to reading code by running it in your head, one step at a time, keeping track
-of what each variable holds by now. Equations don't need that. You can read one line
-without knowing what ran before it, because nothing did.
+In C, you read code by running it in your head, one step at a time. Clojure made change
+rare and easy to see, but you still had to know what an atom held *by now*. In a Haskell
+function there's nothing to keep track of. You can read one line without knowing what ran
+before it, because nothing did.
 
-Types do more work here too. In exercise 07 you'll write six functions with no
-description at all, only their types.
+Clojure had no types. Here they do a lot of the work: in exercise 07 you'll write six
+functions with no description at all, only their types.
 
 ## SICP mapping
 
@@ -24,29 +25,31 @@ chapter 3. In Haskell it never stops working.
 
 ## Prerequisites
 
-None. This is the starting point.
+The Clojure module.
 
 ## Vocabulary introduced
 
 - **Type signature** (`::`): what a function takes and gives back
 - **Blank** (`_`), also called a typed hole: a gap that GHC describes for you
-- **Guard** (`|`) and **pattern**: choosing an equation by condition or by shape
-- `where`: names used only inside one definition
-- **Partial application**: giving a function some of its arguments
-- `.`: joining two functions
-- `map`, `filter`, `foldr`
+- **Guard** (`|`): like `cond`
+- **Pattern**: destructuring that can also fail to fit
+- `where`: like `let`, but written after the code that uses it
+- **Partial application**: giving a function some of its arguments. You don't need `partial`
+- `.`: `comp`
+- `zipWith`: `map` for two lists
+- `foldr`: looks like `reduce`, and isn't
 - **Type variable** (`a`, `b`): stands for any type
 - **Constraint** (`Eq a =>`): what a type variable must be able to do
 - `Maybe`, `case`: a value that might not be there, and how to check
 
 ## Exercises
 
-1. **First Equations:** fill two blanks, and learn to read GHC's messages
+1. **First Equations:** fill in the blanks, and learn to read GHC's messages
 2. **Guards and Patterns:** finish `clamp` and `fizzBuzz`
-3. **Walk a List:** count items without a loop
-4. **Partial Application:** `between`, `applyTwice` and a text pipeline
-5. **Your Own map and filter:** write both from scratch
-6. **The Pattern Behind the Pattern:** write `foldr`, then redo exercises 03 and 05 with it
+3. **Walk a List:** look two items ahead in a list
+4. **Partial Application:** `between`, a text pipeline, and a function applied to itself
+5. **Your Own map and filter:** write both as equations, and the one for two lists
+6. **The Pattern Behind the Pattern:** write `foldr`, and find out why it isn't `reduce`
 7. **One Possible Answer:** implement six functions from their types alone
 8. **Run-Length Encoding:** `encode` and `decode`, and a law that connects them
 9. **Maybe Instead of Null:** four functions that might have no answer
@@ -55,8 +58,8 @@ None. This is the starting point.
 ## When you're done
 
 You can read a Haskell type and say what the function could do. You can write a recursive
-function without thinking about a call stack, and you know when `foldr` already does the
-job. You've also written code that can't forget to check for a missing value.
+function without `recur` or an accumulator, and you know when `foldr` already does the job.
+You've also written code that can't forget to check for a missing value.
 
 Two pieces come back later. Aspect 06 flattens the nested `case` from exercise 09, and the
 store from exercise 10 is used in aspects 02, 04 and 07 and in the capstone.

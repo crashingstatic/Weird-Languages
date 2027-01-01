@@ -44,7 +44,7 @@ cutoff     :: Int -> Tree a -> Tree a
 unfoldTree :: (s -> Step s a) -> s -> Tree a
 ```
 
-`concatMap f list` applies a function that gives lists, and joins the results.
+`concatMap` is Clojure's `mapcat`.
 
 ## Run the tests
 

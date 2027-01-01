@@ -9,6 +9,9 @@ type Store v = [(Name, v)]
 -- `v` never gets a condition such as Eq or Show, so nothing here can depend on what the
 -- values are. That's what lets the capstone put formulas in the same store.
 
+-- Clojure's `lookup-var` needed `contains?`, because a variable can hold `nil` or `false`.
+-- `Nothing` can't be mixed up with a value: a variable that holds it gives `Just Nothing`.
+
 readVar :: Name -> Store v -> Maybe v
 readVar = lookup
 

@@ -3,8 +3,10 @@
 ## What you're learning
 
 This is the first piece of the capstone. A program needs somewhere to keep its variables,
-so you'll write a store of named values. You'll also see what "assignment" means when
-nothing can be changed.
+so you'll write a store of named values.
+
+Your Clojure evaluator (08/04) kept its variables in an atom, and `define-var!` changed it.
+Here there's no atom, and `writeVar` is more like `assoc`.
 
 ## The problem
 
@@ -13,9 +15,6 @@ A `Store v` holds values of type `v` under names.
 - `readVar name store` is the value of that variable, if it has one.
 - `writeVar name value store` is a store where that variable has the new value and every
   other variable is as it was.
-
-`writeVar` doesn't change anything. It gives you a new store, and the old one still has
-its old values.
 
 Writing to a name that already exists replaces its value. **A store never has two entries
 for one name.** Without that rule, a loop that counts to a million would leave a million

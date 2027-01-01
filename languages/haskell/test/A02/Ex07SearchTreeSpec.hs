@@ -21,6 +21,10 @@ main = exercise $ do
     filter (`member` numbers) ([-3 .. 0] ++ [101 .. 110]) `shouldBe` []
   it "it works for any type that has an order" $
     toSortedList (fromList [("b", 1), ("a", 2), ("a", 1)]) `shouldBe` [("a", 1), ("a", 2), ("b", 1 :: Int)]
+  it "delete takes out one value, and the rest stay in order" $
+    [n | n <- [1 .. 100], toSortedList (delete n numbers) /= filter (/= n) [1 .. 100]] `shouldBe` []
+  it "deleting a value that isn't there changes nothing" $ delete 0 numbers `shouldBe` numbers
+  it "you can delete until nothing is left" $ foldr delete numbers [1 .. 100] `shouldBe` Empty
   where
     scattered = [(n * 37) `mod` 101 | n <- [1 .. 100]] :: [Int]
     numbers = fromList scattered

@@ -9,9 +9,10 @@ and search trees that never end.
 
 ## Why it matters
 
-This is the biggest step away from every language you know. It separates *what the
-possibilities are* from *how far we look*. Other languages mix the two in one loop, because
-there, building the possibilities means computing all of them.
+This is the biggest step away from every language you know. In Clojure, some sequences were
+lazy. Here, everything is. That separates *what the possibilities are* from *how far we
+look*. Most loops mix the two, because building the possibilities would mean computing all
+of them.
 
 It isn't free. Work that hasn't been done yet takes memory, and exercise 07 shows a program
 where that goes wrong.
@@ -31,21 +32,22 @@ Aspects 01 and 02.
 - **Thunk**: a piece of work that hasn't been done yet
 - `undefined`: crashes if anything computes it
 - `iterate`, `takeWhile`, `zipWith`: making and combining endless lists
-- **List comprehension**: `[f x | x <- list]`
+- **List comprehension**: `[f x | x <- list]`, like `for`
 - `Integer`: a whole number with no size limit
 - `listArray`, `!`: arrays whose cells are computed when they're read
-- `Map`: an immutable dictionary
-- **Strictness**, `foldl'` and **bang patterns** (`!x`): computing something now
+- `Map`: like Clojure's maps, with one type for the keys and one for the values
+- **Strictness** and **bang patterns** (`!x`): computing something now
+- `foldl'`: what Clojure calls `reduce`
 
 ## Exercises
 
 1. **Endless Lists:** define lists that never end, and use part of them
 2. **A List Made from Itself:** Fibonacci numbers and running totals
-3. **What Gets Computed:** write your own `if`
+3. **What Gets Computed:** why you can write your own `if`
 4. **Hamming's Problem:** say what the numbers are, not how to find them
 5. **Generate, Then Stop:** one stopping rule for two unrelated problems
 6. **Edit Distance:** dynamic programming with no order to get wrong
-7. **When Laziness Hurts:** fix two functions that run out of memory
+7. **When Laziness Hurts:** fix two functions that pile up work
 8. **A Spreadsheet:** formulas that read each other, in any order
 9. **A Tree of Choices:** search a tree that never ends
 10. **Bisect:** find a number among billions by asking about whole ranges

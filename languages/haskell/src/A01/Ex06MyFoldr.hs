@@ -6,10 +6,6 @@ myFoldr = _
 
 -- Write the other three with `myFoldr`. None of them should call itself.
 
--- | How many items pass the test?
-countByFold :: (a -> Bool) -> [a] -> Int
-countByFold = _
-
 -- | Apply a function to every item.
 mapByFold :: (a -> b) -> [a] -> [b]
 mapByFold = _
@@ -17,3 +13,7 @@ mapByFold = _
 -- | Keep the items that pass the test.
 filterByFold :: (a -> Bool) -> [a] -> [a]
 filterByFold = _
+
+-- | Keep the items up to the first one that fails the test.
+takeWhileByFold :: (a -> Bool) -> [a] -> [a]
+takeWhileByFold = _

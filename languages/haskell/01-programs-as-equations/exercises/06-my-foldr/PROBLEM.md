@@ -2,24 +2,29 @@
 
 ## What you're learning
 
-You've now written the same function three times. `countWhere`, `myMap` and `myFilter`
-walk a list the same way and differ only in how they add one item to the answer.
-`foldr` is the part they share.
+`foldr` looks like the `reduce` that you wrote in Clojure (02/06). It takes a function, a
+value and a list, and boils the list down to one result. But it isn't the same function:
 
-Think of it as replacing the two pieces every list is made of:
+```
+(reduce - 0 [10 3 2])      gives -15
+foldr (-) 0 [10, 3, 2]     gives 9
+```
+
+Every list is made of two pieces, `:` and `[]`. `foldr` replaces them:
 
 ```haskell
 1 : (2 : (3 : []))        -- the list [1, 2, 3]
 f 1 (f 2 (f 3 end))       -- foldr f end [1, 2, 3]
 ```
 
-`:` becomes `f`, and `[]` becomes `end`. With `(+)` and `0`, that's a sum.
+`:` becomes `f`, and `[]` becomes `end`.
 
 ## The problem
 
 1. Write `myFoldr`.
-2. Rewrite `countWhere`, `map` and `filter` with it, as `countByFold`, `mapByFold` and
-   `filterByFold`. None of these three should call itself.
+2. Write `map`, `filter` and `takeWhile` with it, as `mapByFold`, `filterByFold` and
+   `takeWhileByFold`. None of them should call itself. `takeWhile even [2, 4, 5, 6]` is
+   `[2, 4]`: it keeps the items up to the first one that fails.
 
 The function you give to `myFoldr` takes one item and **the finished answer for the rest
 of the list**. It never sees the list.
@@ -27,23 +32,22 @@ of the list**. It never sees the list.
 ## The interface
 
 ```haskell
-myFoldr      :: (a -> b -> b) -> b -> [a] -> b
-countByFold  :: (a -> Bool) -> [a] -> Int
-mapByFold    :: (a -> b) -> [a] -> [b]
-filterByFold :: (a -> Bool) -> [a] -> [a]
+myFoldr         :: (a -> b -> b) -> b -> [a] -> b
+mapByFold       :: (a -> b) -> [a] -> [b]
+filterByFold    :: (a -> Bool) -> [a] -> [a]
+takeWhileByFold :: (a -> Bool) -> [a] -> [a]
 ```
 
 The type of `myFoldr` is worth reading slowly. `a` is an item and `b` is an answer.
 
 ## Constraints
 
-- Don't use `foldr`, `foldl`, `map` or `filter`.
-- `countByFold`, `mapByFold` and `filterByFold` use `myFoldr` and don't call themselves.
+- Don't use `foldr`, `foldl`, `map`, `filter`, `takeWhile` or `span`.
 
 ## Hints
 
-- You can write a small function where you need it: `\x rest -> f x : rest`. The `\`
-  stands for lambda. You can also name it under `where`.
+- `\x y -> 10 * x + y` is Clojure's `(fn [x y] (+ (* 10 x) y))`. You can also name a
+  function under `where`.
 - If the numbers come out grouped the wrong way, compare your code with the picture
   above. `f 1` is on the outside.
 

@@ -33,6 +33,9 @@ instance (Decode a, Decode b) => Decode (a, b) where
       Nothing -> Nothing
       Just (b, rest') -> Just ((a, b), rest')
 
+-- There's no check for a list that claims too many items. Reading an item that isn't there
+-- already gives Nothing.
+
 -- | One byte for the number of items, then the items.
 instance Decode a => Decode [a] where
   decode [] = Nothing

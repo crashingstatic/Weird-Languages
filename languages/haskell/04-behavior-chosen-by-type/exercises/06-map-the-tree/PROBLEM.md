@@ -10,7 +10,9 @@ fmap :: Functor f => (a -> b) -> f a -> f b
 ```
 
 Here `f` isn't a type but something that *makes* one: a list of, a `Maybe`, a `Tree`. So one
-function can work with every kind of container. Few other languages can say that in a type.
+function works with every kind of container, and gives back the same kind. Clojure's `map`
+takes any collection too, but always gives back a sequence. Map over a set, and the set is
+gone.
 
 A `Functor` makes a promise that GHC can't check: `fmap` changes the values and nothing
 else. The shape stays as it was.
@@ -36,7 +38,6 @@ mapSearchTree :: Ord b => (a -> b) -> SearchTree a -> SearchTree b
 
 ## Hints
 
-- `mapSearchTree` can go through a list. `fromList` and `toSortedList` are imported.
 - You'll often see `fmap f x` written as `f <$> x`. It's the same function.
 
 ## Run the tests

@@ -5,9 +5,10 @@ import TestKit
 
 main :: IO ()
 main = exercise $ do
-  it "an empty list has nothing to count" $ countWhere even [] `shouldBe` 0
-  it "counts even numbers" $ countWhere even [1 .. 10] `shouldBe` 5
-  it "keeps going after an item that doesn't pass" $ countWhere even [1, 1, 2] `shouldBe` 1
-  it "keeps going after an item that passes" $ countWhere even [2, 1, 2, 2] `shouldBe` 3
-  it "works on text" $ countWhere (== 's') "mississippi" `shouldBe` 4
-  it "handles 100,000 items" $ countWhere (> 0) [1 .. 100_000] `shouldBe` 100_000
+  it "countWhere counts even numbers" $ countWhere even [1 .. 10] `shouldBe` 5
+  it "countWhere works on text" $ countWhere (== 's') "mississippi" `shouldBe` 4
+  it "climbs up and down" $ climbs [3, 1, 4, 5] `shouldBe` 2
+  it "climbs all the way" $ climbs [1, 2, 3] `shouldBe` 2
+  it "an equal neighbor isn't a climb" $ climbs [2, 2, 2] `shouldBe` 0
+  it "nothing to compare with" $ map climbs [[], [7]] `shouldBe` [0, 0]
+  it "handles 100,000 items" $ climbs [1 .. 100_000] `shouldBe` 99_999

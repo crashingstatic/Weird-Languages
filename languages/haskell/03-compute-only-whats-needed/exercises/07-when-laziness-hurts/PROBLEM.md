@@ -8,30 +8,26 @@ grows until it's the whole problem.
 
 ## The problem
 
-`average` looks like the loop you'd write in C, with a running total and a count. It's
-correct. But follow it by hand:
+`average` is a loop with accumulators, the kind that you wrote with `recur` in Clojure.
+There it ran in constant space. This one gives the right answer too, but follow it by hand:
 
 ```haskell
 average [5, 7, 9]
 = go 0 0 [5, 7, 9]
 = go (0 + 5) (0 + 1) [7, 9]
-= go ((0 + 5) + 7) ((0 + 1) + 1) [9]
-= go (((0 + 5) + 7) + 9) (((0 + 1) + 1) + 1) []
 ```
 
-Nobody has looked at the total, so nobody has added anything up. After a million numbers,
-there's a chain of a million additions in memory. When the division at the end finally needs
-the answer, working through that chain takes a million levels of stack. When we measured 2
-million numbers, this version used about 580 MB more than the fixed one, and then failed.
+Write the next two lines. What is `go` holding after a million numbers, and what happens
+when the division at the end needs it? When we measured 2 million numbers, this version
+used about 580 MB more than the fixed one, and then failed.
 
-An unevaluated piece of work like `(0 + 5) + 7` is called a **thunk**.
+An unevaluated piece of work like `0 + 5` is called a **thunk**.
 
 Fix it with a **bang pattern**. In `go !total ...`, the `!` means "compute this before going
 on".
 
-Then fix `tally`. It already uses `foldl'`, which is the standard library's strict left
-fold: it computes the accumulator at every step. And it still piles up work. Why isn't
-`foldl'` enough here?
+Then fix `tally`. It already uses `foldl'`, which is Clojure's `reduce`: it computes the
+accumulator at every step. And it still piles up work. Why isn't that enough here?
 
 ## The interface
 
@@ -44,11 +40,7 @@ The answers don't change, only the memory they need.
 
 ## Hints
 
-- "Computing" a value only goes as far as its outermost constructor. How much work is it to
-  find out that `(yes + 1, no)` is a pair?
-- A bang can go inside a pattern, on each part you want computed.
-- When should you worry about this? When you keep a running result over a long list, use
-  `foldl'` or bangs. Elsewhere, wait until you have a problem.
+- Search for: weak head normal form.
 
 ## Run the tests
 

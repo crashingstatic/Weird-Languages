@@ -16,4 +16,4 @@ instance Monoid Spread where
 
 -- | The spread of a whole list.
 spreadOf :: [Int] -> Spread
-spreadOf numbers = mconcat (map (\n -> Spread n n) numbers)
+spreadOf numbers = mconcat (map _ numbers)

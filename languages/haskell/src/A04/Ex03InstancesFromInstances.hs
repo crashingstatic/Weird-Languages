@@ -18,7 +18,7 @@ instance Encode Bool where
   encode False = [0]
 
 -- | The first part, then the second.
-instance (Encode a, Encode b) => Encode (a, b) where
+instance Encode (a, b) where
   encode (a, b) = _
 
 -- | One byte for the number of items, then the items.

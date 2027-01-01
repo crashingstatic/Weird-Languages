@@ -29,14 +29,7 @@ for (int i = 1; i <= m; i++)
 Swap the two inner loops, or run one backwards, and find out which orders still work. In
 your version there will be nothing to swap.
 
-Let cell `(i, j)` be the distance between the first `i` characters of `a` and the first `j`
-of `b`. Then:
-
-- If `j` is 0 the answer is `i`, and if `i` is 0 it's `j`.
-- If character `i` of `a` equals character `j` of `b`, it's the same as cell
-  `(i - 1, j - 1)`.
-- Otherwise it's 1 more than the smallest of `(i - 1, j)`, `(i, j - 1)` and
-  `(i - 1, j - 1)`.
+`d[i][j]` is the distance between the first `i` characters of `a` and the first `j` of `b`.
 
 ## The interface
 
@@ -44,30 +37,26 @@ of `b`. Then:
 distance :: String -> String -> Int
 ```
 
-## An example to work from
-
-This counts the shortest routes across a grid. The array's cells read the array:
+## Arrays
 
 ```haskell
-routes :: Int -> Int -> Integer
-routes rows columns = table ! (rows, columns)
-  where
-    table = listArray ((0, 0), (rows, columns)) [cell r c | r <- [0 .. rows], c <- [0 .. columns]]
-    cell 0 _ = 1
-    cell _ 0 = 1
-    cell r c = table ! (r - 1, c) + table ! (r, c - 1)
+squares = listArray (0, 9) [n * n | n <- [0 .. 9]]
+squares ! 3                                            -- 9
 ```
 
-`listArray (first, last) items` makes an array, and `array ! index` reads it.
-`[cell r c | r <- [0 .. rows], c <- [0 .. columns]]` is a list comprehension: `cell r c`
-for each `r`, and for each `c` within it.
+`listArray (first, last) items` makes an array from a list. The list here is Clojure's
+`(for [n (range 10)] (* n n))`.
+
+An index can be a pair. `listArray ((0, 0), (2, 3)) items` has 3 rows of 4, and
+`[f r c | r <- [0 .. 2], c <- [0 .. 3]]` has its items in the right order.
+
+In exercise 02, a list was made from itself.
 
 ## Hints
 
 - `text !! i` walks the list from the start each time. Put the characters in arrays too.
-- If the long test runs out of time, look for a place where `cell` calls `cell` instead of
-  reading `table`. Then the work isn't shared.
-- `minimum` gives the smallest item of a list.
+- If the long test runs out of time, the same cells are computed again and again. In
+  Clojure you'd have used `memoize`. What remembers its cells here?
 
 ## Run the tests
 

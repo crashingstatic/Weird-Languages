@@ -13,6 +13,10 @@ between = _
 applyTwice :: (a -> a) -> a -> a
 applyTwice = _
 
+-- | Apply a function sixteen times.
+sixteenTimes :: (a -> a) -> a -> a
+sixteenTimes = _
+
 -- | How many of these ages are from 18 to 65?
 workingAge :: [Int] -> Int
 workingAge = _

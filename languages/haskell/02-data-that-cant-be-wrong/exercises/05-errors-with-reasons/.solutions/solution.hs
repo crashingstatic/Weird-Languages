@@ -17,6 +17,9 @@ data Problem
 -- The errors are part of the type, so a caller can see what might go wrong and handle
 -- each one. An exception would do the same job, but nothing in the signature would say so.
 
+-- `n` is compared with `low`, which is an `Int`. That's how `readMaybe` knows what to read:
+-- GHC chooses by the type of the result. Aspect 04 is about that.
+
 -- | Look up a setting that must be a whole number from `low` to `high`.
 numberFrom :: Int -> Int -> String -> Settings -> Either Problem Int
 numberFrom low high name settings = case lookup name settings of

@@ -3,8 +3,11 @@
 ## What you're learning
 
 Your language gets assignment, `if`, `while` and `assert`. Those are all about change, and
-you'll write them in a language that has none. The trick is to notice that "running" is a
-function: it takes a store and gives back another store, or a fault.
+you'll write them in a language that has none.
+
+In Clojure, `run-machine` (03/10) took a state and a list of commands, and gave the final
+state. This is the same idea, with two complications: a command can contain other commands,
+and it can fail.
 
 ## The problem
 
@@ -21,7 +24,7 @@ A fault stops everything, wherever it happens. Reading a variable that has no va
 fault too, as in the last exercise.
 
 A program such as `while (0 == 0) {}` never ends, and then `run` doesn't either. That's
-fine for now. Aspect 03 gives you a way to deal with it.
+fine for now. Aspect 07 comes back to it.
 
 Here is what this program looks like as data:
 

@@ -2,8 +2,9 @@
 
 ## What you're learning
 
-In aspect 01, `foldr` captured what all functions over a list have in common. `foldMap` does
-the same for any structure that holds values:
+In Clojure you went through the same kind of tree three times, with `tree-sum`,
+`count-occurrences` and `my-flatten` (03/07 to 03/09). Each one only combined the values
+differently. `foldMap` is the walk, written once:
 
 ```haskell
 foldMap :: Monoid m => (a -> m) -> Tree a -> m

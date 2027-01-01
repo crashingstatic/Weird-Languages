@@ -32,3 +32,19 @@ toSortedList (Node left x right) = toSortedList left ++ [x] ++ toSortedList righ
 
 fromList :: Ord a => [a] -> SearchTree a
 fromList = foldr insert Empty
+
+-- | Take a value out. A value that isn't there changes nothing.
+delete :: Ord a => a -> SearchTree a -> SearchTree a
+delete _ Empty = Empty
+delete old (Node left x right)
+  | old < x = Node (delete old left) x right
+  | old > x = Node left x (delete old right)
+  | otherwise = join left right
+
+-- Everything in the first tree is smaller than everything in the second. So `join` never
+-- compares anything, and its type says so: there's no `Ord`.
+
+-- | One tree from two, if the values in the first are all smaller.
+join :: SearchTree a -> SearchTree a -> SearchTree a
+join Empty right = right
+join (Node left x middle) right = Node left x (join middle right)

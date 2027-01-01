@@ -5,8 +5,9 @@
 `show` prints a program as constructors, and nobody wants to read that. You'll write a
 second way to turn values into text, as a class of your own with six instances.
 
-The interesting part is parentheses. Printing them everywhere is easy. Printing only the
-ones that are needed means knowing how each expression will be read.
+The interesting part is parentheses. In Clojure's 05/07, `stringify` printed them
+everywhere, and that was easy. Printing only the ones that are needed means knowing how each
+expression will be read.
 
 ## The problem
 

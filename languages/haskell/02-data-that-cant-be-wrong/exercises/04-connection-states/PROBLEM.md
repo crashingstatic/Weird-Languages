@@ -22,20 +22,13 @@ struct connection {
 The comments are rules that every function has to follow. What does it mean if `connected`
 is false and `session_id` is set? Perhaps someone forgot to clear it, and the next
 function that only checks `session_id` will use a dead session. The struct allows that, so
-sooner or later someone will write it.
+sooner or later someone will write it. A Clojure map such as
+`{:connected false :session "s-42"}` allows it too.
 
-Only four situations make sense:
+Only four situations make sense: connecting, open, failed and closed.
 
-| State | What you know in that state |
-|-------|-----------------------------|
-| `Connecting` | which try this is, starting from 1 |
-| `Open` | the session ID |
-| `Failed` | the reason |
-| `Closed` | nothing |
-
-First, change `data Connection` so that each constructor carries what its row says. Use
-`Int` for the try, and `String` for the session ID and the reason. Then write the five
-functions:
+First, change `data Connection` so that each constructor carries the data that makes sense
+in that state, and nothing more. Then write the five functions:
 
 - `start` is a new connection, on try 1.
 - `accepted sessionId` opens a connection that is connecting.
@@ -62,10 +55,8 @@ session  :: Connection -> Maybe String
 
 ## Hints
 
-- Change the type first. Until you do, no test can run, because `Open "s-42"` isn't valid
-  yet. GHC's errors point at the lines of the test that need your change.
-- `accepted _ other = other` is a good last equation. You really do mean "every other
-  state" here.
+- Change the type first. Until you do, no test can run, because the tests use your new
+  constructors. GHC's errors point at the lines that need your change.
 
 ## Run the tests
 

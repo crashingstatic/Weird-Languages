@@ -15,3 +15,8 @@ main = exercise $ do
   it "myFilter keeps going after an item that fails" $ myFilter isUpper "aBcDe" `shouldBe` "BD"
   it "myFilter when nothing passes" $ myFilter (> 9) [1, 2, 3] `shouldBe` ([] :: [Int])
   it "myFilter keeps repeated items" $ myFilter odd [3, 3, 4, 3] `shouldBe` [3, 3, 3 :: Int]
+  it "myZipWith on lists of the same length" $ myZipWith (-) [10, 20] [1, 2] `shouldBe` [9, 18 :: Int]
+  it "myZipWith when the first list is longer" $ myZipWith (+) [1, 2, 3] [10] `shouldBe` [11 :: Int]
+  it "myZipWith when the second list is longer" $ myZipWith (+) [1] [10, 20, 30] `shouldBe` [11 :: Int]
+  it "myZipWith can take and give different types" $
+    myZipWith replicate [2, 1, 3 :: Int] "abc" `shouldBe` ["aa", "b", "ccc"]

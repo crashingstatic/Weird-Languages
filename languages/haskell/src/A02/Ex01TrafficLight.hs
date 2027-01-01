@@ -10,8 +10,12 @@ next Red = Green
 next Green = Yellow
 next Yellow = _
 
+-- | The light that comes before this one.
+previous :: Light -> Light
+previous = _
+
 -- | May a car drive through? Only on green.
 canGo :: Light -> Bool
 canGo Green = True
-canGo Yellow = _
-canGo Red = _
+canGo Yellow = False
+canGo Red = False

@@ -1,7 +1,7 @@
 # Haskell Syllabus
 
-8 aspects, 80 exercises and a capstone. Do them in order, because later aspects import
-code you wrote in earlier ones.
+8 aspects, 80 exercises and a capstone. Do them in order, after the Clojure module. Later
+aspects import code you wrote in earlier ones.
 
 **Time estimate:** 50–80 hours in total, the same as the Clojure module. That's a guess
 until someone has worked through this one.
@@ -32,10 +32,11 @@ reference version, so an old bug never blocks you.
 **SICP:** 1.1–1.3
 
 A definition is an equation, so you can replace a call with its body and always get the
-right answer. You'll write functions as equations, replace loops with recursion and then
-with `foldr`, and work out what code must do from its type alone.
+right answer. You've written recursive functions, `map` and `filter` in Clojure. Here you'll
+write them as equations with patterns, see why `foldr` isn't `reduce`, and work out what
+code must do from its type alone.
 
-**Prerequisites:** None.
+**Prerequisites:** The Clojure module.
 
 ---
 
@@ -56,8 +57,8 @@ states can't be written, and start the small language that runs through the modu
 **SICP:** 3.5, 4.2
 
 Writing down a value and computing it are separate events. So you can define something
-endless, and let whoever uses it decide how much of it exists. You'll also fix a program
-that this makes slower.
+endless, and let whoever uses it decide how much of it exists. In Clojure, some sequences
+were lazy. Here, everything is. You'll also fix a program that this makes slower.
 
 **Prerequisites:** Aspects 01–02.
 
@@ -68,8 +69,9 @@ that this makes slower.
 **SICP:** 2.4–2.5
 
 A type class connects a type to its behavior, and the compiler picks the behavior, even
-from the type of the *result*. You'll write one evaluator that gives a number, a range of
-possible numbers or a formula, depending on what you ask for.
+from the type of the *result*. A Clojure protocol can't do that. You'll write one evaluator
+that gives a number, a range of possible numbers or a formula, depending on what you ask
+for.
 
 **Prerequisites:** Aspects 01–03.
 

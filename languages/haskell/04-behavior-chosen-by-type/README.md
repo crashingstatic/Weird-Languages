@@ -9,9 +9,10 @@ evaluator that gives a number, a range or a formula.
 
 ## Why it matters
 
-An object carries its methods, so there must be an object first. A type class doesn't need
-one. That lets a function decide what to do from the type its caller wants, and lets one
-piece of code mean different things.
+An object carries its methods, so there must be an object first. A Clojure protocol has the
+same limit, because it looks at its first argument. A type class doesn't need one. That
+lets a function decide what to do from the type its caller wants, and lets one piece of
+code mean different things.
 
 Exercises 09 and 10 are the center of the module. You write an evaluator once. On numbers it
 runs a program, on ranges it says what could happen, and on formulas it becomes the first
@@ -20,9 +21,9 @@ half of a bug finder.
 ## SICP mapping
 
 Chapters 2.4 and 2.5: multiple representations and generic operations. SICP builds a table
-from operations and types to code, and looks things up while the program runs. Here the
-compiler keeps the table, and a missing entry is a compile error. Interval arithmetic, from
-SICP 2.1.4, returns in exercise 09.
+from operations and types to code, and looks things up while the program runs, as you did in
+Clojure's 05/09 and 05/10. Here the compiler keeps the table, and a missing entry is a
+compile error. Interval arithmetic, from SICP 2.1.4, returns in exercise 09.
 
 ## Prerequisites
 
@@ -43,7 +44,7 @@ Aspects 01 to 03.
 ## Exercises
 
 1. **Your First Instance:** compare versions, and get sorting for free
-2. **Combine Two:** track a minimum and maximum
+2. **Combine Two:** track a minimum and maximum, starting from nothing
 3. **Instances from Instances:** turn nested data into bytes
 4. **Decode What You Ask For:** the type you want picks the decoder
 5. **Fold the Tree:** one function that gives you fifteen

@@ -43,7 +43,8 @@ values :: Sheet -> Map Cell Int
 whatIf :: Cell -> Int -> Sheet -> Cell -> Int
 ```
 
-A `Map` is an immutable dictionary. These functions may be useful:
+A `Map` is Clojure's map, with one type for all keys and one for all values. These
+functions may be useful:
 
 ```haskell
 Map.map             :: (a -> b) -> Map k a -> Map k b

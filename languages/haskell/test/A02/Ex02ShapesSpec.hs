@@ -5,10 +5,14 @@ import TestKit
 
 main :: IO ()
 main = exercise $ do
-  it "area of a circle" $ area (Circle 1) `shouldBe` pi
-  it "area of a 3 by 4 rectangle" $ area (Rectangle 3 4) `shouldBe` 12
-  it "area of a 3-4-5 triangle" $ area (Triangle 3 4 5) `shouldBe` 6
-  it "area of a 6-8-10 triangle" $ area (Triangle 6 8 10) `shouldBe` 24
-  it "scaling a rectangle changes both sides" $ scale 2 (Rectangle 3 4) `shouldBe` Rectangle 6 8
-  it "a shape scaled by 2 has 4 times the area" $
-    map (area . scale 2) [Rectangle 3 4, Triangle 3 4 5] `shouldBe` [48, 24]
+  it "area of the simple shapes" $
+    map area [Circle 1, Rectangle 3 4, Triangle 3 4 5] `shouldBe` [pi, 12, 6]
+  it "area of a group" $ area (Group [Rectangle 3 4, Triangle 3 4 5]) `shouldBe` 18
+  it "area of a group in a group" $ area nested `shouldBe` 19
+  it "area of an empty group" $ area (Group []) `shouldBe` 0
+  it "scaling a group scales what's in it" $
+    scale 2 (Group [Rectangle 3 4, Circle 1]) `shouldBe` Group [Rectangle 6 8, Circle 2]
+  it "scaling a group in a group" $
+    scale 2 nested `shouldBe` Group [Rectangle 6 8, Group [Triangle 6 8 10, Rectangle 2 2]]
+  where
+    nested = Group [Rectangle 3 4, Group [Triangle 3 4 5, Rectangle 1 1]]

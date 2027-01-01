@@ -29,9 +29,6 @@ out a thousand numbers.
   test is unsure, look at each half. If it's unsure about a single number, that number
   doesn't count.
 
-You already have the parts: `unfoldTree` describes the search, `dfs` goes through it, and
-`safeHead` from exercise 01/09 takes the first answer.
-
 Take care with `halves`. The well-known way to find the middle, `(lo + hi) / 2`, overflows
 when both numbers are large. That bug sat in Java's own binary search for nine years. Here
 the ends of an interval won't be negative, so you can avoid it.

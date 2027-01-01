@@ -1,9 +1,9 @@
 # Haskell Module
 
-This module teaches type-driven design, purity and lazy evaluation through Haskell. In
-the languages you use now, a function's type tells you what goes in and what comes out.
-In Haskell it also tells you whether the function can touch the outside world. That one
-rule changes how you design, test and debug.
+This module teaches type-driven design, purity and lazy evaluation through Haskell. In C, a
+function's type tells you what goes in and what comes out. In Clojure there wasn't one. In
+Haskell it also tells you whether the function can touch the outside world. That one rule
+changes how you design, test and debug.
 
 One small programming language runs through the whole module. Most aspects end by adding a
 piece to it, and later aspects import the piece you wrote. In the capstone, the pieces
@@ -11,13 +11,25 @@ become a tool that reads a program and works out which inputs will crash it.
 
 ## Prerequisites
 
-- An undergraduate CS degree or equivalent systems knowledge.
-- About three years of professional experience in C-family languages.
-- Comfort with closures, recursion, hash tables and unit tests.
+- The Clojure module, with its capstone. You don't need any Haskell. The exercises build on
+  what you wrote there, and name it by number: "Clojure's 02/04" is exercise 04 of its
+  aspect 02.
 - [Docker](https://www.docker.com/products/docker-desktop/) and a text editor. You can also
   install Haskell yourself, without Docker.
 
-You don't need any Haskell, and you don't need to have done the Clojure module.
+## Coming from Clojure
+
+Recursion, `map`, `filter` and data that never changes all work as you know them. These look
+familiar, and aren't:
+
+| In Clojure | In Haskell |
+|------------|------------|
+| `(f x)` is a call. | `f x` is a call. Parentheses only group. |
+| A call with too few arguments is an error. | It gives you a function (01/04). |
+| `=` compares. | `=` defines, and `==` compares. |
+| A list can hold a number and a text. | The items of a list all have the same type. |
+| `reduce` | It's called `foldl'`. `foldr` is something else (01/06). |
+| `nil` | There isn't one (01/09). |
 
 ## Setting up
 
@@ -100,7 +112,8 @@ anything yet. If it says something else:
 Use `--use-solutions` when an exercise builds on an earlier one of yours that isn't
 working yet. You'll need it from aspect 02 on, if at all.
 
-Each test stops after 10 seconds, so an endless loop can't hang your terminal.
+Each test stops after 10 seconds, or when it has made 4 GB of data. So an endless loop
+can't hang your terminal.
 
 ### Trying things out
 
@@ -183,8 +196,12 @@ stuck. The dot is a nudge, not a lock.
 
 ## Where to go next
 
-Look at these *after* the capstone. The course leaves them out on purpose, because you
-don't need them to think in Haskell.
+The next module is Prolog. Both languages are declarative: in Haskell you say what a value is,
+and in Prolog you say what's true. Some of your exercises from here come back there, and can
+then be asked backward.
+
+If you'd like to stay with Haskell for a while, look at these *after* the capstone. The course
+leaves them out on purpose, because you don't need them to think in Haskell.
 
 - **Lenses** (`lens`, `optics`): reading and updating deeply nested data.
 - **Free monads and effect systems** (`effectful`, `polysemy`): other answers to the

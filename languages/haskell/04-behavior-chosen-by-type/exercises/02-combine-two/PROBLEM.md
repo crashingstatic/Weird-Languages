@@ -8,16 +8,17 @@ merging. Haskell has two classes for that.
 - `Semigroup` has `<>`, which combines two values into one.
 - `Monoid` adds `mempty`, a value that changes nothing when you combine it with another.
 
-The names come from algebra, and the idea is small. In return for it, you get every function
-that works on "things that can be combined", such as `mconcat`, which combines a whole list.
+You know the idea from Clojure. `(+)` is 0 and `(*)` is 1, and that's what `reduce` gives
+you for an empty list (02/06). In Haskell it's part of the type. In return, you get every
+function that works on "things that can be combined", such as `mconcat`, which combines a
+whole list.
 
 ## The problem
 
 A `Spread` remembers the smallest and largest number seen so far. Fill in the blanks, so
 that two spreads combine into the spread of all their numbers.
 
-`NoNumbers` is there for the empty list. Without it, `mempty` would have to be a real
-spread, and any number you choose would show up in someone's answer.
+What would go wrong without `NoNumbers`?
 
 ## The interface
 
@@ -28,10 +29,6 @@ spreadOf :: [Int] -> Spread
 ```
 
 `low'` is an ordinary name. Haskell allows `'` in names, and it's read "low prime".
-
-## Hints
-
-- `min` and `max` each take two arguments.
 
 ## Run the tests
 

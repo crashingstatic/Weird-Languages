@@ -22,7 +22,8 @@ number from the program into a value, and `combine` does arithmetic.
 2. Write `instance Domain Interval`, using the type from exercise 03/10. A number is a range
    that holds only itself. Combining two ranges gives the smallest range that holds every
    result you could get by picking one number from each. Ranges can hold negative numbers.
-   Think about `-` and `*` with an example on paper before you write them.
+   You've done addition and multiplication of ranges in Clojure (04/09). Subtraction is new.
+   Try an example on paper first.
 3. Write `evalIn`. Start from your `evalExpr` in exercise 02/08, and compare the types:
 
    ```haskell

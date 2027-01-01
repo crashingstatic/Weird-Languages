@@ -14,10 +14,9 @@ one more instance.
 
 ## The problem
 
-1. Write `instance Domain Expr`. Combining two formulas makes a larger formula. Use
-   `simplify` from exercise 02/10 to keep it small.
-2. Write `unknowns names`, a store in which each name stands for itself: reading `"a"` gives
-   the formula `Var "a"`.
+1. Write `instance Domain Expr`. Combining two formulas gives a formula, and it should never
+   be larger than it has to be.
+2. Write `unknowns names`, a store in which each name stands for itself.
 3. Write `assignAll assignments store`. It runs a list of assignments in order, in any
    `Domain`, and gives the final store or the first fault.
 

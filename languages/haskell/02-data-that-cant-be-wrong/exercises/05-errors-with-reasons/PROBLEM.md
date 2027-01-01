@@ -32,6 +32,9 @@ both are wrong, it reports the port.
 
 Once you have a `Config`, no other code needs to check these numbers again.
 
+The starter imports `readMaybe`. Nothing that you pass to it says that you want an `Int`.
+How does it know?
+
 ## The interface
 
 ```haskell
@@ -41,9 +44,8 @@ readConfig :: Settings -> Either Problem Config
 
 ## Hints
 
-- `lookup name settings` finds a name in a list of pairs. It gives a `Maybe`.
-- `readMaybe "7"` is `Just 7`, and `readMaybe "7x"` is `Nothing`. It works out from the
-  way you use the result that you want an `Int`.
+- Search [Hoogle](https://hoogle.haskell.org) for `readMaybe`, and for
+  `Eq a => a -> [(a, b)] -> Maybe b`.
 - A `case` can have guards: `Just n | n < low -> ...`.
 - Passing a `Left` along by hand is repetitive. Aspect 06 fixes that.
 

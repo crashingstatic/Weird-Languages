@@ -7,47 +7,42 @@ Every Haskell function takes one argument. `Int -> Int -> Int -> Bool` really me
 the rest.
 
 So you can stop partway. `between 18 65` is a finished value: a function from `Int` to
-`Bool`. In Python you'd reach for `functools.partial` or write a lambda.
+`Bool`. In Clojure that took `partial`, and a call with too few arguments was an error.
+Here it's a function. If you forget an argument, GHC complains later, where you use the
+result.
 
-The other half of this is `.`, which joins two functions:
-
-```haskell
-(f . g) x = f (g x)
-```
-
-Read a chain of them from right to left. `length . words` splits text into words, then
-counts them.
+`.` is `comp`: `(f . g) x = f (g x)`.
 
 ## The problem
 
-Write four functions:
+Write five functions:
 
 - `between low high n` is `True` when `n` is in the range, including both ends.
 - `applyTwice f x` applies `f` to `x`, then applies `f` to the result.
+- `sixteenTimes f x` applies `f` sixteen times. Write it with the name `applyTwice` three
+  times, and nothing else: no arguments, no numbers, no `.`. Why isn't it eight? (SICP,
+  exercise 1.41.)
 - `workingAge ages` counts the ages from 18 to 65, including both. Use `between`.
-- `slug title` turns a title into the last part of a web address:
-  1. make every letter lower case;
-  2. keep only letters, digits and spaces;
-  3. turn each space into `-`.
-
-Any other character is dropped, including a `-` that was already in the title.
+- `slug title` turns a title into the last part of a web address. The result has only
+  lower-case letters, digits and `-`. Each `-` stands for a space in the title, and
+  everything else is gone, even a `-` that was already there.
 
 ## The interface
 
 ```haskell
-between    :: Int -> Int -> Int -> Bool
-applyTwice :: (a -> a) -> a -> a
-workingAge :: [Int] -> Int
-slug       :: String -> String   -- slug "What's new?" is "whats-new"
+between      :: Int -> Int -> Int -> Bool
+applyTwice   :: (a -> a) -> a -> a
+sixteenTimes :: (a -> a) -> a -> a
+workingAge   :: [Int] -> Int
+slug         :: String -> String   -- slug "What's new?" is "whats-new"
 ```
 
 ## Hints
 
-- `map f list` applies `f` to every item. `filter test list` keeps the items that pass.
-  You'll write both yourself in the next exercise.
+- `map` and `filter` take their arguments in the same order as in Clojure.
 - `toLower` and `isAlphaNum` are already imported. Ask GHC for a type with
   `ghci-9.10.3 -e ':type Data.Char.isAlphaNum'`.
-- There's an `if`, and it's an expression: `if c == ' ' then '-' else c`.
+- `if n < 0 then -n else n` is an expression, as in Clojure.
 
 ## Run the tests
 

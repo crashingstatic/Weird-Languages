@@ -2,8 +2,10 @@
 
 ## What you're learning
 
-Programs change. When a type gets a new case, which code has to change with it? In most
-languages you search the project and hope. Here you ask the compiler.
+Programs change. When a type gets a new case, which code has to change with it? With a
+Clojure multimethod, you could add a case without opening the old code, and a method that
+you forgot was an exception at run time. In C you search the project and hope. Here you ask
+the compiler.
 
 ## The problem
 
@@ -42,8 +44,6 @@ needsReview :: Event -> Bool
 ## Hints
 
 - `++` joins two strings.
-- A `_` pattern matches everything, including cases that don't exist yet. That's
-  sometimes what you want. In a security check, it rarely is.
 
 ## Run the tests
 
