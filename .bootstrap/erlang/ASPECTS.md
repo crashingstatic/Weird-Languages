@@ -1,6 +1,7 @@
 # Erlang Aspects
 
-**Status: draft, waiting for review. Nothing in `languages/erlang/` exists yet.**
+**Status: the human has approved the aspects. Aspect 01 is built in `languages/erlang/`, and waits
+for review. Aspects 02–08 are still a plan, and the capstone is a sketch.**
 
 This is the brief for the Erlang module: what it teaches, why Erlang, and 80 exercises in order.
 Claims marked ✔ were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` and
@@ -130,9 +131,10 @@ Any module can be done first, so nothing here assumes the others.
   way back to another choice. Whoever comes from Prolog can read Erlang, and has to unlearn the
   search.
 - **Clojure and Haskell.** Both have shared state that's safe, with atoms and transactions. Here,
-  nothing is shared. Seven exercises marked **[contrast]** show what that changes. `PROBLEM.md`
-  shows the other answer in a few lines, explained for people who haven't done that module, and
-  ends with one question to think about.
+  nothing is shared. Seven exercises marked **[contrast]** show what that changes.
+  `.solutions/after.md` describes the other answer in a few lines, for people who haven't done
+  that module, and ends with one question to think about. It isn't in `PROBLEM.md`, because it
+  often gives the answer away.
 
 | Problem | There | Here | Exercise | There in |
 |---------|-------|------|----------|----------|
@@ -165,8 +167,8 @@ BREAK            └── 08 bad network ◄── 06 kill everything ◄──
 
 | Core piece | Built in | Used by |
 |------------|----------|---------|
-| `past`: the state is what the events make of it | 01/09 | 06/09, 07/10, capstone |
-| `frames`: read and write messages, in pieces of any size | 01/10 | 03/10, 05/10, 06/09 |
+| The state is what the events make of it (an idea, and not a module) | 01/09 | 06/09, 07/10, capstone |
+| `read_a_header`, `frames`: read and write messages, in pieces of any size | 01/07, 01/10 | 03/10, 05/10, 06/09 |
 | `crawl`: work that creates more work | 02/10 | 07/09 |
 | `clock`: time that the test controls | 03/06 | 03/07, 06, 07/05, 08, capstone |
 | `same_bug`, `cage` | 04/09–10 | 06/08, 07/09, capstone |
@@ -204,42 +206,45 @@ the curious, after 07.
 | 01 | Atoms, tuples, variables, `=` | 06 | Maps |
 | 02 | Clauses and guards | 07 | Binaries, in whole bytes |
 | 03 | Lists, and recursion instead of a loop | 08 | Nothing |
-| 04 | A default branch that skips or logs | Adds an entry that nobody planned for. It must stop, and say which ✔ |
-| 05 | Catch everything, and return "not found" | Breaks the table itself ✔ |
+| 04 | Nothing: how to read a crash | 09 | Funs, folds and comprehensions |
+| 05 | `case`, and `{ok, V}` | 10 | Nothing |
 
-1. **[T1] equals-is-a-claim** — Patterns with holes that pull a value out of a nested setting. In
-   one, "the same user" must be said without `==`.
-2. **[T1] one-clause-per-case** — Leap years with three clauses and no `if`, `and` or `or`. The
-   order does the work.
+1. **[T1] equals-is-a-claim** — Four functions with one side of `=` missing, which take an order
+   apart. One has to say "the same person" without `==`, and one has a variable that already has a
+   value.
+2. **[T1] one-clause-per-case** — Leap years in three clauses, and a museum's price list in four.
+   The order does the work, and it's not the one in the text.
 3. **[T1] first-and-rest** — Squeeze repeated neighbors: `[a, a, a, b, a]` is `[a, b, a]`. Fill in
    two clauses. What must stay in the list?
 4. **[T2] nobody-planned-for-this** — The balance after a list of deposits and withdrawals. The
    student decides nothing about other entries, and that's the solution.
-5. **[T2] missing-or-broken [contrast]** — A name that isn't in the table is an answer. A table
-   that's damaged is not. Keep the two apart.
-6. **[T2] all-or-nothing [payoff]** — Apply a batch of changes. If one of them crashes, the caller
-   still has the old state, although nobody wrote any code for that.
+5. **[T2] missing-or-broken [contrast]** — A setting that isn't there is an answer. Damaged
+   settings are not. Keep the two apart.
+6. **[T2] all-or-nothing [payoff]** — Batches of payments. If one payment is impossible, nothing
+   of its batch happens. Nobody has to write any code for going back.
 7. **[T2] read-a-header [payoff]** — Version, type, length, body. `PROBLEM.md` shows the pattern
-   for another header, next to its diagram and the same thing in C.
-8. **[T3] states-not-flags [contrast]** — A connection as `step(State, Event)`, with one clause
-   for each thing that can happen.
+   for another header, next to its diagram and the same thing in C. Then write one, without
+   cutting off numbers.
+8. **[T3] after-goodbye [contrast]** — What was said during a visit to a chat server. Five events,
+   and many wrong times. Called "states, not flags" in the first draft, which gave the answer
+   away.
 9. **[T3] change-the-past [core]** — A balance is what its history makes of it. Now one of the old
-   entries turns out to be wrong.
-10. **[T3] frames [core]** — Messages with a length in front, in pieces that were cut anywhere.
-    *Uses 07.*
+   entries turns out to be wrong. What's the balance, and who needs a letter?
+10. **[T3] frames [core]** — The packets from 07, in pieces that were cut anywhere. A wrong
+    version is not the same as "not yet".
 
-**Search for:** 04 `function_clause` · 05 `lists:keyfind` · 06 immutable data, `maps:map` · 07 bit
-syntax · 08 finite state machine · 09 event sourcing, `lists:foldl` · 10 TCP message framing
+**Search for:** 04 `function_clause` · 05 fail fast · 06 persistent data structure · 07 Erlang bit
+syntax · 08 finite state machine · 09 event sourcing, the module `lists` · 10 TCP message framing
 
 | | First instinct | What the test does |
 |---|---|---|
-| 04 | A default branch that skips or logs | Adds an entry that nobody planned for. It must stop, and say which |
-| 05 | Catch everything, and return "not found" | Breaks the table itself |
-| 06 | Change a table in place | Lets the second change crash, and looks at the first ✔ |
-| 07 | Read the length, and take that many bytes | Sends three bytes too many ✔ |
+| 04 | A default branch that skips or logs | Adds an entry that nobody planned for. It must stop, and say which ✔ |
+| 05 | Catch everything, and return "missing" | Damages the settings ✔ |
+| 06 | Check the whole batch first, and then do it | Has payments that are possible alone and not together, or only one after the other ✔ |
+| 07 | Check the sizes, and take bytes by position | Sends three bytes too many, and makes a packet whose length doesn't fit its field ✔ |
 | 08 | `ready` and `closed` as flags | Says hello again after goodbye ✔ |
 | 09 | Keep the balance, and add the difference | Has a later withdrawal that should have been refused ✔ |
-| 10 | One read is one message | Sends one byte at a time ✔ |
+| 10 | One read is one message | Sends one byte at a time, or a wrong version ✔ |
 
 ---
 
@@ -676,25 +681,39 @@ compete with them, but that the student has every part of one in hand.
 
 ## Rules for writing the exercises
 
-These replace the Clojure-specific parts of `COURSE_AUTHORING_SPEC.md`. They're a draft as well.
+These replace the Clojure-specific parts of `COURSE_AUTHORING_SPEC.md`.
 
 **Toolchain.** Erlang/OTP 29.2.1, which ships with everything the module needs. No `rebar3` and no
 packages. The container starts from the official image `erlang:29.2.1-slim` (457 MB). All checks
 in `prototype/` pass in it, without a network and as an ordinary user. ✔ Erlang needs a home
 folder that it can write to, or several nodes don't start. ✔
 
-**Layout.** As in Prolog: everything is in the exercise's folder, without links. A module's name
-normally has to match its file's. The kit compiles in memory with `no_error_module_mismatch`, so
-`starter.erl` can contain `-module(cage).` ✔ Module names must be unique in the whole course.
+**Layout.** Everything is in the exercise's folder, without links: `PROBLEM.md`, `starter.erl`,
+`test.erl`, and in `.solutions/` the files `solution.erl`, `after.md` and, from 04 on,
+`old-way.erl`. The module's name is the folder's: `04-nobody-planned-for-this` has
+`-module(nobody_planned_for_this)`. So names must be unique in the whole course. An exercise uses
+an earlier one simply by calling its module, and the kit loads it. Don't choose names for
+functions that the shell already has, such as `h`, `f` or `q`.
 
-**Blanks.** Use `?___`. That's a macro that doesn't exist, so a blank in any place is a compile
-error with a line number. ✔ Don't use `___` as in the other modules: in a pattern, it's a variable
-that matches anything, and the file compiles. ✔
+**Blanks.** Use `?___`. To plain Erlang, that's an undefined macro, and so an error in any place.
+✔ The kit turns a clause with a blank into one that says so when it's reached, and drops the
+clauses below it. So the student can fill in one clause after the other. Don't use `___` as in the
+other modules: in a pattern, it's a variable that matches anything, and the file compiles. ✔ An
+exported function that isn't there counts as "not written yet". The starters of T3 use that.
+
+**Tests.** `test.erl` has a function `questions()`, which returns a list of `{Label, fun() -> ...
+end, Expected}`. The student sees what's between `fun() ->` and `end`, as you wrote it, so write
+it as one would type it in `./ask`. `Expected` is a value, or `crash`, or `{crash, Term}` for a
+crash whose message shows that term. A blank or a missing function never counts as a crash. Any
+other function in `test.erl` is a helper that the student doesn't see, so give it a name that says
+what it does.
 
 **Limits.** The kit runs each question in its own process, and kills it after 5 seconds. That
-works for endless loops, and for processes that ignore exit signals. ✔ Set `max_heap_size` with
-`kill` and `include_shared_binaries`, or large binaries aren't counted. ✔ After each question, the
-kit must also kill what the student's code has started.
+works for endless loops, and for processes that ignore exit signals. ✔ Each process has a limit of
+256 MB, also those that the student's code starts. ✔ After each question, the kit kills everything
+that was started for it. It finds them with its own trace session, which doesn't disturb the
+student's tracing. An endless recursion that only fills the stack is often slow enough to reach
+the time limit first. ✔
 
 **No real time in tests.** In one test, bytes arrived every 20 milliseconds, with a deadline of
 100 milliseconds. On a busy machine the bytes were sometimes late, and then the old way passed: in

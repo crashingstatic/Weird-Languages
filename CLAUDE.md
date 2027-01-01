@@ -12,7 +12,7 @@ is for agents working on the repo.
 | Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Prolog, `languages/prolog/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
-| Erlang | A draft of the goals and aspects, in `.bootstrap/erlang/`. Don't build anything before the human has approved it. |
+| Erlang, `languages/erlang/` | In progress: aspect 01 and a student devcontainer. The human has to check each aspect before the next one is built. |
 
 ## Read before you work
 
@@ -23,7 +23,7 @@ is for agents working on the repo.
 | Write Clojure tests | Also `.bootstrap/skills/clojure-testing/SKILL.md` |
 | Anything in Haskell | Also `.bootstrap/haskell/ASPECTS.md`. Its section "Rules for writing the exercises" replaces the Clojure-specific parts of the spec. |
 | Anything in Prolog | Also `.bootstrap/prolog/ASPECTS.md`. Its section of the same name replaces those parts too. |
-| Anything in Erlang | Also `.bootstrap/erlang/ASPECTS.md` |
+| Anything in Erlang | Also `.bootstrap/erlang/ASPECTS.md`. Its section of the same name replaces those parts too. |
 | Work on a capstone | Also `.bootstrap/<language>/CAPSTONE.md` |
 | Start a new module | `.bootstrap/CLAUDE.md` |
 
@@ -56,14 +56,21 @@ cd languages/prolog                   # needs SWI-Prolog 11.0.4
 ./check --solution capstone           # the capstone's milestones; everything passes
 ./check --use-solutions --run capstone/protocols/ns.txt   # the finished tool
 
+cd languages/erlang                  # needs Erlang/OTP 29
+./check 01/03                         # one exercise
+./check 01                            # one aspect; starters are unsolved, so all fail
+./check --solution 01                 # the reference solutions; everything passes
+./ask 01/03                           # try an exercise out in the shell
+
 python3 .bootstrap/haskell/gates.py 01   # from the repo root: the three checks below
 python3 .bootstrap/haskell/gates.py capstone
 python3 .bootstrap/prolog/gates.py 01    # the three checks, and that the old way fails
 python3 .bootstrap/prolog/gates.py capstone
+python3 .bootstrap/erlang/gates.py 01    # the same four checks
 ```
 
 For Clojure, `VERIFICATION_CHECKLIST.md` has the commands that test an exercise's
-starter, solution and mistakes without touching the real files. For Haskell and Prolog,
+starter, solution and mistakes without touching the real files. For Haskell, Prolog and Erlang,
 `gates.py` does the same.
 
 ## Rules
@@ -78,7 +85,7 @@ starter, solution and mistakes without touching the real files. For Haskell and 
   test needs a timeout.
 - **Keep starters unsolved.** For Clojure and Haskell, `starter.*` and `test.*` in an exercise
   folder are links into `src/` and `test/`, so writing to one changes the real file. Try
-  solutions in a temporary copy. For Prolog, use `./check --file <your copy> 01/03`.
+  solutions in a temporary copy. For Prolog and Erlang, use `./check --file <your copy> 01/03`.
 - **No forward references.** An exercise uses only what it, or an earlier one, teaches.
 - **Solutions stay visible** in `.solutions/`, committed to git.
 - **Report what you ran.** Show real test output, and say what you didn't check.

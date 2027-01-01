@@ -1,0 +1,252 @@
+# Wrong answers that the tests for aspect 01 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "takes the street for the city"
+old = "{_, City}"
+new = "{City, _}"
+
+[[mistake]]
+exercise = "01"
+why = "takes whatever is there, also if it isn't paid"
+old = "{paid, How}"
+new = "{_, How}"
+
+[[mistake]]
+exercise = "01"
+why = "doesn't compare the two names"
+old = "{ship_to, Who, _}"
+new = "{ship_to, _, _}"
+
+[[mistake]]
+exercise = "01"
+why = "doesn't look at the number"
+old = "{order, Number, _, _, _} = Order"
+new = "{order, _Number, _, _, _} = Order"
+
+[[mistake]]
+exercise = "02"
+why = "forgets that every 400 years are an exception"
+old = "Year rem 400 =:= 0 -> true"
+new = "Year rem 400 =:= 0 -> false"
+
+[[mistake]]
+exercise = "02"
+why = "forgets the centuries"
+old = "Year rem 100 =:= 0 -> false"
+new = "Year rem 100 =:= 0 -> true"
+
+[[mistake]]
+exercise = "02"
+why = "puts seniors before Mondays"
+old = '''price(monday, _) -> 5;
+price(_, Age) when Age >= 65 -> 8;'''
+new = '''price(_, Age) when Age >= 65 -> 8;
+price(monday, _) -> 5;'''
+
+[[mistake]]
+exercise = "02"
+why = "puts Mondays before children"
+old = '''price(_, Age) when Age < 6 -> 0;
+price(monday, _) -> 5;'''
+new = '''price(monday, _) -> 5;
+price(_, Age) when Age < 6 -> 0;'''
+
+[[mistake]]
+exercise = "02"
+why = "is off by one year"
+old = "Age >= 65"
+new = "Age > 65"
+
+[[mistake]]
+exercise = "03"
+why = "forgets the one that's repeated"
+old = "squeeze([X, X | Rest]) -> squeeze([X | Rest])"
+new = "squeeze([X, X | Rest]) -> [X | squeeze(Rest)]"
+
+[[mistake]]
+exercise = "03"
+why = "drops both"
+old = "squeeze([X | Rest]);"
+new = "squeeze(Rest);"
+
+[[mistake]]
+exercise = "03"
+why = "doesn't compare the two"
+old = "[X, X | Rest]"
+new = "[_, X | Rest]"
+
+[[mistake]]
+exercise = "04"
+why = "leaves out what it doesn't know"
+old = "balance([], Sum) -> Sum."
+new = '''balance([_ | Rest], Sum) -> balance(Rest, Sum);
+balance([], Sum) -> Sum.'''
+
+[[mistake]]
+exercise = "04"
+why = "stops, but doesn't say at which entry"
+old = "balance([], Sum) -> Sum."
+new = '''balance([_ | _], _) -> exit(unknown_entry);
+balance([], Sum) -> Sum.'''
+
+[[mistake]]
+exercise = "04"
+why = "accepts a deposit below 0"
+old = "balance([{in, N} | Rest], Sum) when N > 0"
+new = "balance([{in, N} | Rest], Sum)"
+
+[[mistake]]
+exercise = "05"
+why = "skips whatever isn't the right pair"
+old = "[{_, _} | Rest]"
+new = "[_ | Rest]"
+
+[[mistake]]
+exercise = "05"
+why = "says 'missing' for anything that isn't a list"
+old = "find(_, []) -> missing"
+new = "find(_, _) -> missing"
+
+[[mistake]]
+exercise = "05"
+why = "returns the value alone"
+old = "{ok, Value};"
+new = "Value;"
+
+[[mistake]]
+exercise = "06"
+why = "keeps the payments before the one that failed"
+old = "batch([_ | _], _, Before) -> Before"
+new = "batch([_ | _], Now, _) -> Now"
+
+[[mistake]]
+exercise = "06"
+why = "leaves out the impossible payment, and goes on"
+old = "batch([_ | _], _, Before) -> Before"
+new = "batch([_ | Rest], Now, Before) -> batch(Rest, Now, Before)"
+
+[[mistake]]
+exercise = "06"
+why = "reads both balances before it writes"
+old = "map_get(To, Paid) + N"
+new = "map_get(To, Now) + N"
+
+[[mistake]]
+exercise = "06"
+why = "checks against the accounts as they were"
+old = "map_get(From, Now) >= N"
+new = "map_get(From, Before) >= N"
+
+[[mistake]]
+exercise = "06"
+why = "opens an account for someone unknown"
+old = ''', is_map_key(To, Now) ->
+    Paid = Now#{From := map_get(From, Now) - N},
+    batch(Rest, Paid#{To := map_get(To, Paid) + N}, Before)'''
+new = ''' ->
+    Paid = Now#{From := map_get(From, Now) - N},
+    batch(Rest, Paid#{To => maps:get(To, Paid, 0) + N}, Before)'''
+
+[[mistake]]
+exercise = "07"
+why = "ignores what comes after the packet"
+old = "Body:Length/binary>>) ->"
+new = "Body:Length/binary, _/binary>>) ->"
+
+[[mistake]]
+exercise = "07"
+why = "doesn't check the version"
+old = "read(<<1, Type,"
+new = "read(<<_, Type,"
+
+[[mistake]]
+exercise = "07"
+why = "reads the length with the wrong byte order"
+old = "Length:16, Body"
+new = "Length:16/little, Body"
+
+[[mistake]]
+exercise = "07"
+why = "doesn't check what it writes"
+old = " when Type < 256, byte_size(Body) < 65536"
+new = ""
+
+[[mistake]]
+exercise = "08"
+why = "lets someone say hello again after goodbye"
+old = "next(new, {hello, Name})"
+new = '''next(closed, {hello, Name}) -> {lobby, Name};
+next(new, {hello, Name})'''
+
+[[mistake]]
+exercise = "08"
+why = "goes on with the same state if an event doesn't fit"
+old = "next({room, _, _}, bye) -> closed."
+new = '''next({room, _, _}, bye) -> closed;
+next(State, _) -> State.'''
+
+[[mistake]]
+exercise = "08"
+why = "forgets that one can leave from a room with a goodbye"
+old = '''next({lobby, _}, bye) -> closed;
+next({room, _, _}, bye) -> closed.'''
+new = "next({lobby, _}, bye) -> closed."
+
+[[mistake]]
+exercise = "08"
+why = "allows a second room"
+old = "next({room, Name, _}, leave)"
+new = '''next({room, Name, _}, {join, Room}) -> {room, Name, Room};
+next({room, Name, _}, leave)'''
+
+[[mistake]]
+exercise = "09"
+why = "doesn't refuse anything"
+old = " when N =< Balance"
+new = ""
+
+[[mistake]]
+exercise = "09"
+why = "counts from 0"
+old = "lists:split(N - 1, Entries)"
+new = "lists:split(N, [x | Entries])"
+
+[[mistake]]
+exercise = "09"
+why = "compares with the wrong past"
+old = "{Then, _} = replay(Entries)"
+new = "{Then, _} = replay(Before ++ [Entry | After])"
+
+[[mistake]]
+exercise = "09"
+why = "adds the new entry, and keeps the wrong one"
+old = "[Entry | After])"
+new = "[hd(Entries), Entry | After])"
+
+[[mistake]]
+exercise = "10"
+why = "waits forever if the version is wrong"
+old = "packets(<<>>, Packets) -> {lists:reverse(Packets), <<>>}."
+new = "packets(Left, Packets) -> {lists:reverse(Packets), Left}."
+
+[[mistake]]
+exercise = "10"
+why = "forgets what's left over"
+old = "-> {lists:reverse(Packets), Left}"
+new = "-> {lists:reverse(Packets), <<>>}"
+
+[[mistake]]
+exercise = "10"
+why = "puts the new bytes in front of the old ones"
+old = "<<Left/binary, Bytes/binary>>"
+new = "<<Bytes/binary, Left/binary>>"
+
+[[mistake]]
+exercise = "10"
+why = "returns the newest packet first"
+old = '''packets(<<1, _/binary>> = Left, Packets) -> {lists:reverse(Packets), Left};
+packets(<<>>, Packets) -> {lists:reverse(Packets), <<>>}.'''
+new = '''packets(<<1, _/binary>> = Left, Packets) -> {Packets, Left};
+packets(<<>>, Packets) -> {Packets, <<>>}.'''

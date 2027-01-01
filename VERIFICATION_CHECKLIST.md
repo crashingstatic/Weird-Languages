@@ -61,8 +61,8 @@ cp "$EX"/.solutions/*.clj "$WORK/$SRC"
 (cd "$WORK" && clojure -M:test -n "$NS")     # mistake  → must FAIL
 ```
 
-For Haskell and Prolog, one command runs all three checks for a whole aspect. (Prolog's also
-checks that the old way fails.) Then look at what a student sees when a test fails:
+For Haskell, Prolog and Erlang, one command runs all three checks for a whole aspect. (Prolog's
+and Erlang's also check that the old way fails.) Then look at what a student sees when a test fails:
 
 ```bash
 python3 .bootstrap/haskell/gates.py 01
@@ -70,6 +70,9 @@ python3 .bootstrap/haskell/gates.py 01
 
 python3 .bootstrap/prolog/gates.py 01        # needs SWI-Prolog 11.0.4
 (cd languages/prolog && ./check 01/05)
+
+python3 .bootstrap/erlang/gates.py 01        # needs Erlang/OTP 29
+(cd languages/erlang && ./check 01/05)
 ```
 
 ### Difficulty curve
@@ -232,6 +235,7 @@ For Phase 4: same. Commit the devcontainer. Tag the repo `v1.0-clojure`.
 
 After Phase 4 ships, v1 is complete. v2 is Haskell. Its aspects, capstone and devcontainer are
 built. v3 is Prolog. Its aspects, capstone and devcontainer are built.
+v4 is Erlang. Its aspect 01 and devcontainer are built.
 
 ---
 

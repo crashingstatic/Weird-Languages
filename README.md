@@ -234,15 +234,17 @@ toolkit doesn't give you.
 | [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | In progress |
 | [Haskell](languages/haskell/) | Type-driven design, purity, lazy evaluation | Ready |
 | [Prolog](languages/prolog/) | Logic programming: relations, unification, built-in search | Ready |
+| [Erlang](languages/erlang/) | Processes that share nothing, failure and recovery, distribution | In progress: aspect 01 |
 | Others | TBD | TBD |
 
 Modules are self-contained and can be done in any order, but **Clojure first
 is recommended** — its syntax is minimal, so the paradigm shift isn't hiding
 behind grammar you're also learning.
 
-For Haskell and Prolog, follow the same steps in `languages/haskell/` or `languages/prolog/`.
-Their READMEs ([Haskell](languages/haskell/README.md), [Prolog](languages/prolog/README.md))
-have the exact commands.
+For Haskell, Prolog and Erlang, follow the same steps in `languages/haskell/`, `languages/prolog/`
+or `languages/erlang/`. Their READMEs ([Haskell](languages/haskell/README.md),
+[Prolog](languages/prolog/README.md), [Erlang](languages/erlang/README.md)) have the exact
+commands.
 
 When a module is finished, it ships its own student devcontainer following
 the same pattern as Clojure: open the module folder in VS Code, reopen in
