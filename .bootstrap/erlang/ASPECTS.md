@@ -690,6 +690,11 @@ in 87 of 484 runs, and taking over after a timeout gives two different endings i
 **Not tried:** milestones 9, 11 and 12, a store for the list of who has which copies (the
 simulation simply knows it), real splits between nodes, and all of it as exercises.
 
+**What to measure first.** Cages get in each other's way. On a busy machine, one at a time took 0.7 ms, three at
+once 4 ms each, and ten at once 19 ms each. ✔ Each cage asks every process for its group leader, and asks again
+when any process has just ended. 10,000 programs with several steps each need something faster: perhaps a cage
+that asks only new processes, or only cages for steps from strangers.
+
 **What it can't do.** If the machine dies after charging and before writing that down, the next
 one charges again. That's only safe if the bank recognizes the repeated request by its number. No
 engine gets around this, and 08/04 is where the student finds out.

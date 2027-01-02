@@ -254,6 +254,12 @@ new = '''Items, Workers + length(Jobs)),'''
 
 [[mistake]]
 exercise = "09"
+why = "does one job after the other, whatever the options say"
+old = '''Items, Workers),'''
+new = '''Items, min(1, Workers)),'''
+
+[[mistake]]
+exercise = "09"
 why = "runs the jobs without a cage, and only catches what they throw"
 old = '''cage:run(fun() -> Work(Job) end, maps:with([time, memory], Limits))'''
 new = '''try {ok, Work(Job)} catch _:Reason:Stack -> _ = Limits, {crashed, {Reason, Stack}} end'''

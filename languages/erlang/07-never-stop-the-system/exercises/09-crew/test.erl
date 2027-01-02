@@ -1,7 +1,7 @@
 -module(test).
 -export([questions/0]).
 -import(crew, [run/3]).
--import(lab, [gate/0, open/1, wait/1, wait_until/1]).
+-import(lab, [calm/0, gate/0, open/1, wait/1, wait_until/1]).
 
 questions() -> [
     {"Five easy jobs for two workers",
@@ -16,29 +16,18 @@ questions() -> [
                 end,
          hd(run(Work, [slow | lists:seq(1, 9)], (crew_of(2, 1))#{time := 2000}))
      end, {slow, {ok, nine_done}}},
-    {"Three workers, and three jobs that wait for each other",
+    {"Ten jobs for three workers, and nobody can finish yet. How many have begun?",
      fun() ->
-         Gates = #{1 => gate(), 2 => gate(), 3 => gate()},
-         Work = fun(N) ->
-             open(maps:get(N, Gates)),
-             [wait(Gate) || Gate <- maps:values(Gates)],
-             all_here
-         end,
-         run(Work, [1, 2, 3], crew_of(3, 1))
-     end, [{1, {ok, all_here}}, {2, {ok, all_here}}, {3, {ok, all_here}}]},
-    {"Sixty jobs for three workers. How many are under way at most?",
-     fun() ->
-         Busy = counters:new(1, []),
-         Work = fun(_) ->
-             counters:add(Busy, 1, 1),
-             erlang:yield(),
-             Now = counters:get(Busy, 1),
-             counters:sub(Busy, 1, 1),
-             Now
-         end,
-         Most = lists:max([Now || {_, {ok, Now}} <- run(Work, lists:seq(1, 60), crew_of(3, 1))]),
-         if Most =< 3 -> three_or_fewer; true -> Most end
-     end, three_or_fewer},
+         Begun = counters:new(1, []),
+         Gate = gate(),
+         Work = fun(_) -> counters:add(Begun, 1, 1), wait(Gate), done end,
+         Me = self(),
+         spawn(fun() -> Me ! {results, run(Work, lists:seq(1, 10), (crew_of(3, 1))#{time := 4000})} end),
+         calm(),
+         HowMany = counters:get(Begun, 1),
+         open(Gate),
+         receive {results, Results} -> {HowMany, length([yes || {_, {ok, done}} <- Results])} end
+     end, {3, 10}},
     {"One never ends, one eats all the memory, one crashes, and the fourth works",
      fun() ->
          Ends = run(fun bad_job/1, [endless, hungry, wrong, fine], crew_of(2, 1)),
