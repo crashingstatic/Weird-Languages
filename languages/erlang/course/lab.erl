@@ -96,8 +96,10 @@ machines(N) ->
     Kit = persistent_term:get(course_kit, self()),
     Kit ! machines_start,
     is_alive() orelse begin
-        os:cmd("epmd -daemon"),
-        {ok, _} = net_kernel:start(list_to_atom("course" ++ os:getpid()), #{name_domain => shortnames})
+        %% Whoever can connect to an Erlang node can run code there. So only this computer may.
+        os:cmd("epmd -address 127.0.0.1 -daemon"),
+        application:set_env(kernel, inet_dist_use_interface, {127, 0, 0, 1}),
+        {ok, _} = net_kernel:start(list_to_atom("course" ++ os:getpid() ++ "@localhost"), #{name_domain => shortnames})
     end,
     %% Otherwise, the next message would repair a connection that a test has cut.
     application:set_env(kernel, dist_auto_connect, never),
@@ -113,8 +115,8 @@ machines(N) ->
 machine(Modules) ->
     Me = self(),
     spawn(fun() ->
-        {ok, Peer, Node} = peer:start_link(#{name => peer:random_name(), connection => standard_io, args => [
-            "-kernel", "dist_auto_connect", "never", "prevent_overlapping_partitions", "false", "logger_level", "none"]}),
+        {ok, Peer, Node} = peer:start_link(#{name => peer:random_name(), host => "localhost", connection => standard_io, args => [
+            "-kernel", "inet_dist_use_interface", "{127,0,0,1}", "dist_auto_connect", "never", "prevent_overlapping_partitions", "false", "logger_level", "none"]}),
         true = net_kernel:connect_node(Node),
         [{module, M} = erpc:call(Node, code, load_binary, [M, File, Code]) || {M, File, Code} <- Modules],
         register(Node, self()),

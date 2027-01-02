@@ -83,8 +83,9 @@ should be, and what you gave. Sometimes the right answer is a crash.
 
 Each question stops after 5 seconds, or when it needs more than 256 MB of memory.
 
-Exercises 08/01 to 08/03 start a few more Erlangs on your computer and connect them. They end with the test. If
-your system asks whether `erl` or `epmd` may use the network, that's why. Nothing leaves your computer.
+Exercises 08/01 to 08/03 start a few more Erlangs on your computer and connect them. They accept connections from
+this computer only, and end with the test. What stays is `epmd`, a small program that knows their addresses. `epmd
+-kill` ends it.
 
 ### Trying things out
 
