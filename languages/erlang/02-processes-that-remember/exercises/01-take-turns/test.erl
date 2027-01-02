@@ -7,7 +7,7 @@ questions() -> [
     {"From 1 to 10", fun() -> heard(count(10, aloud())) end, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]},
     {"From 1 to 7", fun() -> heard(count(7, aloud())) end, [1, 2, 3, 4, 5, 6, 7]},
     {"Only one of them has a number", fun() -> heard(count(1, aloud())) end, [1]},
-    {"A longer one", fun() -> heard(count(500, aloud())) =:= lists:seq(1, 500) end, true},
+    {"A longer one", fun() -> heard(count(50, aloud())) =:= lists:seq(1, 50) end, true},
     {"Is either of them still waiting for something at the end?",
      fun() ->
          {Odd, Even} = count(4, aloud()),

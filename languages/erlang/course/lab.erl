@@ -49,20 +49,17 @@ soon(Fun, End) -> Fun() orelse (erlang:monotonic_time(millisecond) < End andalso
 
 %% calm(): returns when every process that this question has started waits for something, and no news of a
 %% death is on its way. So you can look at what happened, without guessing how long it takes.
-calm() ->
-    Pids = still(20),
-    case lists:all(fun is_process_alive/1, lists:append([known_to(Pid) || Pid <- Pids])) of
-        true -> still(20), ok;
-        false -> timer:sleep(1), calm()
-    end.
-%% Looks at them again and again, until all of them were waiting this many times in a row.
-still(Times) -> still(Times, Times).
-still(0, _) -> [Pid || Pid <- processes(), Pid > self()];
-still(N, Times) ->
-    case lists:all(fun(Pid) -> lists:member(process_info(Pid, status), [{status, waiting}, undefined]) end, still(0, Times)) of
-        true -> still(N - 1, Times);
-        false -> timer:sleep(1), still(Times, Times)
-    end.
+calm() -> calm(3, started()).
+%% It takes three rounds without any change. Somebody may have been born and died between two looks at the
+%% list, and have woken somebody else.
+calm(0, _) -> ok;
+calm(Rounds, Pids) ->
+    Calm = lists:all(fun(_) -> lists:all(fun waits/1, Pids) end, lists:seq(1, 5))
+        andalso lists:all(fun is_process_alive/1, lists:append([known_to(Pid) || Pid <- Pids]))
+        andalso started() =:= Pids,
+    case Calm of true -> calm(Rounds - 1, Pids); false -> timer:sleep(1), calm() end.
+started() -> [Pid || Pid <- processes(), Pid > self()].
+waits(Pid) -> lists:member(process_info(Pid, status), [{status, waiting}, undefined]).
 %% If somebody is linked to a dead process, they haven't heard of its death yet.
 known_to(Pid) ->
     case process_info(Pid, [links, monitors]) of

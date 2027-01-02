@@ -1,7 +1,7 @@
 -module(test).
 -export([questions/0]).
 -import(a_thousand_games, [hall/0, add/4, play/3]).
--import(lab, [rush/2, within/2, wait_until/1]).
+-import(lab, [rush/2, within/2, wait_until/1, calm/0]).
 
 questions() -> [
     {"One game, two moves",
@@ -36,7 +36,7 @@ questions() -> [
      fun() ->
          H = hall(),
          [add(H, N, fun never_ends/2, 0) || N <- lists:seq(1, 500)],
-         [someone(fun() -> play(H, N, e4) end) || N <- lists:seq(1, 500)],
+         [spawn(fun() -> play(H, N, e4) end) || N <- lists:seq(1, 500)], calm(),
          within(1000, fun() -> add(H, counting, fun counting/2, 0), play(H, counting, up) end)
      end, 1}
 ].
