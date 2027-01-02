@@ -194,8 +194,8 @@ times are whole milliseconds.
 | 05/08 `luck` | `calls(Run, Choices, Length)`: the random calls of run number `Run`. `find(Server, Choices, Runs)`: `{Run, Calls}` of the first run that crashes, or `none`. `fails(Server, Calls)`: `{Reason, Stack}`, or `no` |
 | 05/09 `shrink` | `smaller(Fails, Calls)`: a shorter list for which `Fails(Calls)` is still the same bug |
 | 05/10 `relay` | `start(Check, Commands)`: the port number. `Commands` is a map from `"/time"` to `fun(Name) -> Text end` |
-| 06/09 `journal` | `open(File)`: `{Entries, Journal}`. `write(Journal, Entry)`: `ok`, once it's on the disk. `close(Journal)` |
-| 06/10 `monkey` | `test(System)`: `holds`, or `{broken, Step}` for the first step at which a kill breaks the promise |
+| 06/09 `journal` | `open(File)`: `{Entries, Journal}`. `write(Journal, Entry)`: `ok`, once it's on the disk. `close(Journal)`. Only the process that opened it uses it, and an entry can be any value |
+| 06/10 `monkey` | `test(System)`: `holds`, or `{broken, Step}` for the first step at which a kill breaks the promise, and `{broken, 0}` if it's broken without one. `System` is `fun(Step) -> boolean()`. Its processes call `Step()` between any two things that they do. A run may take a second |
 | 07/09 `crew` | `run(Work, Jobs, #{workers => N, time => Ms, memory => Bytes, tries => N})`: `[{Job, {ok, Value}}` or `{Job, {gave_up, Why}}]`, in the order of the jobs |
 | 07/10 `recorder` | `start(Pid)`, `story(Recorder)`: the messages that `Pid` was sent, oldest first. `shortest(Recorder, Server)`: the few that crash it in the same way, or `no` |
 | 08/04 `once` | `start(Send, State, Handle)`: a server that does each request once. `ask(Send, Server, Question)`: asks again until an answer comes. Everything between them goes through `Send(To, Message)`, which may lose or double it |

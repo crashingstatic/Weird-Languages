@@ -31,10 +31,11 @@ check "Erlang is version $EXPECTED" "$EXPECTED" version
 check "exercise 01/01 passes with its solution" "tests pass." ./check --solution 01/01
 check "all of aspect 01 passes with its solutions" "10 of 10 exercises pass." ./check --solution 01
 check "./ask answers a question" "\"a  c\"" ask_03
+check "several machines find each other (08/03)" "tests pass." ./check --solution 08/03
 echo
 
 if [ "$failed" -gt 0 ]; then
-  echo "$failed of 4 checks failed."
+  echo "$failed of 5 checks failed."
   exit 1
 fi
-echo "All 4 checks passed. Start with 01-say-what-you-expect/README.md."
+echo "All 5 checks passed. Start with 01-say-what-you-expect/README.md."

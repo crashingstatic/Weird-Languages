@@ -12,10 +12,11 @@ agents: the spec, a brief for each language, skills and prompts.
   devcontainer exist. See "Haskell" below.
 - **v3, Prolog: built.** All 8 aspects (80 exercises), the capstone and the student
   devcontainer exist. See "Prolog" below.
-- **v4, Erlang: in progress.** `languages/erlang/` has aspect 01, the test kit and a student
-  container. `erlang/ASPECTS.md` has the goals and all 8 aspects, which the human has approved, and
-  a sketch of the capstone, a system that stays up while its machines fail. Build one aspect at a
-  time, and wait for the human's review after each.
+- **v4, Erlang: built, without its capstone.** All 8 aspects (80 exercises) and the student
+  devcontainer exist. The human hasn't checked aspects 02–08 yet. The capstone, a system that stays
+  up while its machines fail, is a sketch in `erlang/ASPECTS.md`. It needs its own `CAPSTONE.md` first.
+- **Bug hunt: a proposal.** `BUG_HUNT.md` describes optional material for all four modules: security
+  holes that are unique to each language. Don't build it before the human has decided about it.
 
 ## What's in here
 
@@ -49,7 +50,9 @@ agents: the spec, a brief for each language, skills and prompts.
 │   ├── ASPECTS.md                      # goals, all 8 aspects, a sketch of the capstone, authoring rules
 │   ├── gates.py                        # checks each exercise's solution, starter, old way and mistakes
 │   ├── mistakes/                       # wrong answers the tests must reject
-│   └── prototype/                      # the code behind the ✔ marks; delete once the module is built
+│   └── prototype/                      # the code behind the ✔ marks; the capstone's part is still needed
+├── BUG_HUNT.md                         # a proposal: security holes that are unique to each language
+├── bug-hunt/                           # its prototypes and experiments
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md

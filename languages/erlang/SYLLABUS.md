@@ -1,7 +1,7 @@
 # Erlang Syllabus
 
-8 aspects, 80 exercises and a capstone. Aspect 01 is ready. The others are planned, and may still
-change. Do them in order, because later aspects use code that you wrote in earlier ones.
+8 aspects with 80 exercises, and a capstone that isn't built yet. Do them in order, because later aspects use code
+that you wrote in earlier ones.
 
 There's no time estimate, because nobody has worked through this module yet.
 
@@ -19,7 +19,7 @@ anything, and cut bytes from a network into messages.
 
 ---
 
-## Aspect 02: Processes That Remember (planned)
+## Aspect 02: Processes That Remember
 
 **SICP:** 3.1, 3.4, 3.5.2
 
@@ -30,7 +30,7 @@ else has to ask. That replaces locks.
 
 ---
 
-## Aspect 03: Waiting for the Right Message (planned)
+## Aspect 03: Waiting for the Right Message
 
 **SICP:** 3.4.1, 3.4.2
 
@@ -42,7 +42,7 @@ late, endless or never come.
 
 ---
 
-## Aspect 04: Let It Crash (planned)
+## Aspect 04: Let It Crash
 
 **SICP:** none
 
@@ -53,7 +53,7 @@ someone decide who still has a clean state.
 
 ---
 
-## Aspect 05: Write the Hard Part Once (planned)
+## Aspect 05: Write the Hard Part Once
 
 **SICP:** 1.3, 2.4.3, 3.1.1
 
@@ -64,7 +64,7 @@ once. The other is plain functions from a state to a state.
 
 ---
 
-## Aspect 06: Programs That Repair Themselves (planned)
+## Aspect 06: Programs That Repair Themselves
 
 **SICP:** none
 
@@ -75,7 +75,7 @@ and not code inside the parts that fail.
 
 ---
 
-## Aspect 07: Never Stop the System (planned)
+## Aspect 07: Never Stop the System
 
 **SICP:** none
 
@@ -86,7 +86,7 @@ stop for any of that.
 
 ---
 
-## Aspect 08: More Than One Machine (planned)
+## Aspect 08: More Than One Machine
 
 **SICP:** 3.4.2
 

@@ -234,7 +234,7 @@ toolkit doesn't give you.
 | 1. [Clojure](languages/clojure/) | Functional programming, data-driven design, metaprogramming | Ready |
 | 2. [Haskell](languages/haskell/) | Type-driven design, purity, lazy evaluation | Ready |
 | 3. [Prolog](languages/prolog/) | Logic programming: relations, unification, built-in search | Ready |
-| 4. [Erlang](languages/erlang/) | Processes that share nothing, failure and recovery, distribution | In progress: aspect 01 |
+| 4. [Erlang](languages/erlang/) | Processes that share nothing, failure and recovery, distribution | Ready, without its capstone |
 | Others | TBD | TBD |
 
 **Do the modules in this order.** Each one takes what the earlier ones taught as

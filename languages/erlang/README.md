@@ -9,7 +9,7 @@ A program is thousands of small processes that share nothing. When something mak
 them dies on the spot. Another one, whose state is still clean, is told about it and decides what
 to do.
 
-**This module isn't finished.** Aspect 01 is ready, and the others are planned.
+**The capstone isn't built yet.** All eight aspects are ready.
 
 **These are puzzles.** `PROBLEM.md` shows the notation that you need, and doesn't explain the idea.
 Looking things up is part of it, and most exercises say what to search for. From the fourth exercise
@@ -83,6 +83,9 @@ should be, and what you gave. Sometimes the right answer is a crash.
 
 Each question stops after 5 seconds, or when it needs more than 256 MB of memory.
 
+Exercises 08/01 to 08/03 start a few more Erlangs on your computer and connect them. They end with the test. If
+your system asks whether `erl` or `epmd` may use the network, that's why. Nothing leaves your computer.
+
 ### Trying things out
 
 `./ask` loads an exercise, and gives you Erlang's shell:
@@ -105,13 +108,13 @@ $ ./ask --solution 01/03
 | # | Aspect | SICP | Status |
 |---|--------|------|--------|
 | 01 | [Say What You Expect](01-say-what-you-expect/) | 1.1.6, 1.2.1, 2.2, 3.5.3 | Ready |
-| 02 | Processes That Remember | 3.1, 3.4, 3.5.2 | Planned |
-| 03 | Waiting for the Right Message | 3.4.1, 3.4.2 | Planned |
-| 04 | Let It Crash | none | Planned |
-| 05 | Write the Hard Part Once | 1.3, 2.4.3, 3.1.1 | Planned |
-| 06 | Programs That Repair Themselves | none | Planned |
-| 07 | Never Stop the System | none | Planned |
-| 08 | More Than One Machine | 3.4.2 | Planned |
+| 02 | [Processes That Remember](02-processes-that-remember/) | 3.1, 3.4, 3.5.2 | Ready |
+| 03 | [Waiting for the Right Message](03-waiting-for-the-right-message/) | 3.4.1, 3.4.2 | Ready |
+| 04 | [Let It Crash](04-let-it-crash/) | none | Ready |
+| 05 | [Write the Hard Part Once](05-write-the-hard-part-once/) | 1.3, 2.4.3, 3.1.1 | Ready |
+| 06 | [Programs That Repair Themselves](06-programs-that-repair-themselves/) | none | Ready |
+| 07 | [Never Stop the System](07-never-stop-the-system/) | none | Ready |
+| 08 | [More Than One Machine](08-more-than-one-machine/) | 3.4.2 | Ready |
 | | Capstone: Carry On | none | Planned |
 
 Each aspect has 10 exercises. In 01–03 you fill in blanks, or repair a few lines. In 04–07 you get the names and write
