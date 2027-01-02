@@ -22,7 +22,8 @@ run(Main) ->
 say(Format, Args) -> io:format(Format, Args).
 stop(Format, Args) -> throw({stop, io_lib:format(Format, Args)}).
 
-options(["--use-solutions" | As]) -> (options(As))#{solutions => earlier};
+options(["--use-solutions" | As]) ->
+    case options(As) of #{solutions := all} = O -> O; O -> O#{solutions => earlier} end;
 options(["--solution" | As]) -> (options(As))#{solutions => all};
 options(["--brief" | As]) -> (options(As))#{brief => true};
 options(["--file", File | As]) -> (options(As))#{file => File};
@@ -194,43 +195,58 @@ name({F, A}) -> io_lib:format("~tw/~b", [F, A]).
 
 ask_all([], _, _, Passed) -> Passed;
 ask_all([{{Label, Question, Expected}, Source} | Qs], E, Brief, Passed) ->
-    Result = answer(Question),
+    {Result, Crash} = answer(Question),
     case is_right(Expected, Result) of
         true -> say("  pass  ~ts~n", [Label]), ask_all(Qs, E, Brief, Passed + 1);
         false ->
             say("  FAIL  ~ts~n", [Label]),
             say("~ts.~n", [indent("> ", Source)]),
-            [say("          ~ts~n", [L]) || L <- why(Result, E, ["Expected: " ++ wanted(Expected)])],
+            [say("          ~ts~n", [L]) || L <- why(Result, E, ["Expected: " ++ wanted(Expected)]) ++ meanwhile(Crash)],
             case Brief of true -> Passed; false -> ask_all(Qs, E, Brief, Passed) end
     end.
 
 %% Each question runs in a process of its own. Afterward, that process and all that it has started
-%% are killed.
+%% are killed. The answer comes with the first crash among those, because nobody else reports it.
 answer(Question) ->
     Session = trace:session_create(kit, self(), []),
     {Pid, Ref} = spawn_monitor(fun() -> receive go -> exit({kit, attempt(Question)}) end end),
     trace:process(Session, Pid, true, [procs, set_on_spawn]),
+    persistent_term:put(course_kit, self()),
     Pid ! go,
-    Result = receive
-        {'DOWN', Ref, _, _, {kit, R}} -> R;
-        {'DOWN', Ref, _, _, Why} -> {died, Why}
-    after ?SECONDS * 1000 -> exit(Pid, kill), too_long end,
-    kill_all(Session, [Pid]),
+    Result = result(Ref, ?SECONDS),
+    demonitor(Ref, [flush]),
+    {Children, Crashes} = news(Session),
+    kill_all(Session, [Pid | Children]),
     trace:session_destroy(Session),
-    Result.
+    {Result, lists:sublist(Crashes, 1)}.
+
+result(Ref, Seconds) ->
+    receive
+        {'DOWN', Ref, _, _, {kit, Result}} -> Result;
+        {'DOWN', Ref, _, _, Why} -> {died, Why};
+        {trace, _, exit, {{blank_left, _, _} = Blank, Stack}} -> {crash, error, Blank, Stack};
+        machines_start -> result(Ref, 60);
+        machines_ready -> result(Ref, ?SECONDS)
+    after Seconds * 1000 -> too_long end.
 
 attempt(Question) -> try {value, Question()} catch Class:Why:Stack -> {crash, Class, Why, Stack} end.
 
 kill_all(_, []) -> ok;
 kill_all(Session, Pids) ->
     [begin R = monitor(process, P), exit(P, kill), receive {'DOWN', R, _, _, _} -> ok end end || P <- Pids],
+    {Children, _} = news(Session),
+    kill_all(Session, Children).
+
+%% What the trace says: {[Pid that was started], [{Reason, Stack} of a crash]}
+news(Session) ->
     Ref = trace:delivered(Session, all), receive {trace_delivered, all, Ref} -> ok end,
-    kill_all(Session, children()).
-children() ->
+    news([], []).
+news(Pids, Crashes) ->
     receive
-        {trace, _, spawn, P, _} -> [P | children()];
-        T when element(1, T) =:= trace -> children()
-    after 0 -> [] end.
+        {trace, _, spawn, P, _} -> news([P | Pids], Crashes);
+        {trace, _, exit, {_, [{_, _, _, _} | _]} = Crash} -> news(Pids, [Crash | Crashes]);
+        T when element(1, T) =:= trace -> news(Pids, Crashes)
+    after 0 -> {Pids, lists:reverse(Crashes)} end.
 
 %% What a question may expect: a value, or a crash, or {crash, Term} for one that mentions a term.
 is_right(_, {crash, error, {blank_left, _, _}, _}) -> false;
@@ -260,10 +276,16 @@ why({died, killed}, _, _) -> ["It needed more than 256 MB of memory. That usuall
 why({died, Why}, _, Want) -> Want ++ ["Got:      the process ended, and said " ++ short(Why)];
 why({value, V}, _, Want) -> Want ++ ["Got:      " ++ short(V)];
 why({crash, Class, Why, Stack}, _, Want) ->
+    [First | More] = exception(Class, Why, Stack),
+    Want ++ ["Got:      " ++ First | ["          " ++ L || L <- More]].
+
+meanwhile([{Why, Stack}]) -> ["Meanwhile, a process that this started has crashed:" | ["  " ++ L || L <- exception(error, Why, Stack)]];
+meanwhile([]) -> [].
+
+exception(Class, Why, Stack) ->
     Trim = fun(M, _, _) -> M =:= ?MODULE orelse M =:= test end,
     Text = erl_error:format_exception(Class, Why, Stack, #{stack_trim_fun => Trim, format_fun => fun(T, I) -> cut(io_lib:format("~*.tkP", [I, T, 80]), 400) end}),
-    [First | More] = string:split(unicode:characters_to_list(Text), "\n", all),
-    Want ++ ["Got:      " ++ First | ["          " ++ L || L <- More]].
+    string:split(unicode:characters_to_list(Text), "\n", all).
 
 elsewhere(M, E) -> case [X || X := F <- exercises(), module_of(F) =:= M, X =/= E] of [X] -> io_lib:format(" in ~ts", [number(X)]); [] -> "" end.
 
@@ -278,7 +300,12 @@ cut(Text0, Max) -> Text = unicode:characters_to_list(Text0), case length(Text) >
 sources(Test) ->
     {ok, Text} = file:read_file(Test),
     {ok, Tokens, _} = erl_scan:string(unicode:characters_to_list(Text), {1, 1}, [return, text]),
-    funs(Tokens).
+    funs(questions(Tokens)).
+
+%% Only what's in questions(), and not the funs in helper functions
+questions([{atom, _, questions}, {'(', _}, {')', _}, {white_space, _, _}, {'->', _} | Ts]) ->
+    lists:takewhile(fun(T) -> element(1, T) =/= dot end, Ts);
+questions([_ | Ts]) -> questions(Ts).
 
 funs([{'fun', _}, {'(', _}, {')', _}, {white_space, _, _}, {'->', _} | Ts]) -> {Body, Rest} = to_end(Ts, 0, []), [Body | funs(Rest)];
 funs([_ | Ts]) -> funs(Ts);

@@ -2,7 +2,7 @@
 %% Tools for the tests. They work in ./ask as well, so you can type a question as you see it. Most of
 %% them make something happen at the worst possible moment, because waiting for that takes too long.
 -export([at_once/1, rush/2, frozen/2, gate/0, open/1, wait/1, wait_until/1, within/2, gone/1, received/2]).
--export([machines/1, unplug/1]).
+-export([machines/1, unplug/1, cut/1, heal/1, cut/2, heal/2, traffic/1]).
 
 %% at_once(Funs): runs each fun in a process of its own, all at the same time. The results are in the
 %% order of the funs, and {crashed, Reason} for one that crashed.
@@ -58,26 +58,55 @@ received(Pid, Fun) ->
     trace:session_destroy(Session),
     Counter ! {how_many, self()},
     receive {Counter, N} -> N end.
-count(N) -> receive {trace, _, 'receive', _} -> count(N + 1); {how_many, P} -> P ! {self(), N} end.
+count(N) ->
+    receive
+        {trace, _, 'receive', {trace_delivered, _, _}} -> count(N);    % that one was for us
+        {trace, _, 'receive', _} -> count(N + 1);
+        {how_many, P} -> P ! {self(), N}
+    end.
 
-%% machines(N): starts N more Erlang nodes, and loads the exercise there. They end with the question.
+%% machines(N): starts N more Erlang nodes, connects them all, and loads the exercise there. They end with
+%% the question. Its time limit doesn't include their start.
 machines(N) ->
+    Kit = persistent_term:get(course_kit, self()),
+    Kit ! machines_start,
     is_alive() orelse begin
         os:cmd("epmd -daemon"),
         {ok, _} = net_kernel:start(list_to_atom("course" ++ os:getpid()), #{name_domain => shortnames})
     end,
+    %% Otherwise, the next message would repair a connection that a test has cut.
+    application:set_env(kernel, dist_auto_connect, never),
     Modules = persistent_term:get(course_modules, []),
-    at_once([fun() -> machine(Modules) end || _ <- lists:seq(1, N)]).
+    Nodes = at_once([fun() -> machine(Modules) end || _ <- lists:seq(1, N)]),
+    [true = heal(A, B) || A <- Nodes, B <- Nodes, A < B],
+    %% Until the module global has met the others, two machines can register the same name.
+    [ok = erpc:call(Node, global, sync, []) || Node <- Nodes],
+    Kit ! machines_ready,
+    Kit =:= self() andalso receive machines_start -> receive machines_ready -> ok end end,
+    Nodes.
 
 machine(Modules) ->
     Me = self(),
     spawn(fun() ->
-        {ok, Peer, Node} = peer:start_link(#{name => peer:random_name(), connection => standard_io, args => ["-kernel", "prevent_overlapping_partitions", "false", "logger_level", "none"]}),
+        {ok, Peer, Node} = peer:start_link(#{name => peer:random_name(), connection => standard_io, args => [
+            "-kernel", "dist_auto_connect", "never", "prevent_overlapping_partitions", "false", "logger_level", "none"]}),
+        true = net_kernel:connect_node(Node),
         [{module, M} = erpc:call(Node, code, load_binary, [M, File, Code]) || {M, File, Code} <- Modules],
-        register(Node, self()), Me ! {self(), Node},
+        register(Node, self()),
+        Me ! {machine, Node},
         receive {unplug, P} -> peer:stop(Peer), P ! {unplugged, Node} end
     end),
-    receive {_, Node} when is_atom(Node) -> Node end.
+    receive {machine, Node} -> Node end.
 
 %% unplug(Node): pulls the plug.
 unplug(Node) -> Node ! {unplug, self()}, receive {unplugged, Node} -> ok end.
+
+%% cut(Node) and heal(Node): the connection from here to there. cut(A, B) and heal(A, B): between two others.
+cut(Node) -> erlang:disconnect_node(Node), wait_until(fun() -> not lists:member(Node, nodes()) end).
+heal(Node) -> net_kernel:connect_node(Node).
+cut(A, B) -> erpc:call(A, lab, cut, [B]).
+heal(A, B) -> erpc:call(A, lab, heal, [B]).
+
+%% traffic(Fun): how many bytes go to other machines and come from them while Fun runs?
+traffic(Fun) -> Before = bytes(), Fun(), bytes() - Before.
+bytes() -> lists:sum([N || {_, Port} <- erlang:system_info(dist_ctrl), {ok, Counts} <- [inet:getstat(Port, [recv_oct, send_oct])], {_, N} <- Counts]).
