@@ -1,9 +1,9 @@
 -module(storm).
-%% The harder half of the capstone in ../ASPECTS.md: programs that do several things at once, change
+%% The harder half of the capstone in ../CAPSTONE.md: programs that do several things at once, change
 %% their mind, never end, and whose copies move to other machines. And a simulated world that breaks
 %% them in a way that can be repeated. Run it in this folder, with OTP 29.2.1:
-%%   erlc -o /tmp storm.erl && erl +S 1 -noshell -pa /tmp -s storm start 1 5000
-%% `+S 1` means one scheduler. With more, the same plan can give different runs.
+%%   erlc -o /tmp storm.erl && erl -noshell -pa /tmp -s storm start 1 3000
+%% Only one scheduler is online while it runs. With more, the same plan can give different runs.
 -compile([export_all, nowarn_export_all]).
 -define(DAY, 86400).
 
@@ -96,30 +96,41 @@ key(P) -> #{id := Id, gen := G} = get(ctx), case mode() of no_generation -> {Id,
 boss(Q) -> #{boss := B} = get(ctx), Ref = make_ref(), B ! {ask, Ref, self(), Q}, receive {reply, Ref, A} -> A end.
 outside(Q) -> ask(outside, Q).
 %% If there's no answer, ask again. Every request can be repeated.
-ask(Whom, Q) -> Ref = make_ref(), sim() ! {request, Ref, self(), Whom, Q}, receive {reply, Ref, no_answer} -> ask(Whom, Q); {reply, Ref, A} -> A end.
+ask(Whom, Q) -> Ref = make_ref(), sim() ! {request, Ref, {here(), self()}, Whom, Q}, receive {reply, Ref, no_answer} -> ask(Whom, Q); {reply, Ref, A} -> A end.
 sim() -> maps:get(sim, get(ctx)).
 mode() -> maps:get(mode, get(ctx)).
+here() -> maps:get(here, get(ctx)).
 
 %% ================================================================ the boss of one program: it owns the log
 %% A log is {Generation, Argument, Entries}, the newest entry first. Its copies have a number, because
 %% the same machine can be in the old and in the new group.
-owner(Ctx, F, Epoch, Group) ->
-    put(ctx, Ctx), {Log = {Gen, Arg, _}, Group1} = take_over(Epoch, Group),
-    S = #{epoch => Epoch, group => Group1, log => Log, closed => [], waits => [], f => F},
+owner(Ctx, F, Me, Hint) ->
+    put(ctx, Ctx), {Log = {Gen, Arg, _}, Group, Epoch} = take_over(Me, Hint),
+    S = #{epoch => Epoch, group => Group, log => Log, closed => [], waits => [], f => F},
     boss_loop(S#{main => main(F, Gen, Arg)}).
 main(F, Gen, Arg) ->
     C = get(ctx), Me = self(),
     spawn_link(fun() -> put(ctx, C#{boss => Me, gen => Gen, path => [], n => 0}),
         try F(Arg) of R -> boss({finished, R}) catch throw:{again, _} -> ok end end).
 
-take_over(E, Group = {No, _}) ->
+%% One more than the highest number that two of them know. Two owners can choose the same number, so it's
+%% not the whole epoch.
+take_over(Me, Group = {No, _}) ->
+    E = {lists:max([N || {N, _} <- most(Group, {highest, No})]) + 1, case mode() of same_epoch -> here(); _ -> Me end},
     Logs = most(Group, {promise, No, E}),
-    {_, _, _, Log} = lists:max([{E0, G, length(Es), L} || {E0, L = {G, _, Es}} <- Logs]),
-    most(Group, {write, No, E, Log}),
-    case Log of {_, _, [{moved, New} | _]} -> take_over(E, New); _ -> {Log, Group} end.
+    Best = case mode() of
+        longest_log -> {Best0, _, L0} = lists:max([{size_of(L), {-N0, W}, L} || {{N0, W}, L} <- Logs]), {Best0, L0};
+        _ -> lists:max([{{E0, size_of(L)}, L} || {E0, L} <- Logs])
+    end,
+    case Best of
+        {_, Note = {moved, New}} ->
+            %% Perhaps only one of them has the note. Before anybody follows it, two of them must.
+            mode() =:= weak_note orelse most(Group, {write, No, E, Note}), sim() ! {knows, here(), New}, take_over(Me, New);
+        {_, Log} -> sim() ! {log, taken, {No, E}, Log}, most(Group, {write, No, E, Log}), {Log, Group, E}
+    end.
 
 append(S = #{log := {G, A, Es}}, E) -> save(S, {G, A, [E | Es]}).
-save(S = #{epoch := E, group := {No, _} = Group}, Log) -> most(Group, {write, No, E, Log}), S#{log := Log}.
+save(S = #{epoch := E, group := {No, _} = Group}, Log) -> most(Group, {write, No, E, Log}), sim() ! {log, confirmed, {No, E}, Log}, S#{log := Log}.
 
 %% Two of three, or die because somebody else took over.
 most({_, Ms}, Q) -> Refs = #{send(M, Q) => M || M <- Ms}, most(Refs, Q, []).
@@ -130,7 +141,7 @@ most(Refs, Q, As) ->
         {reply, Ref, no} when is_map_key(Ref, Refs) -> exit(somebody_else_took_over);
         {reply, Ref, {ok, A}} when is_map_key(Ref, Refs) -> most(maps:remove(Ref, Refs), Q, [A | As])
     end.
-send(M, Q) -> Ref = make_ref(), sim() ! {request, Ref, self(), {disk, M}, Q}, Ref.
+send(M, Q) -> Ref = make_ref(), sim() ! {request, Ref, {here(), self()}, {disk, M}, Q}, Ref.
 
 boss_loop(S = #{log := {G, _, Es}, closed := Closed, waits := Ws}) ->
     receive
@@ -167,7 +178,7 @@ boss_loop(S = #{log := {G, _, Es}, closed := Closed, waits := Ws}) ->
         {move, New} -> boss_loop(move(S, New))
     end.
 did(K, Es) -> case [R || {did, K0, R} <- Es, K0 =:= K] of [{message, _, What} | _] -> {did, What}; [R | _] -> {did, R}; [] -> new end.
-send_alarm(Until) -> Ref = make_ref(), sim() ! {request, Ref, self(), outside, {alarm, Until}}, Ref.
+send_alarm(Until) -> Ref = make_ref(), sim() ! {request, Ref, {here(), self()}, outside, {alarm, Until}}, Ref.
 
 %% Is there a message that somebody waits for?
 look(S = #{waits := Ws, log := {_, _, Es}}) ->
@@ -177,12 +188,14 @@ look(S = #{waits := Ws, log := {_, _, Es}}) ->
         [] -> S
     end.
 
+%% It keeps its epoch. Whoever has been replaced must not get a new one by moving.
 %% First the new group has everything. Then the old one says where it went. Then the old one is done.
-move(S = #{epoch := E, group := Old = {No, _}, log := Log = {G, A, Es}}, Ms) ->
-    New = {No + 1, Ms}, Tell = fun() -> most(Old, {write, No, E, {G, A, [{moved, New} | Es]}}) end,
+move(S = #{epoch := {_, Me} = E, group := Old = {No, _}, log := Log}, Ms) ->
+    New = {No + 1, Ms}, Tell = fun() -> most(Old, {write, No, E, {moved, New}}) end,
     mode() =:= moved_too_early andalso Tell(),
-    most(New, {promise, No + 1, E}), most(New, {write, No + 1, E, Log}), Tell(), sim() ! {moved, New},
-    S#{group := New}.
+    E1 = case mode() of new_epoch -> {lists:max([N || {N, _} <- most(New, {highest, No + 1})]) + 1, Me}; _ -> E end,
+    most(New, {promise, No + 1, E1}), most(New, {write, No + 1, E1, Log}), Tell(), sim() ! {moved, here(), New},
+    S#{group := New, epoch := E1}.
 
 %% ================================================================ the simulated world
 %% Disks, services, the network and the clock are data in one process. The programs are real. Nothing
@@ -195,12 +208,12 @@ simulate(F, Arg, Mode, Plan) ->
 sim(F, Arg, Mode, Plan) ->
     put(family, []),
     S = #{f => F, arg => Arg, mode => Mode, plan => Plan, step => 0, seq => 0, queue => [], disks => #{M => #{} || M <- [1, 2, 3, 4, 5]}, off => none,
-        owners => [], epoch => 0, group => {0, [1, 2, 3]}, now => 0, alarms => [], done => #{}, canceled => #{}, order => [],
+        cut => none, logs => [], owners => [], epoch => 0, hints => #{M => {0, [1, 2, 3]} || M <- [1, 2, 3, 4, 5]}, now => 0, alarms => [], done => #{}, canceled => #{}, order => [],
         message => unsent, acked => never, finished => [], trace => []},
     sim_loop(start_owner(S, 1)).
 
-start_owner(S = #{f := F, mode := Mode, epoch := E, group := G, owners := Os}, M) ->
-    C = #{sim => self(), id => t, mode => Mode}, P = spawn(fun() -> receive start -> owner(C, F, {E + 1, M}, G) end end),
+start_owner(S = #{f := F, mode := Mode, epoch := E, hints := Hs, owners := Os}, M) ->
+    C = #{sim => self(), id => t, mode => Mode, here => M}, P = spawn(fun() -> receive start -> owner(C, F, E + 1, map_get(M, Hs)) end end),
     1 = erlang:trace(P, true, [procs, set_on_spawn]), put(family, [P | get(family)]), P ! start,
     note(S#{epoch := E + 1, owners := [{M, P} | Os]}, {owner, M}).
 note(S = #{trace := T, step := N}, X) -> S#{trace := [{N, X} | T]}.
@@ -216,25 +229,28 @@ sim_loop(S0) ->
 
 take(S = #{seq := Q, queue := Qu, step := N}) ->
     receive
-        {request, Ref, P, outside, {alarm, T}} -> take(S#{alarms := [{T, Ref, P} | maps:get(alarms, S)]});
+        {request, Ref, {_, P}, outside, {alarm, T}} -> take(S#{alarms := [{T, Ref, P} | maps:get(alarms, S)]});
         {request, Ref, P, Whom, What} -> take(S#{seq := Q + 1, queue := Qu ++ [{N, Q, {request, Ref, P, Whom, What}}]});
         {got_it, _} -> take(case S of #{acked := never, now := T} -> S#{acked := T, message := acked}; _ -> S end);
-        {moved, {No, _} = G} -> take(case S of #{group := {No0, _}} when No > No0 -> forget_old(S#{group := G}); _ -> S end);
+        {log, What, When, Log} -> take(S#{logs := [{What, When, Log} | maps:get(logs, S)]});
+        {moved, _, G} -> take(everyone_knows(S, G));
+        {knows, M, G} -> take(S#{hints := (maps:get(hints, S))#{M := G}});
         {finished, R} -> take(S#{finished := lists:usort([R | maps:get(finished, S)])})
     after 0 -> S end.
 
-%% Once a group has moved, its logs are deleted. What's left is a note that says so. (Without it, an
-%% empty answer looks like a program that has never run.)
-forget_old(S = #{group := {New, _}, disks := Ds, mode := Mode}) ->
-    S#{disks := maps:map(fun(_, D) -> case Mode of no_note -> maps:filter(fun(No, _) -> No >= New end, D); _ -> maps:map(fun(No, _) when No < New -> gone; (_, X) -> X end, D) end end, Ds)}.
+%% Whoever can be reached is told where the copies are now. The others find out from the notes.
+everyone_knows(S = #{hints := Hs, off := Off, cut := Cut}, G = {No, _}) ->
+    S1 = S#{hints := maps:map(fun(M, {No0, _}) when M =/= Off, M =/= Cut, No0 < No -> G; (_, G0) -> G0 end, Hs)},
+    case S of #{mode := no_note, disks := Ds} -> S1#{disks := maps:map(fun(_, D) -> maps:filter(fun(N, _) -> N >= No end, D) end, Ds)}; _ -> S1 end.
 
-next_event(S = #{queue := Qu, off := Off, alarms := As, finished := Fin, owners := Os}) ->
-    Ready = [X || X = {_, _, {_, _, _, Whom, _}} <- Qu, Whom =/= {disk, Off}] ++ [X || X = {_, _, {answer, _, _, _}} <- Qu],
+next_event(S = #{queue := Qu, off := Off, cut := Cut, alarms := As, finished := Fin, owners := Os}) ->
+    Ready = [X || X = {_, _, M} <- Qu, arrives(M, Off, Cut)],
     Alive = [O || O = {_, P} <- Os, is_process_alive(P)],
+    Whole = Off =:= none andalso Cut =:= none,
     case {lists:sort(Ready), Alive, Fin} of
         {[X | _], _, _} -> sim_loop(deliver(X, S#{queue := Qu -- [X]}));
-        {[], _, [_ | _]} when Off =:= none -> {done, S};
-        {[], _, _} when Off =/= none -> sim_loop(S#{off := none});
+        {[], _, [_ | _]} when Whole -> {done, S};
+        {[], _, _} when not Whole -> sim_loop(S#{off := none, cut := none});
         {[], [], _} -> sim_loop(start_owner(S, 2));
         {[], _, _} -> case {S, lists:sort([A || A = {_, _, P} <- As, is_process_alive(P)])} of
             {#{message := sent}, _} -> sim_loop(send_message(S));
@@ -243,8 +259,12 @@ next_event(S = #{queue := Qu, off := Off, alarms := As, finished := Fin, owners 
         end
     end.
 
+%% A machine that's off gets nothing. One that's cut off only reaches its own disk, and the services.
+arrives({request, _, {From, _}, {disk, M}, _}, Off, Cut) -> M =/= Off andalso (From =:= M orelse (M =/= Cut andalso From =/= Cut));
+arrives(_, _, _) -> true.
+
 deliver({_, _, {answer, Ref, P, A}}, S) -> P ! {reply, Ref, A}, S;
-deliver({_, _, {request, Ref, P, Whom, Q}}, S = #{seq := Sq, queue := Qu, step := N}) ->
+deliver({_, _, {request, Ref, {_, P}, Whom, Q}}, S = #{seq := Sq, queue := Qu, step := N}) ->
     {A, S1} = handle(Whom, Q, S), (S1#{seq := Sq + 1, queue := Qu ++ [{N, Sq, {answer, Ref, P, A}}]}).
 
 handle({disk, M}, Q, S = #{disks := Ds, mode := Mode}) -> #{M := D} = Ds, {A, D1} = disk(Mode, Q, D), {A, S#{disks := Ds#{M := D1}}};
@@ -258,8 +278,7 @@ handle(outside, {do, K, Do}, S = #{done := Done, canceled := C, order := O}) ->
 handle(outside, {cancel, K}, S = #{done := Done, canceled := C, mode := Mode}) ->
     case is_map_key(K, Done) orelse Mode =/= cancel_forgets of true -> {ok, note(S#{canceled := C#{K => yes}}, {cancels, K})}; false -> {ok, S} end.
 
-disk(_, {_, No, _}, D) when map_get(No, D) =:= gone -> {no, D};
-disk(_, {_, No, _, _}, D) when map_get(No, D) =:= gone -> {no, D};
+disk(_, {highest, No}, D) -> case D of #{No := {P, _, _}} -> {{ok, P}, D}; _ -> {{ok, {0, 0}}, D} end;
 disk(Mode, {promise, No, E}, D) ->
     {P, AE, L} = maps:get(No, D, {{0, 0}, {0, 0}, {0, first, []}}),
     case E > P orelse Mode =:= no_epochs of true -> {{ok, {AE, L}}, D#{No => {E, AE, L}}}; false when E =:= P -> {{ok, {AE, L}}, D}; false -> {no, D} end;
@@ -271,27 +290,37 @@ disk(Mode, {write, No, E, L}, D) ->
         true -> {{ok, ok}, D#{No => {E, E, L}}};
         false -> {no, D}
     end.
+%% A note is the last thing that's written, so it's larger than every log.
+size_of({moved, _}) -> {moved, 0};
 size_of({G, _, Es}) -> {G, length(Es)}.
 
 %% ================================================================ what can go wrong
 fault({delay, D}, S = #{queue := Qu, step := N}) -> case lists:sort(Qu) of [] -> S; [X = {_, Q, M} | _] -> note(S#{queue := [{N + D, Q, M} | Qu -- [X]]}, {delay, D, short(M)}) end;
 fault(lose, S = #{queue := Qu, step := N}) ->
     case lists:sort(Qu) of
-        [X = {_, Q, {request, Ref, P, _, _} = M} | _] -> note(S#{queue := [{N + 20, Q, {answer, Ref, P, no_answer}} | Qu -- [X]]}, {lost, short(M)});
+        [X = {_, Q, {request, Ref, {_, P}, _, _} = M} | _] -> note(S#{queue := [{N + 20, Q, {answer, Ref, P, no_answer}} | Qu -- [X]]}, {lost, short(M)});
         [X = {_, Q, {answer, Ref, P, _} = M} | _] -> note(S#{queue := [{N + 20, Q, {answer, Ref, P, no_answer}} | Qu -- [X]]}, {lost, short(M)});
         _ -> S
     end;
 fault({twice, D}, S = #{queue := Qu, step := N, seq := Sq}) -> case lists:sort(Qu) of [{_, _, M} | _] -> note(S#{seq := Sq + 1, queue := Qu ++ [{N + D, Sq, M}]}, {twice, short(M)}); _ -> S end;
-fault({dies, M}, S = #{owners := Os}) ->
-    [exit(P, kill) || {M0, P} <- Os, M0 =:= M], S1 = note(S#{off := M, owners := [O || O = {M0, _} <- Os, M0 =/= M]}, {dies, M}),
+%% What a machine was about to send may be gone as well, or it may be on its way.
+fault({dies, M, Mail}, S = #{owners := Os, queue := Qu}) ->
+    [exit(P, kill) || {M0, P} <- Os, M0 =:= M],
+    S1 = note(S#{off := M, owners := [O || O = {M0, _} <- Os, M0 =/= M], queue := [X || X = {_, _, X0} <- Qu, not (Mail =:= lost andalso sender(X0) =:= M)]}, {dies, M, Mail}),
     case [x || {_, P} <- maps:get(owners, S1), is_process_alive(P)] of [] -> start_owner(S1, M rem 5 + 1); _ -> S1 end;
-fault(back, S) -> note(S#{off := none}, back);
+%% The others think that it's dead. It thinks that the others are dead.
+fault({cut, M}, S = #{owners := Os, off := Off}) ->
+    S1 = note(S#{cut := M}, {cut, M}), Next = M rem 5 + 1,
+    case [x || {M0, P} <- Os, M0 =/= M, is_process_alive(P)] of [] when Next =/= Off -> start_owner(S1, Next); _ -> S1 end;
+fault(back, S) -> note(S#{off := none, cut := none}, back);
 fault({takes_over, M}, S = #{off := Off}) when M =/= Off -> start_owner(S, M);
 fault(four_days, S = #{now := T, alarms := As}) ->
     T1 = T + 4 * ?DAY, {Ring, Rest} = lists:partition(fun({A, _, _}) -> A =< T1 end, As), [P ! {reply, Ref, rings} || {_, Ref, P} <- Ring], note(S#{now := T1, alarms := Rest}, four_days);
 fault(confirm, S = #{message := unsent}) -> send_message(note(S#{message := sent}, confirm));
 fault({move, Ms}, S = #{owners := [{_, P} | _]}) -> P ! {move, Ms}, note(S, {move, Ms});
 fault(_, S) -> S.
+sender({request, _, {M, _}, _, _}) -> M;
+sender(_) -> none.
 send_message(S = #{owners := Os}) -> case [P || {_, P} <- Os, is_process_alive(P)] of [P | _] -> P ! {message, x, m1, confirm}, S; [] -> S end.
 short({request, _, _, Whom, Q}) -> {to, Whom, case Q of {write, No, E, {G, _, [Last | _]}} -> {write, No, E, G, Last}; _ -> Q end};
 short({answer, _, _, A}) -> {answer, case A of {ok, {_, {_, _, _}}} -> log; _ -> A end}.
@@ -307,6 +336,11 @@ look_around() ->
     case lists:any(fun([{status, St} | _]) -> St =/= waiting; (_) -> true end, Is) of true -> busy; false -> lists:zip(Ps, Is) end.
 
 %% ================================================================ did it keep its promise?
+%% What was confirmed is in every later owner's log.
+judge(notes, X) -> judge(log, X);
+judge(log, {done, #{logs := Logs}}) ->
+    Lost = [{W1, W2} || {confirmed, W1, L1} <- Logs, {taken, W2, L2} <- Logs, W1 < W2, not has_all(L1, L2)],
+    case Lost of [] -> ok; _ -> {lost, hd(lists:sort(Lost))} end;
 judge(trip, {done, S = #{finished := Fin, acked := Ack}}) ->
     Left = lists:sort([Do || {_, Do, _} <- active(S)]),
     case Fin of
@@ -322,44 +356,73 @@ judge(_, {stuck, _}) -> stuck;
 judge(_, X) -> X.
 active(#{order := O, canceled := C}) -> [X || X = {K, _, _} <- O, not is_map_key(K, C)].
 
+has_all({G1, _, _}, {G2, _, _}) when G1 < G2 -> true;
+has_all({G, _, Es1}, {G, _, Es2}) -> lists:suffix(Es1, Es2);
+has_all(_, _) -> false.
+
 test(Prog, Mode, Plan) -> judge(Prog, simulate(prog(Prog), x, Mode, Plan)).
+prog(log) -> prog(trip);
+%% Not a program that anybody would write: each owner has something else to say.
+prog(notes) -> fun(first) -> [boss({did, [I], {here(), I}}) || I <- lists:seq(1, 12)], noted end;
 prog(trip) -> fun(first) -> trip(ann) end;
 prog(rent) -> fun(first) -> rent(1); (N) -> rent(N) end.
 
-%% Plan number Seed. It doesn't depend on the plans before it.
-plan(Seed) ->
-    S0 = rand:seed_s(exsss, Seed), {N, S1} = rand:uniform_s(14, S0),
-    {Fs, _} = lists:mapfoldl(fun(_, S) -> {K, Sa} = rand:uniform_s(260, S), {F, Sb} = one(Sa), {{K, F}, Sb} end, S1, lists:seq(1, N + 2)), lists:sort(Fs).
-one(S) ->
-    {K, S1} = rand:uniform_s(16, S), {M, S2} = rand:uniform_s(5, S1), {D, S3} = rand:uniform_s(120, S2),
-    {case K of
-        _ when K =< 4 -> {delay, D}; 5 -> lose; 6 -> lose; 7 -> {twice, D}; 8 -> {dies, M}; 9 -> {dies, M}; 10 -> back; 11 -> {takes_over, M}; 12 -> {takes_over, M};
-        13 -> four_days; 14 -> confirm; 15 -> confirm; 16 -> {move, lists:sublist(lists:nthtail(M - 1, [1, 2, 3, 4, 5, 1, 2]), 3)}
-     end, S3}.
+%% Plan number Seed. It doesn't depend on the plans before it. Two things make it much better than faults that
+%% are simply chosen at random:
+%% - Each plan uses only a few kinds of faults, and more of each.
+%% - In two of three plans, the network is bad all the time. Most mistakes need a write that only some disks get.
+%% With both, the rarest mistake below is found in one of 2,000 plans. Before, it was one of 60,000.
+plan(Prog, Seed) ->
+    %% For the log alone, only what happens to machines and to the network between them.
+    Few = plan1(Seed, case Prog of notes -> [4, 5, 6, 8, 9, 8, 9]; _ -> lists:seq(1, 9) end),
+    {Noise, S1} = rand:uniform_s(3, rand:seed_s(exsss, -Seed)),
+    {Bad, _} = lists:mapfoldl(fun(K, S) -> {X, Sa} = rand:uniform_s(10, S), {D, Sb} = rand:uniform_s(60, Sa), {[{K, {delay, D}} || X < 2 * Noise - 1], Sb} end, S1, lists:seq(1, 200)),
+    lists:sort(lists:append([Few | Bad])).
+plan1(Seed, AllKinds) ->
+    S0 = rand:seed_s(exsss, Seed), {HowMany, S1} = rand:uniform_s(4, S0), {N, S2} = rand:uniform_s(14, S1), {Span, S3} = rand:uniform_s(4, S2),
+    {Kinds, S4} = lists:mapfoldl(fun(_, S) -> {I, Sx} = rand:uniform_s(length(AllKinds), S), {lists:nth(I, AllKinds), Sx} end, S3, lists:seq(1, HowMany)),
+    {Fs, _} = lists:mapfoldl(fun(_, S) ->
+        {K, Sa} = rand:uniform_s(Span * 65, S), {Kind, Sb} = rand:uniform_s(HowMany, Sa), {F, Sc} = one(lists:nth(Kind, Kinds), Sb), {{K, F}, Sc} end, S4, lists:seq(1, N + 2)),
+    {At, _} = rand:uniform_s(260, rand:seed_s(exsss, -Seed)),
+    lists:sort([{At, confirm} || Seed rem 4 > 0] ++ Fs).
+one(Kind, S) ->
+    {M, S1} = rand:uniform_s(5, S), {D, S2} = rand:uniform_s(120, S1),
+    {case Kind of
+        1 -> {delay, D}; 2 -> lose; 3 -> {twice, D}; 4 -> {dies, M, lists:nth(1 + D rem 2, [sent, lost])}; 5 -> back; 6 -> {takes_over, M};
+        7 -> four_days; 8 -> {move, lists:sublist(lists:nthtail(M - 1, [1, 2, 3, 4, 5, 1, 2]), 3)}; 9 -> {cut, M}
+     end, S2}.
 
 %% Drop faults as long as it's still wrong.
 shrink(Prog, Mode, Plan) -> case [P || F <- Plan, P <- [Plan -- [F]], test(Prog, Mode, P) =/= ok] of [] -> Plan; [P | _] -> shrink(Prog, Mode, P) end.
 
-find(Prog, Mode, Seeds) -> case [Seed || Seed <- Seeds, test(Prog, Mode, plan(Seed)) =/= ok] of [] -> none; [Seed | _] -> Seed end.
+%% All of them are tried.
+find(Prog, Mode, Seeds) -> case [Seed || Seed <- Seeds, test(Prog, Mode, plan(Prog, Seed)) =/= ok] of [] -> none; [Seed | _] -> Seed end.
 %% The same, but it stops at the first.
 first_bad(_, _, N, Max) when N > Max -> none;
-first_bad(Prog, Mode, N, Max) -> case test(Prog, Mode, plan(N)) of ok -> first_bad(Prog, Mode, N + 1, Max); _ -> N end.
+first_bad(Prog, Mode, N, Max) -> case test(Prog, Mode, plan(Prog, N)) of ok -> first_bad(Prog, Mode, N + 1, Max); _ -> N end.
 
 %% Mistakes that a student could make, and the program that shows each.
 mistakes() -> [
-    {trip, no_epochs, "everyone may write"},
+    {notes, no_epochs, "everyone may write"},
+    {notes, same_epoch, "two owners on the same machine can have the same epoch"},
+    {notes, longest_log, "take the longest log, and not the one from the latest owner"},
+    {notes, moved_too_early, "say where the copies went before they're there"},
+    {notes, no_note, "a retired machine answers with an empty log"},
+    {notes, new_epoch, "an owner gets a new epoch by moving, although it has been replaced"},
+    {notes, weak_note, "follow a note that only one machine has"},
     {trip, not_begun, "a step is written down only when it's done"},
     {trip, cancel_forgets, "the service ignores a cancel for something it hasn't seen"},
     {trip, early_answer, "say 'got it' before it's written down"},
-    {trip, moved_too_early, "say where the copies went before they're there"},
-    {trip, no_note, "a retired machine answers with an empty log"},
     {rent, no_generation, "number the steps from 1 again after starting over"}].
 
 start(Args) ->
-    [From, N] = [list_to_integer(atom_to_list(A)) || A <- Args], logger:set_primary_config(level, none),
-    [io:format("right engine, ~s, plans ~b to ~b: ~p~n", [P, From, From + N - 1, find(P, right, lists:seq(From, From + N - 1))]) || P <- [trip, rent]],
-    Trace = fun(Seed) -> {_, #{trace := T}} = simulate(prog(trip), x, right, plan(Seed)), T end,
+    [From, N] = [list_to_integer(atom_to_list(A)) || A <- Args], logger:set_primary_config(level, none), erlang:system_flag(schedulers_online, 1),
+    [io:format("right engine, ~s, plans ~b to ~b: ~p~n", [P, From, From + N - 1, find(P, right, lists:seq(From, From + N - 1))]) || P <- [notes, trip, rent]],
     From =:= 1 andalso begin
+        Trace = fun(Seed) -> {_, #{trace := T}} = simulate(prog(trip), x, right, plan(trip, Seed)), T end,
         io:format("run 300 plans 5 times each: ~b of them differ~n", [length([S || S <- lists:seq(1, 300), length(lists:usort([Trace(S) || _ <- lists:seq(1, 5)])) > 1])]),
-        [begin Bad = first_bad(P, Mode, 1, 5000), Small = shrink(P, Mode, plan(Bad)), io:format("~s~n    plan ~b, smallest: ~0p~n    ~0p~n", [What, Bad, Small, test(P, Mode, Small)]) end || {P, Mode, What} <- mistakes()]
+        [case first_bad(P, Mode, 1, 10000) of
+             none -> io:format("~s~n    not found~n", [What]);
+             Bad -> Small = shrink(P, Mode, plan(P, Bad)), io:format("~s~n    plan ~b, smallest: ~0p~n    ~0p~n", [What, Bad, Small, test(P, Mode, Small)])
+         end || {P, Mode, What} <- mistakes()]
     end, halt().

@@ -1,12 +1,12 @@
 # Erlang Aspects
 
 **Status: built in `languages/erlang/`, all 8 aspects with 80 exercises. The human approved the plan, and
-hasn't checked the built exercises yet. The capstone is still a sketch.** Where this text and an exercise differ,
-the exercise is right.
+hasn't checked the built exercises yet. The capstone is planned in `CAPSTONE.md`, and isn't built.** Where this
+text and an exercise differ, the exercise is right.
 
 This is the brief for the Erlang module: what it teaches, why Erlang, and 80 exercises in order. Claims marked ✔
 were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` and `habits2.erl` for the exercises,
-`storm.erl` and `carry.erl` for the capstone, and `platform.erl` for the rest.
+`carry.erl`, `storm.erl`, `real.erl` and `many.erl` for the capstone, and `platform.erl` for the rest.
 
 ---
 
@@ -599,117 +599,14 @@ replication
 
 ---
 
-## Capstone: Carry On (a sketch)
+## Capstone: Carry On
 
-It gets its own `CAPSTONE.md` before it's built.
+The student writes an engine for programs that must finish, and the cluster that it runs on. A trip with a seat, a
+room, a bill and a ticket is an ordinary function that waits for three days. Whatever happens to the machines
+meanwhile, in the end everything is booked once, or nothing is.
 
-The student writes an engine for programs that must finish, and the cluster that it runs on. Such
-a program is an ordinary function:
-
-```erlang
-trip(Who) ->
-    attempt(fun() ->
-        [Seat, Room] = all([
-            fun() -> step({seat, Who}) end,
-            fun() -> first([fun() -> step({room, north, Who}) end,
-                            fun() -> step({room, south, Who}) end]) end]),
-        step({charge, Who}),
-        case wait_for(confirm, days(3)) of
-            confirm -> step({ticket, Who}), {travels, Seat, Room};
-            timeout -> give_up(never_confirmed)
-        end
-    end, fun(Why) -> {canceled, Why} end).
-```
-
-It asks the airline and two hotels at the same time, and takes the hotel that answers first. It
-waits for three days. **Whatever happens to the machines meanwhile, in the end Ann has one seat,
-one room, one ticket and one bill, or nothing at all.** Nothing in the function says how. In the
-languages you know, this is a table of states, a queue, a scheduler, and code that compares them
-after a crash.
-
-**Where the puzzle is.** Writing down each answer and running the function again from the top is
-the easy part, and it's milestone 1. Then the questions start:
-
-- The machine died after asking the hotel, and before it wrote that down. Was the room booked?
-  Nobody knows, and it has to be canceled anyway.
-- The request to cancel overtakes the request to book.
-- Two things run at the same time. Which one is "step 3" when the function runs again?
-- A program that pays the rent every month never ends, and its log never stops growing. Cut it
-  off, and the first step of this month looks like the first step of last month.
-- A machine is replaced. Its copies go to another one, and the program must not stop, although its
-  owner can die in the middle of the move.
-
-### Twelve milestones in four parts
-
-The other capstones have eight. Each part ends with something that works and can be shown.
-
-| | # | What must hold | Starts from |
-|---|---|---|---|
-| **One machine** | 1 | After a crash, the program carries on, and no finished step is done again | 01/09, 06/09 |
-| | 2 | The crash comes between doing a step and writing it down. Ann pays once | 08/04 |
-| | 3 | It waits for three days, or for a message. What was confirmed once is never forgotten | 03/06, 05/10 |
-| **Richer programs** | 4 | Several steps at the same time, and the log still fits when they finish in another order | 03/04, 04/07 |
-| | 5 | The first one wins. If a program changes its mind, everything that it began is undone, also what nobody is sure about | 04/08, 06/08 |
-| | 6 | Programs that never end, with a log that doesn't grow | 06/09 |
-| **Many machines** | 7 | Any machine may die, or only be slow and come back believing that it's still in charge | 08/06, 08/08, 08/10 |
-| | 8 | Five machines. One is taken away for good, another one is new, and its programs move while they run | 08/08, 07/07 |
-| | 9 | 10,000 programs, more work than the machines can do, and steps that hang or eat all memory. Nobody waits for somebody else's broken step | 04/10, 07/04–05, 07/09 |
-| **Never stop** | 10 | A simulated world that finds the smallest set of faults that breaks an engine. Seven broken engines are given, and the student's own must survive | 05/08–09, 06/10, 08/09 |
-| | 11 | 300 programs hit the same bug. They wait, somebody loads the repaired code, and they carry on from that line. If the new code doesn't fit an old log, the program says so | 04/09, 07/06–07 |
-| | 12 | All of it at once on five real nodes: customers on TCP, a new version, a machine replaced, and the plug pulled. At the end, the books balance | 05/10, 07/10, 08/10 |
-
-**Why it's the capstone for this language.** High availability is what Erlang was made for, and
-here it's the whole task. Each process already gets everything through messages, so there's one
-place to record them, and one place to break them. Thousands of programs can wait for days, a
-process each. And milestone 10 controls *real* processes: it lets them run until all of them wait,
-and then does exactly one thing. Threads that share memory can't be held still like that.
-
-### What was tried
-
-`prototype/storm.erl` is an engine with milestones 1 to 8, in about 130 lines without comments,
-and the simulated world of milestone 10. ✔
-
-- **It works.** 320,000 random plans, each with up to 16 faults: machines that die, two owners at
-  once, lost, late and doubled messages, a clock that jumps, and copies that move. No promise was
-  broken.
-- **The world finds mistakes, but not all.** I planted eight that a student might make. Seven were
-  found within 1,000 plans, and shrunk to five faults or fewer. The eighth wasn't found in 24,000:
-  an owner that takes over the longest log, and not the one from the newest epoch. I don't know
-  whether the faults are too tame, or whether it does no harm in this design. Find out before
-  building milestone 7.
-- **It found one of mine.** In my first version, a machine whose copies had moved away answered
-  with an empty log, and the next owner started the trip again. It took a move, a second owner and
-  a confirmation at the right moment. I wouldn't have thought of testing that.
-- **The same plan gives the same run:** 300 plans, 5 times each, without a difference. That needs
-  a single scheduler (`erl +S 1`). With four, 122 of the 300 differed.
-
-`prototype/carry.erl` is the smaller engine from the first draft, on three real nodes. It also
-shows that the two familiar designs fail: a status that's saved after each step does a step twice
-in 87 of 484 runs, and taking over after a timeout gives two different endings in 22. ✔
-
-**Not tried:** milestones 9, 11 and 12, a store for the list of who has which copies (the
-simulation simply knows it), real splits between nodes, and all of it as exercises.
-
-**What to measure first.** Cages get in each other's way. On a busy machine, one at a time took 0.7 ms, three at
-once 4 ms each, and ten at once 19 ms each. ✔ Each cage asks every process for its group leader, and asks again
-when any process has just ended. 10,000 programs with several steps each need something faster: perhaps a cage
-that asks only new processes, or only cages for steps from strangers.
-
-**What it can't do.** If the machine dies after charging and before writing that down, the next
-one charges again. That's only safe if the bank recognizes the repeated request by its number. No
-engine gets around this, and 08/04 is where the student finds out.
-
-**This exists.** Temporal and Restate are products with this idea, and FoundationDB is known for
-being tested in a simulation like milestone 10. Say so, and compare at the end. The point isn't to
-compete with them, but that the student has every part of one in hand.
-
-**Considered and dropped:**
-
-| Idea | Why not |
-|------|---------|
-| A fuzzer that survives its targets | AFL is the standard. What counts there is speed, where Erlang is weak, and a worker that's lost costs nothing. What was good about it is now milestone 10, which changes *when things fail*, and not bytes. |
-| A chat service on several machines | It's the closest to Erlang's history, but a lost message is easily forgiven, so there's less to prove. The relay in the exercises covers it. |
-| A key-value store with Raft | That's a well-known course project in Go, and the algorithm would matter more than the language. |
+It has twelve milestones in four parts. `CAPSTONE.md` has the plan, and what the prototypes showed. It isn't built
+yet.
 
 ---
 

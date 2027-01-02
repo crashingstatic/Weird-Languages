@@ -12,7 +12,7 @@ is for agents working on the repo.
 | Clojure, `languages/clojure/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Haskell, `languages/haskell/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
 | Prolog, `languages/prolog/` | Built: 8 aspects, 80 exercises, a capstone and a student devcontainer. Fix or extend it. Don't rebuild it. |
-| Erlang, `languages/erlang/` | Built: 8 aspects, 80 exercises and a student devcontainer. Fix or extend them. Don't rebuild them. The capstone is a sketch in `.bootstrap/erlang/ASPECTS.md`. |
+| Erlang, `languages/erlang/` | Built: 8 aspects, 80 exercises and a student devcontainer. Fix or extend them. Don't rebuild them. The capstone isn't built: `.bootstrap/erlang/CAPSTONE.md` is the plan, and the human checks it first. |
 
 ## Read before you work
 

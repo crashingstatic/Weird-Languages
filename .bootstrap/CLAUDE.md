@@ -14,7 +14,7 @@ agents: the spec, a brief for each language, skills and prompts.
   devcontainer exist. See "Prolog" below.
 - **v4, Erlang: built, without its capstone.** All 8 aspects (80 exercises) and the student
   devcontainer exist. The human hasn't checked aspects 02–08 yet. The capstone, a system that stays
-  up while its machines fail, is a sketch in `erlang/ASPECTS.md`. It needs its own `CAPSTONE.md` first.
+  up while its machines fail, is planned in `erlang/CAPSTONE.md`. The human checks the plan first.
 - **Bug hunt: on hold.** `BUG_HUNT.md` is a design for optional material: security holes that are
   unique to each language, in one service per language. The human has approved the format, and wants
   to build it once all languages have been fleshed out. Don't start before the human says so.
@@ -48,7 +48,8 @@ agents: the spec, a brief for each language, skills and prompts.
 │   ├── brute.py                        # an independent attack finder, slow and simple
 │   └── compare.pl                      # compares the capstone's reference with it
 ├── erlang/
-│   ├── ASPECTS.md                      # goals, all 8 aspects, a sketch of the capstone, authoring rules
+│   ├── ASPECTS.md                      # goals, all 8 aspects, authoring rules
+│   ├── CAPSTONE.md                     # the plan for a system that stays up (12 milestones), not built
 │   ├── gates.py                        # checks each exercise's solution, starter, old way and mistakes
 │   ├── mistakes/                       # wrong answers the tests must reject
 │   └── prototype/                      # the code behind the ✔ marks; the capstone's part is still needed
