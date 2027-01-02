@@ -89,11 +89,11 @@ abstraction barriers. And you'll see that data can even be made of functions.
 
 **SICP:** Chapters 2.4-2.5
 
-Polymorphism in Clojure comes in two flavors: multimethods (open dispatch on
-any function of the arguments) and protocols (closed dispatch on the type of
-the first argument). They solve different problems. You'll learn when a class
-hierarchy is the wrong reflex and how Clojure separates the choice of dispatch
-axis from the implementation.
+Polymorphism in Clojure comes in two flavors: multimethods (dispatch on any
+function of the arguments) and protocols (dispatch on the type of the first
+argument, and nothing else). Others can add cases to both. They solve
+different problems. You'll learn when a class hierarchy is the wrong reflex
+and how Clojure separates the choice of dispatch axis from the implementation.
 
 **Prerequisites:** Aspects 01-04.
 
@@ -150,8 +150,8 @@ After all 8 aspects, you build a small Datalog query engine: EAV fact storage,
 pattern matching with logic variables, multi-clause joins, recursive rules, and
 a thin macro layer for surface syntax. It ties together data modeling (aspect
 04), sequence pipelines (02), recursion (03), choosing by shape (05),
-environments (08), and the "macros should be thin" lesson (07). Eight milestones, about 300 lines of
-Clojure.
+environments (08), and the "macros should be thin" lesson (07). Eight
+milestones, about 300 lines of Clojure.
 
 See `capstone/README.md` for the full breakdown.
 

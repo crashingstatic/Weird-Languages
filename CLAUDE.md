@@ -70,8 +70,8 @@ python3 .bootstrap/prolog/gates.py capstone
 python3 .bootstrap/erlang/gates.py 01    # the same four checks
 ```
 
-`gates.py 01 05 07` checks only those exercises. The scripts never change the real files. In
-Clojure, some exercises have no mistakes listed yet: add one when you change the exercise.
+`gates.py 01 05 07` checks only those exercises. The scripts never change the real files. Clojure's
+capstone has no gate script: try mistakes in a copy of its reference.
 
 ## Rules
 

@@ -50,7 +50,6 @@ agents: the spec, a brief for each language, skills and prompts.
 │   ├── gates.py                        # checks each exercise's solution, starter, old way and mistakes
 │   ├── mistakes/                       # wrong answers the tests must reject
 │   └── prototype/                      # the code behind the ✔ marks; delete once the module is built
-├── reviews/                            # which exercises aren't puzzles yet, and how to change them
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md
