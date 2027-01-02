@@ -25,18 +25,20 @@
 (defn- self-evaluating? [exp]
   (or (number? exp) (string? exp) (boolean? exp) (nil? exp)))
 
-;; TASK: Implement make-global-env and apply-primitive.
-;; make-global-env should return an environment with primitives bound.
-;; Each primitive is a map {:type :primitive :fn <clojure-fn>}.
-;; Bind at least: +, -, *, /, =, <, >, not.
+;; TASK: Write make-global-env and apply-primitive, and teach Tiny `and`.
+;; A primitive is a map like {:type :primitive :fn +}.
 
-(defn make-global-env []
+(defn make-global-env
+  "An environment with the primitives + - * / = < > not."
+  []
   (throw (ex-info "not implemented" {})))
 
-(defn apply-primitive [proc args]
+(defn apply-primitive
+  "Calls a primitive with arguments that are already evaluated."
+  [proc args]
   (throw (ex-info "not implemented" {})))
 
-;; === PROVIDED: eval dispatch ===
+;; === PROVIDED: eval dispatch. You may have to change it. ===
 
 (defn tiny-eval [exp env]
   (cond

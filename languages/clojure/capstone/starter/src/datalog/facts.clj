@@ -2,8 +2,8 @@
   "Milestone 1 — Fact storage.
 
    Facts are EAV triples: 3-element vectors of [entity attribute value].
-   Implement the fact-base as a Clojure set so duplicates dedupe for
-   free.")
+   Adding a fact that's already there changes nothing. Choose how to
+   store them. Only these five functions know.")
 
 (defn fact-base
   "Construct an empty fact-base, optionally seeded with an initial coll

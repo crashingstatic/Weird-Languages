@@ -3,7 +3,7 @@
 
    Query execution is a sequence-pipeline (aspect 02): for each fact, try
    to match the pattern, keep the bindings that succeed. Joining clauses
-   is a fold (aspect 03): each new clause filters and extends the
+   is a fold (02/06): each new clause filters and extends the
    bindings produced by the previous clauses."
   (:require [datalog.facts :as facts]
             [datalog.unify :as u]))

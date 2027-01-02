@@ -7,7 +7,7 @@ can be staged.
 
 ## Why this capstone
 
-The course already includes a metacircular evaluator (aspect 08), which is the canonical
+The course already includes an evaluator (aspect 08), which is the canonical
 SICP capstone. Rather than reuse that, the capstone uses a different paradigm that ties
 the rest of the course together:
 
@@ -47,9 +47,9 @@ A complete query example:
 
 ```clojure
 (def facts
-  [[:alice :parent :bob]
-   [:bob   :parent :carol]
-   [:carol :parent :dave]])
+  (fact-base [[:alice :parent :bob]
+              [:bob   :parent :carol]
+              [:carol :parent :dave]]))
 
 (def rules
   '[[(ancestor ?a ?d)
@@ -87,6 +87,7 @@ Tests:
 - `(match '[?e :name ?n] [:alice :name "Alice"])` returns `{?e :alice ?n "Alice"}`
 - `(match '[?e :name ?n] [:alice :age 30])` returns `nil`
 - A pattern with the same variable twice requires consistency.
+- A variable that's bound to `false` has to match `false`, and not `true`.
 
 ### Milestone 3 — Single-clause queries
 
@@ -126,18 +127,25 @@ Tests cover a simple non-recursive rule (e.g., `(grandparent ?g ?c)` defined in 
 of two `parent` clauses), and a rule with a constant in its head (e.g.,
 `(role ?p :parent)`), which must appear in the derived tuple.
 
+Copying the rule's body into the query, with the caller's arguments filled in, is the
+obvious design. It fails: if the query uses a variable that the rule also uses inside, as
+in `(grandparent ?p ?x)`, the two get mixed up. There's a test for that. The design also
+can't survive milestone 7, so the README tells students to read those tests first.
+
 ### Milestone 7 — Recursive rules
 
-Extend the rule machinery to support recursive rules. Implement using **semi-naive
-evaluation**: iterate the rule until the result set stops growing.
+Extend the rule machinery to support recursive rules. The reference uses **naive
+evaluation**: it applies all rules to everything known so far, until the result set stops
+growing. Semi-naive evaluation, which only looks at what's new, is a "where to go next".
 
 Tests cover:
 - `ancestor` defined recursively from `parent`
 - `reachable` from a graph of `edge` facts
-- A rule that *would* infinite-loop if you weren't checking for fixed-point
+- A rule that starts by using itself, with all ten answers
+- Two rules that use each other, with all four answers
 
-This is the milestone where most students will struggle. Hint that the answer is to
-keep applying the rule until no new facts are derived.
+This is the milestone where most students will struggle. Give them "least fixed point" to
+search for, and not the loop.
 
 ### Milestone 8 — Surface syntax macro
 
@@ -151,7 +159,7 @@ Tests prove that the macro version produces identical results to the data versio
 ## Reference solution
 
 The `.solutions/reference/` directory contains a complete working implementation in
-~300–500 lines of Clojure. The file structure mirrors the milestones:
+fewer than 300 lines of Clojure. The file structure mirrors the milestones:
 
 ```
 .solutions/reference/
@@ -177,7 +185,10 @@ either `(throw (ex-info "not implemented" {:milestone N}))` or absent. The `deps
 and the test runner are pre-wired so the student can run `clojure -M:test` from day one
 and see what's failing.
 
-The starter README lists the milestones in order with one paragraph each.
+The docstrings say what each milestone wants, and the capstone's README lists the
+milestones. Neither names the function or the loop that solves one. There are no stubs for
+the reference's helpers (`project`, `match-clause`, `saturate` and others), because those
+are the design.
 
 ## Tests
 
@@ -208,6 +219,8 @@ without hanging the test runner.
 
 - All 8 milestone test files pass against the reference.
 - All 8 milestone test files fail against the starter.
+- The tests reject the plausible mistakes. There's no gate script for this capstone: try
+  them in a copy of the reference.
 - The student can run the example query at the top of this file and get the expected
   result, executing against their own implementation.
 - The reference solution README walks through which aspects of the course each piece

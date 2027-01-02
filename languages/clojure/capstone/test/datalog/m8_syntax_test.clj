@@ -38,7 +38,7 @@
 
 (deftest macro-query-with-data-clause-only
   (is (= #{[:alice] [:bob] [:carol]}
-         (?- (family-fb) [?p] [?p :parent ?_]))))
+         (?- (family-fb) [?p] [?p :parent ?c]))))
 
 (deftest reset-rules-clears-registry
   (defrule (foo ?x) [?x :rel :y])

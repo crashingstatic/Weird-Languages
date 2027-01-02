@@ -1,6 +1,14 @@
-(ns clojure-course.building-a-language.ex-08-let-desugaring)
+(ns clojure-course.building-a-language.ex-08-let-desugaring
+  (:require [clojure.pprint :as pprint]))
 
 ;; === PROVIDED: environment ===
+
+;; A frame can end up inside itself, and then printing it would never end. So it prints as #<frame>.
+;; `print-method` is a multimethod that looks at `:type` in the metadata.
+(defn- frame [bindings]
+  (atom bindings :meta {:type ::frame}))
+(defmethod print-method ::frame [_ ^java.io.Writer out] (.write out "#<frame>"))
+(defmethod pprint/simple-dispatch clojure.lang.Atom [a] (pr a))
 
 (defn lookup-var [env var-name]
   (cond
@@ -12,21 +20,21 @@
     (recur (rest env) var-name)))
 
 (defn extend-env [env names values]
-  (cons (atom (zipmap names values)) env))
+  (cons (frame (zipmap names values)) env))
 
 (defn define-var! [env var-name value]
   (swap! (first env) assoc var-name value)
   value)
 
 (defn make-global-env []
-  (list (atom {"+" {:type :primitive :fn +}
-               "-" {:type :primitive :fn -}
-               "*" {:type :primitive :fn *}
-               "/" {:type :primitive :fn /}
-               "=" {:type :primitive :fn =}
-               "<" {:type :primitive :fn <}
-               ">" {:type :primitive :fn >}
-               "not" {:type :primitive :fn not}})))
+  (list (frame {"+" {:type :primitive :fn +}
+                "-" {:type :primitive :fn -}
+                "*" {:type :primitive :fn *}
+                "/" {:type :primitive :fn /}
+                "=" {:type :primitive :fn =}
+                "<" {:type :primitive :fn <}
+                ">" {:type :primitive :fn >}
+                "not" {:type :primitive :fn not}})))
 
 ;; === PROVIDED: eval/apply ===
 
@@ -42,25 +50,30 @@
     :else (do (tiny-eval (first exps) env)
               (recur (rest exps) env))))
 
+(defn- eval-and [exps env]
+  (if (empty? exps)
+    true
+    (let [value (tiny-eval (first exps) env)]
+      (if (and value (seq (rest exps)))
+        (recur (rest exps) env)
+        value))))
+
 (defn tiny-apply [proc args]
   (case (:type proc)
     :primitive (apply (:fn proc) args)
     :compound (eval-sequence (:body proc) (extend-env (:env proc) (:params proc) args))
     (throw (ex-info (str "Not a procedure: " (pr-str proc)) {:proc proc}))))
 
-;; TASK: Implement desugar-let and desugar-let*.
-;;
-;; desugar-let transforms:
-;;   (let ((x 1) (y 2)) body...) => ((lambda (x y) body...) 1 2)
-;;
-;; desugar-let* transforms:
-;;   (let* ((x 1) (y expr)) body...) => (let ((x 1)) (let* ((y expr)) body...))
-;;   (let* () body...)               => (begin body...)
+;; TASK: Write desugar-let and desugar-let*. Both take code and give code.
 
-(defn desugar-let [exp]
+(defn desugar-let
+  "exp is (let ((name value) ...) body ...)."
+  [exp]
   (throw (ex-info "not implemented" {})))
 
-(defn desugar-let* [exp]
+(defn desugar-let*
+  "exp is (let* ((name value) ...) body ...)."
+  [exp]
   (throw (ex-info "not implemented" {})))
 
 ;; === PROVIDED: eval dispatch (with let/let* wired to your functions) ===
@@ -90,6 +103,7 @@
                          :body (vec (drop 2 exp))
                          :env env}
         (= tag 'begin) (eval-sequence (rest exp) env)
+        (= tag 'and) (eval-and (rest exp) env)
         (= tag 'let) (tiny-eval (desugar-let exp) env)
         (= tag 'let*) (tiny-eval (desugar-let* exp) env)
         :else

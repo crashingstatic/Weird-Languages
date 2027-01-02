@@ -35,7 +35,7 @@ data-directed programming, coercion.
 
 Aspects 01–04.
 
-## Vocabulary
+## Vocabulary introduced
 
 | Term | What it is |
 |------|-----------|

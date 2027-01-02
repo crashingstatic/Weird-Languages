@@ -1,7 +1,5 @@
 (ns clojure-course.building-a-language.ex-01-parse-atom)
 
-(def ^:private ___ nil)
-
 ;; === PROVIDED ===
 
 (defn tokenize
@@ -11,24 +9,22 @@
 
 (declare parse-expr)
 
-;; === YOUR TASK ===
-
-(defn parse-atom
-  "Convert a single token string into the correct Clojure value."
-  [token]
+;; The order hardly matters, because no token is two things at once. But each question has to cover the
+;; whole token: `re-matches` does, and `re-find` also says yes to "1+".
+(defn parse-atom [token]
   (cond
-    (re-matches #"-?\d+" token)        (Long/parseLong token)
-    (= token "true")                   true
-    (= token "false")                  false
-    (.startsWith ^String token "\"")   (subs token 1 (dec (count token)))
-    :else                              (symbol token)))
+    (re-matches #"-?\d+" token) (Long/parseLong token)
+    (= token "true")            true
+    (= token "false")           false
+    (= (first token) \")        (subs token 1 (dec (count token)))
+    :else                       (symbol token)))
 
 ;; === PROVIDED ===
 
 (defn- parse-list [tokens]
   (loop [tokens tokens, items []]
     (when (empty? tokens)
-      (throw (ex-info "Unexpected end of input — missing )" {})))
+      (throw (ex-info "Unexpected end of input, missing )" {})))
     (if (= (first tokens) ")")
       [(apply list items) (rest tokens)]
       (let [[item remaining] (parse-expr tokens)]
@@ -37,6 +33,8 @@
 (defn parse-expr
   "Parse one expression from a token sequence. Returns [expr, remaining-tokens]."
   [tokens]
+  (when (empty? tokens)
+    (throw (ex-info "Unexpected end of input" {})))
   (let [token (first tokens)
         remaining (rest tokens)]
     (case token

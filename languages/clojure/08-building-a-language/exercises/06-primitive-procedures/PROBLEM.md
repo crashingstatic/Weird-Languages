@@ -2,23 +2,31 @@
 
 ## What you're learning
 
-A language without built-in operations is useless. Primitive procedures are
-the bridge between your tiny language and the host language (Clojure). Each
-primitive is a map `{:type :primitive :fn <clojure-fn>}`.
+A language can't do everything by itself. **Primitive procedures** connect Tiny to the language that it's
+written in.
 
 ## The problem
 
-Implement two functions:
+A primitive is a map like `{:type :primitive :fn +}`, where `:fn` is a Clojure function.
 
-**(a)** `make-global-env` — returns an environment (a list containing one
-frame) where primitive procedure names are bound to their implementations.
-Bind at least: `+`, `-`, `*`, `/`, `=`, `<`, `>`, `not`.
+**(a)** `make-global-env` gives an environment that knows the primitives `+`, `-`, `*`, `/`, `=`, `<`,
+`>` and `not` under their names.
 
-**(b)** `apply-primitive` — given a primitive procedure map and a list of
-arguments, apply the Clojure function to the arguments.
+**(b)** `apply-primitive` calls a primitive. `tiny-eval` uses it already.
 
-The eval dispatch is provided and already handles application by calling
-`apply-primitive` when the procedure type is `:primitive`.
+**(c)** Tiny also needs `and`. It works like Clojure's. `(and false (undefined-thing))` is `false`. You
+may change any part of the file.
+
+## The interface
+
+```clojure
+(make-global-env)
+(apply-primitive proc args)   ;; (apply-primitive {:type :primitive :fn +} [1 2]) is 3
+
+(tiny-eval '(+ 1 (* 2 3)) (make-global-env))   ;=> 7
+(tiny-eval '(and 1 2) (make-global-env))       ;=> 2
+(tiny-eval '(and) (make-global-env))           ;=> true
+```
 
 ## Run the tests
 

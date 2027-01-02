@@ -1,5 +1,6 @@
 (ns clojure-course.building-a-language.ex-07-lambda-and-application-test
-  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+  (:require [clojure.pprint :as pprint]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.building-a-language.ex-07-lambda-and-application :as sut]))
 
@@ -54,5 +55,38 @@
 (deftest multi-body-lambda-test
   (testing "lambda with multiple body forms"
     (let [env (sut/make-global-env)]
-      (sut/tiny-eval '(define (f x) (define y (+ x 1)) y) env)
-      (is (= 6 (sut/tiny-eval '(f 5) env))))))
+      (sut/tiny-eval '(define (f x) (define y (+ x 1)) (* y 2)) env)
+      (is (= 12 (sut/tiny-eval '(f 5) env))))))
+
+(deftest tiny-apply-test
+  (testing "calls a primitive, and a procedure from make-procedure"
+    (is (= 3 (sut/tiny-apply {:type :primitive :fn +} [1 2])))
+    (is (= 6 (sut/tiny-apply (sut/make-procedure ["x"] ['(+ x 1)] (sut/make-global-env)) [5]))))
+  (testing "calling anything else is an error"
+    (is (thrown? Exception (sut/tiny-eval '(5 3) (sut/make-global-env))))))
+
+(deftest own-parameters-test
+  (testing "a call doesn't change a name outside"
+    (let [env (sut/make-global-env)]
+      (sut/tiny-eval '(define x 10) env)
+      (sut/tiny-eval '(define (double x) (* x 2)) env)
+      (is (= 10 (sut/tiny-eval '(double 5) env)))
+      (is (= 10 (sut/tiny-eval 'x env)))))
+  (testing "each call has parameters of its own"
+    (let [env (sut/make-global-env)]
+      (sut/tiny-eval '(define (fact n) (if (= n 0) 1 (* (fact (- n 1)) n))) env)
+      (is (= 120 (sut/tiny-eval '(fact 5) env))))))
+
+(deftest and-test
+  (testing "the evaluator still knows `and`, from exercise 06"
+    (let [env (sut/make-global-env)]
+      (sut/tiny-eval '(define (between? low x high) (and (< low x) (< x high))) env)
+      (is (true? (sut/tiny-eval '(between? 1 5 9) env)))
+      (is (false? (sut/tiny-eval '(between? 1 0 9) env))))))
+
+(deftest printing-test
+  (testing "a procedure can be printed"
+    (let [env (sut/make-global-env)]
+      (sut/tiny-eval '(define (f x) (f x)) env)
+      (is (string? (pr-str (sut/tiny-eval 'f env))))
+      (is (string? (with-out-str (pprint/pprint (sut/tiny-eval 'f env))))))))

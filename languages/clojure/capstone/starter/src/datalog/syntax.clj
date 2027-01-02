@@ -7,10 +7,9 @@
    lives in `datalog.rules`. If you find yourself doing real work in
    a macro body, it should be a function instead.
 
-   Implementation note: keep `*rules*` as the registry your `defrule`
-   updates. `?-` must read it when the query runs, not when the macro
-   expands, so deref it inside the syntax quote. At expansion time the
-   `defrule` calls may not have run yet, and the registry is empty."
+   Keep `*rules*` as the registry your `defrule` updates. When does a
+   macro run, and when does a rule get registered? If `?-` never finds
+   any rules, that's why."
   (:require [datalog.rules :as r]))
 
 (def ^:dynamic *rules*
@@ -24,27 +23,19 @@
   (reset! *rules* []))
 
 (defmacro defrule
-  "Add a rule to the global registry. Quotes the head and body so the
-   caller doesn't have to. Implement so:
+  "Add a rule to the global registry, without quoting.
 
        (defrule (ancestor ?a ?d) [?a :parent ?d])
 
-   adds the rule `[(ancestor ?a ?d) [?a :parent ?d]]` to *rules*.
-
-   The macro must expand to compilable code; have it expand to a
-   runtime throw until you implement it."
+   adds the rule `[(ancestor ?a ?d) [?a :parent ?d]]` to *rules*."
   [_head & _body]
   `(throw (ex-info "not implemented" {:milestone 8})))
 
 (defmacro ?-
-  "Run a query without quoting. Implement so:
+  "Run a query without quoting, with the rules in *rules*.
 
        (?- facts [?a] (ancestor ?a :dave))
 
-   expands to a call into `datalog.rules/query` using the rules
-   registered with `defrule`.
-
-   The macro must expand to compilable code; have it expand to a
-   runtime throw until you implement it."
+   asks for every ?a that is an ancestor of :dave."
   [_facts _find-vec & _where-clauses]
   `(throw (ex-info "not implemented" {:milestone 8})))

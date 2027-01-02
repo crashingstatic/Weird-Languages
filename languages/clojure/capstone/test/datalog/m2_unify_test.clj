@@ -37,6 +37,14 @@
   (testing "different values -> failure"
     (is (nil? (u/match '[?x :friend ?x] [:alice :friend :bob])))))
 
+(deftest variable-bound-to-false
+  (testing "a variable that's bound to false or nil is bound"
+    (is (= '{?v false} (u/match '{?v false} '[:a :flag ?v] [:a :flag false])))
+    (is (nil? (u/match '{?v false} '[:a :flag ?v] [:a :flag true])))
+    (is (nil? (u/match '{?v nil} '[:a :flag ?v] [:a :flag true]))))
+  (testing "and substitute puts false back"
+    (is (= [:a :flag false] (u/substitute '{?v false} '[:a :flag ?v])))))
+
 (deftest match-extends-existing-bindings
   (is (= '{?e :alice ?n "Alice"}
          (u/match '{?e :alice} '[?e :name ?n] [:alice :name "Alice"])))

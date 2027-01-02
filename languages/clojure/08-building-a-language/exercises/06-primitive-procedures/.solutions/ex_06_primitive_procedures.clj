@@ -25,29 +25,27 @@
 (defn- self-evaluating? [exp]
   (or (number? exp) (string? exp) (boolean? exp) (nil? exp)))
 
-;; === YOUR TASK ===
+(def ^:private primitives
+  {"+" +, "-" -, "*" *, "/" /, "=" =, "<" <, ">" >, "not" not})
 
-(defn make-global-env
-  "Create an environment with primitive procedures bound.
-   Each primitive is a map {:type :primitive :fn <clojure-fn>}.
-   Bind at least: +, -, *, /, =, <, >, not."
-  []
-  (let [prims {"+" {:type :primitive :fn +}
-               "-" {:type :primitive :fn -}
-               "*" {:type :primitive :fn *}
-               "/" {:type :primitive :fn /}
-               "=" {:type :primitive :fn =}
-               "<" {:type :primitive :fn <}
-               ">" {:type :primitive :fn >}
-               "not" {:type :primitive :fn not}}]
-    (list (atom prims))))
+(defn make-global-env []
+  (extend-env () (keys primitives)
+              (map (fn [f] {:type :primitive :fn f}) (vals primitives))))
 
-(defn apply-primitive
-  "Apply a primitive procedure to evaluated arguments."
-  [proc args]
+(defn apply-primitive [proc args]
   (apply (:fn proc) args))
 
-;; === PROVIDED: eval dispatch ===
+;; `and` can't be in the table. A primitive gets its arguments evaluated, and then it's too late to skip
+;; one. So it's a special form, and `tiny-eval` has to know about it.
+(defn- eval-and [exps env]
+  (if (empty? exps)
+    true
+    (let [value (tiny-eval (first exps) env)]
+      (if (and value (seq (rest exps)))
+        (recur (rest exps) env)
+        value))))
+
+;; === The eval dispatch, with one new line for `and` ===
 
 (defn tiny-eval [exp env]
   (cond
@@ -61,6 +59,7 @@
                       (tiny-eval (nth exp 2) env)
                       (when (seq (drop 3 exp))
                         (tiny-eval (nth exp 3) env)))
+        (= tag 'and) (eval-and (rest exp) env)
         (= tag 'define) (define-var! env (name (second exp)) (tiny-eval (nth exp 2) env))
         :else
         (let [proc (tiny-eval (first exp) env)

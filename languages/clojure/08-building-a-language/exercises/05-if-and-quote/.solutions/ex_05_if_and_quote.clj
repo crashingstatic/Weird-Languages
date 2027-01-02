@@ -25,21 +25,16 @@
 (defn- self-evaluating? [exp]
   (or (number? exp) (string? exp) (boolean? exp) (nil? exp)))
 
-;; === YOUR TASK ===
+(defn eval-quote [[_ datum] _env]
+  datum)
 
-(defn eval-quote
-  "Return the quoted datum without evaluating it."
-  [exp env]
-  (second exp))
-
-(defn eval-if
-  "Evaluate the predicate. If truthy, evaluate the consequent;
-   otherwise evaluate the alternative (if present)."
-  [exp env]
-  (if (tiny-eval (nth exp 1) env)
-    (tiny-eval (nth exp 2) env)
-    (when (seq (drop 3 exp))
-      (tiny-eval (nth exp 3) env))))
+;; Tiny's `if` borrows Clojure's: whether a branch is evaluated depends on whether this function calls
+;; `tiny-eval` on it. A procedure would get both answers ready-made, as `unless-fn` did in exercise 07/02.
+;; A missing `else` is nil here, and nil evaluates to itself.
+(defn eval-if [[_ test then else] env]
+  (if (tiny-eval test env)
+    (tiny-eval then env)
+    (tiny-eval else env)))
 
 ;; === PROVIDED: eval dispatch ===
 

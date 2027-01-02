@@ -2,23 +2,34 @@
 
 ## What you're learning
 
-Every language needs a reader — something that turns a string of characters
-into a data structure the evaluator can work with. For a Lisp, the reader
-converts tokens like `"42"`, `"true"`, and `"+"` into numbers, booleans, and
-symbols.
+In this aspect you build Tiny, a small Lisp. Every language needs a reader, which turns a string into
+data that the evaluator can work with.
 
 ## The problem
 
-The tokenizer and parser are provided. Your task is to fill in `parse-atom`,
-which converts a single string token into the correct Clojure value:
+The tokenizer and the parser are given. `parse-atom` turns a single token into a value:
 
-- `"42"` or `"-7"` → a Long (integer)
-- `"true"` → `true`
-- `"false"` → `false`
-- `"\"hello\""` → `"hello"` (strip the surrounding quotes)
-- Anything else → a symbol (e.g. `"+"` → `'+`)
+- `"42"` and `"-7"` are whole numbers. Tiny has no other numbers.
+- `"true"` and `"false"` are booleans.
+- `"\"hello\""` is the string `"hello"`, without the quotes.
+- Anything else is a symbol, such as `"+"`. A minus sign by itself is a symbol, and so is `"1+"`.
 
-**Hint:** `Long/parseLong`, `re-matches`, `.startsWith`, `subs`, `symbol`.
+The results are filled in. You write the questions.
+
+## The interface
+
+```clojure
+(parse-atom token)
+
+(parse-atom "42")         ;=> 42
+(parse-atom "true")       ;=> true
+(parse-atom "\"hi\"")     ;=> "hi"
+(parse-atom "+")          ;=> the symbol +
+```
+
+## Hints
+
+- Search for: clojure re-matches re-find.
 
 ## Run the tests
 

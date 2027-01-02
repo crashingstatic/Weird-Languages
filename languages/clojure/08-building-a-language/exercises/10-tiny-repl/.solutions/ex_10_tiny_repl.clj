@@ -1,4 +1,5 @@
-(ns clojure-course.building-a-language.ex-10-tiny-repl)
+(ns clojure-course.building-a-language.ex-10-tiny-repl
+  (:require [clojure.pprint :as pprint]))
 
 ;; === PROVIDED: parser ===
 
@@ -17,14 +18,16 @@
 
 (defn- parse-list [tokens]
   (loop [tokens tokens, items []]
-    (when (empty? tokens)
-      (throw (ex-info "Unexpected end of input" {})))
     (if (= (first tokens) ")")
       [(apply list items) (rest tokens)]
       (let [[item remaining] (parse-expr tokens)]
         (recur remaining (conj items item))))))
 
-(defn parse-expr [tokens]
+(defn parse-expr
+  "The first expression in tokens, and the tokens after it, as [expression tokens]."
+  [tokens]
+  (when (empty? tokens)
+    (throw (ex-info "Unexpected end of input" {})))
   (let [token (first tokens)
         remaining (rest tokens)]
     (case token
@@ -33,10 +36,14 @@
             [(list 'quote quoted) rest-tokens])
       [(parse-atom token) remaining])))
 
-(defn parse [s]
-  (first (parse-expr (tokenize s))))
-
 ;; === PROVIDED: evaluator ===
+
+;; A frame can end up inside itself, and then printing it would never end. So it prints as #<frame>.
+;; `print-method` is a multimethod that looks at `:type` in the metadata.
+(defn- frame [bindings]
+  (atom bindings :meta {:type ::frame}))
+(defmethod print-method ::frame [_ ^java.io.Writer out] (.write out "#<frame>"))
+(defmethod pprint/simple-dispatch clojure.lang.Atom [a] (pr a))
 
 (defn lookup-var [env var-name]
   (cond
@@ -48,26 +55,26 @@
     (recur (rest env) var-name)))
 
 (defn extend-env [env names values]
-  (cons (atom (zipmap names values)) env))
+  (cons (frame (zipmap names values)) env))
 
 (defn define-var! [env var-name value]
   (swap! (first env) assoc var-name value)
   value)
 
 (defn make-global-env []
-  (list (atom {"+" {:type :primitive :fn +}
-               "-" {:type :primitive :fn -}
-               "*" {:type :primitive :fn *}
-               "/" {:type :primitive :fn /}
-               "=" {:type :primitive :fn =}
-               "<" {:type :primitive :fn <}
-               ">" {:type :primitive :fn >}
-               "not" {:type :primitive :fn not}
-               "list" {:type :primitive :fn list}
-               "cons" {:type :primitive :fn cons}
-               "car" {:type :primitive :fn first}
-               "cdr" {:type :primitive :fn rest}
-               "null?" {:type :primitive :fn empty?}})))
+  (list (frame {"+" {:type :primitive :fn +}
+                "-" {:type :primitive :fn -}
+                "*" {:type :primitive :fn *}
+                "/" {:type :primitive :fn /}
+                "=" {:type :primitive :fn =}
+                "<" {:type :primitive :fn <}
+                ">" {:type :primitive :fn >}
+                "not" {:type :primitive :fn not}
+                "list" {:type :primitive :fn list}
+                "cons" {:type :primitive :fn cons}
+                "car" {:type :primitive :fn first}
+                "cdr" {:type :primitive :fn rest}
+                "null?" {:type :primitive :fn empty?}})))
 
 (declare tiny-eval)
 
@@ -80,6 +87,14 @@
     (empty? (rest exps)) (tiny-eval (first exps) env)
     :else (do (tiny-eval (first exps) env)
               (recur (rest exps) env))))
+
+(defn- eval-and [exps env]
+  (if (empty? exps)
+    true
+    (let [value (tiny-eval (first exps) env)]
+      (if (and value (seq (rest exps)))
+        (recur (rest exps) env)
+        value))))
 
 (defn tiny-apply [proc args]
   (case (:type proc)
@@ -128,6 +143,7 @@
                          :body (vec (drop 2 exp))
                          :env env}
         (= tag 'begin) (eval-sequence (rest exp) env)
+        (= tag 'and) (eval-and (rest exp) env)
         (= tag 'let) (tiny-eval (desugar-let exp) env)
         (= tag 'let*) (tiny-eval (desugar-let* exp) env)
         :else
@@ -136,12 +152,22 @@
           (tiny-apply proc args))))
     :else (throw (ex-info (str "Unknown expression: " (pr-str exp)) {:exp exp}))))
 
-;; === YOUR TASK ===
+;; The parser throws if the tokens end too early. For a REPL that isn't a mistake, but the sign to wait for
+;; another line. So the exception becomes an ordinary answer here, `nil`. Only the parser stands inside the
+;; `try`: an exception from the evaluator is a real mistake, and has to get out.
+(defn- read-complete
+  "Every complete expression at the front of tokens, and the tokens left over."
+  [tokens]
+  (loop [tokens tokens, exps []]
+    (if-let [[exp more] (try (parse-expr tokens)
+                             (catch clojure.lang.ExceptionInfo _ nil))]
+      (recur more (conj exps exp))
+      [exps tokens])))
 
-(defn run-program
-  "Evaluate a sequence of program lines (strings) in order.
-   All lines share the same environment, so defines persist.
-   Returns a vector of results (one per line)."
-  [lines]
+(defn run-session [lines]
   (let [env (make-global-env)]
-    (mapv (fn [line] (tiny-eval (parse line) env)) lines)))
+    (loop [lines lines, waiting [], shown []]
+      (if (empty? lines)
+        shown
+        (let [[exps left] (read-complete (concat waiting (tokenize (first lines))))]
+          (recur (rest lines) left (conj shown (mapv #(tiny-eval % env) exps))))))))

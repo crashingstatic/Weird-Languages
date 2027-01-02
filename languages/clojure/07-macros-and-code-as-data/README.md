@@ -30,7 +30,7 @@ completes the SICP Chapter 4 arc.
 
 Aspects 01–06.
 
-## Vocabulary
+## Vocabulary introduced
 
 | Term | What it is |
 |------|-----------|

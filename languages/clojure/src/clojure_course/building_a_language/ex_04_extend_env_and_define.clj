@@ -14,13 +14,12 @@
 ;; TASK: Implement extend-env and define-var!.
 
 (defn extend-env
-  "Create a new frame binding names to values, and cons it onto env.
-   A frame is an atom containing a map."
+  "An environment like env, with new names in it. They hide older ones of the same name."
   [env names values]
   (throw (ex-info "not implemented" {})))
 
 (defn define-var!
-  "Add or update a binding in the first (current) frame of env.
-   Returns the value."
+  "Adds a name to env itself, or changes it there, and gives the value. Never touches the environments
+   around it."
   [env var-name value]
   (throw (ex-info "not implemented" {})))

@@ -29,6 +29,13 @@
                     (atom {"c" 3}))]
       (is (= 3 (sut/lookup-var env "c"))))))
 
+(deftest lookup-false-and-nil-test
+  (testing "a variable can be false or nil"
+    (let [env (list (atom {"off" false, "nothing" nil})
+                    (atom {"off" true, "nothing" 7}))]
+      (is (false? (sut/lookup-var env "off")))
+      (is (nil? (sut/lookup-var env "nothing"))))))
+
 (deftest lookup-unbound-throws-test
   (testing "throws for unbound variable"
     (let [env (list (atom {"x" 1}))]

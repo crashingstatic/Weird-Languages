@@ -2,19 +2,21 @@
 
 ## What you're learning
 
-The simplest case in any evaluator: some expressions are their own value.
-Numbers evaluate to themselves. Strings evaluate to themselves. Booleans
-evaluate to themselves. Everything else requires more work.
+Evaluating starts with the values that mean themselves.
 
 ## The problem
 
-Fill in two blanks:
+Which values are equal to what they evaluate to? Ask Clojure: try `(= x (eval x))` for a number, a
+string, `true`, `nil`, a symbol and a list. Tiny answers the same for these.
 
-**(a)** `self-evaluating?` — a predicate that returns `true` for numbers,
-strings, and booleans.
+Fill in `self-evaluating?`, which gives `true` or `false`, and the blank in `tiny-eval`.
 
-**(b)** The return value in `tiny-eval` — when an expression is
-self-evaluating, return it unchanged.
+## The interface
+
+```clojure
+(self-evaluating? exp)   ;; true or false
+(tiny-eval exp)          ;; throws if it can't
+```
 
 ## Run the tests
 

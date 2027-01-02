@@ -2,22 +2,30 @@
 
 ## What you're learning
 
-**Special forms** are expressions where the evaluator does *not* evaluate all
-subexpressions. `if` only evaluates one branch. `quote` evaluates nothing —
-it returns its argument as data.
+Some forms have rules of their own. They're called **special forms**.
 
 ## The problem
 
-Implement two functions that the eval dispatch calls:
+Write the two functions that `tiny-eval` calls for them:
 
-**(a)** `eval-quote` — given `(quote datum)`, return `datum` without evaluating
-it.
+**(a)** `eval-quote` gets `(quote datum)`.
 
-**(b)** `eval-if` — given `(if pred then else?)`, evaluate `pred`. If truthy,
-evaluate and return `then`. Otherwise, evaluate and return `else` (if present;
-`nil` if not).
+**(b)** `eval-if` gets `(if test then else)`, where `else` may be missing.
 
-The environment functions and eval dispatch are provided.
+Both work as in Clojure. Could `if` be an ordinary procedure, whose arguments are evaluated before the
+call? One test has an answer to that.
+
+The environment and the rest of `tiny-eval` are given.
+
+## The interface
+
+```clojure
+(eval-quote exp env)                      ;; exp is the whole form
+(eval-if exp env)
+
+(tiny-eval '(quote (a b)) (list (atom {})))    ;=> (a b)
+(tiny-eval '(if false 1) (list (atom {})))     ;=> nil
+```
 
 ## Run the tests
 

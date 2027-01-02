@@ -36,7 +36,7 @@ model (3.2) comes in aspect 08.
 
 Aspects 01–05.
 
-## Vocabulary
+## Vocabulary introduced
 
 | Term | What it is |
 |------|-----------|

@@ -1,7 +1,7 @@
 # Reference Implementation Notes
 
-This directory is a complete, working mini-Datalog engine in ~250 lines of
-Clojure. It is the answer key for the capstone.
+This directory is a complete, working mini-Datalog engine in fewer than 300
+lines of Clojure. It is the answer key for the capstone.
 
 If you're reading this *before* you've finished, stop and go back. The
 capstone earns its weight by fighting through the design questions yourself.
@@ -19,8 +19,8 @@ the design decisions that aren't obvious from the code.
 The fact-base is a Clojure set. That's it. No wrapper type, no protocol,
 no constructor that hides the representation. Aspect 04's lesson — facts are
 *just data* — drives this directly. `add-fact` is `conj`. `remove-fact` is
-`disj`. `all-facts` is `seq`. The whole file is 27 lines because it has to
-be: there is no machinery to add.
+`disj`. `all-facts` is `seq`. The whole file is 35 lines, and most of them are
+comments: there is no machinery to add.
 
 A student arriving from Java instinctively reaches for `class FactBase` and
 `addFact()`. Resist that. The cost of the wrapper would be: every other
@@ -44,7 +44,11 @@ This is aspect 02 at work even in the matching layer.
 flow forward into later clauses — without `substitute`, multi-clause queries
 can't communicate bindings across clause boundaries.
 
-### [`query.clj`](src/datalog/query.clj) — Aspects 02 (Sequences) and 03 (Recursion)
+Look at `find` in `match-slot` and at `contains?` in `substitute`. A variable
+can be bound to `false`, as in exercise 08/03, so asking for its value isn't
+enough.
+
+### [`query.clj`](src/datalog/query.clj) — Aspect 02 (Sequences)
 
 `query-clause` is `(keep #(match pattern %) facts)`. One line. This is
 where the sequence abstraction from aspect 02 pays off most concretely:
@@ -54,14 +58,14 @@ transform in one pass".
 `query-where` is a `reduce` over clauses. The accumulator is a *seq* of
 binding maps (the joins-so-far). Each new clause is applied via `mapcat`:
 for each accumulated binding, expand it by re-querying with the binding
-pre-loaded. This is a textbook example of the fold from aspect 03 doing
+pre-loaded. This is a textbook example of the fold from exercise 02/06 doing
 non-trivial structural work — the input is a seq of clauses, the output
 is a seq of bindings, and the relationship between the two is the join
 semantics.
 
 `project` is `(into #{} (map ...) bindings-seq)`. The use of a transducer
 form here is mild aspect 02 polish — a vanilla `(set (map ...))` would do
-the same thing, but the transducer avoids a transient intermediate seq.
+the same thing, but the transducer avoids an extra sequence.
 
 ### [`rules.clj`](src/datalog/rules.clj) — Aspects 03 (Recursion), 04 (Data), 05 (Polymorphism)
 
@@ -74,9 +78,16 @@ because two cases in one function is the threshold below which `if` is
 clearer. Compare to your own code on its first pass — did you reach for the
 heavier dispatch mechanism?
 
-**Bottom-up evaluation in `saturate`.** The recursion lesson here is
-*structural* recursion, not call-stack recursion: `loop`/`recur` walks the
-fact-derivation lattice from bottom to top. Each `step` produces a new
+**A rule's names can't clash.** A rule's body runs in `derive-from-rule`, with
+bindings of its own that start empty. What comes out are tuples of plain values,
+without any variables. `match-clause` then compares the query's arguments with
+those, so the `?p` of the query never meets the `?p` of the rule. If you copy a
+rule's body into the query instead, you have to rename its variables each time,
+like `start#` did in exercise 07/06. That design also can't survive milestone 7.
+
+**Bottom-up evaluation in `saturate`.** A rule that uses itself doesn't become
+a function that calls itself, but a loop that runs until nothing changes. Each
+`step` produces a new
 derived-relations map; we compare to the previous one for equality and stop
 when nothing changed. This is a fixed-point loop, and Clojure's value
 equality on persistent maps is what makes the termination check trivial.
@@ -127,7 +138,7 @@ A few choices the reference deliberately doesn't make:
   proper semi-naive implementation would track the *delta* (new tuples
   this iteration) and only apply rules to deltas. We don't, because the
   added bookkeeping would obscure the fixed-point lesson — and on the
-  small test cases the redundant work is invisible. Real semi-naive is
+  small test cases the redundant work is invisible. Semi-naive evaluation is
   one of the "where to go next" extensions.
 
 - **No subgoal expansion for top-down queries.** All rule resolution is
@@ -145,7 +156,7 @@ A few choices the reference deliberately doesn't make:
 
 If you want to retrace the engine bottom-up:
 
-1. [`facts.clj`](src/datalog/facts.clj) — 27 lines, sets all the way down.
+1. [`facts.clj`](src/datalog/facts.clj) — 35 lines, sets all the way down.
 2. [`unify.clj`](src/datalog/unify.clj) — single-clause matching.
 3. [`query.clj`](src/datalog/query.clj) — `keep`, `reduce`, set
    projection.

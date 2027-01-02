@@ -11,15 +11,15 @@
     :else
     (recur (rest env) var-name)))
 
-;; === YOUR TASK ===
-
+;; Copying the outer names into one new map would pass most of the tests. But then the inner environment
+;; would know only what was defined before it was made. A recursive function needs more than that: it calls
+;; itself by a name that gets its value after the function exists. The outer frames here are shared, not
+;; copied, so everybody sees what's defined later.
 (defn extend-env
-  "Create a new frame binding names to values, and cons it onto env."
   [env names values]
   (cons (atom (zipmap names values)) env))
 
 (defn define-var!
-  "Add or update a binding in the first (current) frame of env."
   [env var-name value]
   (swap! (first env) assoc var-name value)
   value)

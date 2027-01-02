@@ -48,11 +48,8 @@
       (is (= 10 (sut/tiny-eval 'x env))))))
 
 (deftest counter-factory-test
-  (testing "classic counter using closure over mutable state"
+  (testing "a procedure remembers the parameter of the one that made it"
     (let [env (sut/make-global-env)]
-      ;; We simulate a counter using nested defines in a let scope
-      ;; Since our language doesn't have set!, we test with a factory
-      ;; that returns a function using the captured parameter
       (sut/tiny-eval '(define (make-counter start)
                         (lambda (step) (+ start step)))
                      env)
@@ -60,15 +57,25 @@
       (is (= 1 (sut/tiny-eval '(c 1) env)))
       (is (= 5 (sut/tiny-eval '(c 5) env))))))
 
-(deftest lexical-not-dynamic-test
-  (testing "closure uses defining scope, not calling scope"
+(deftest callers-names-test
+  (testing "a procedure doesn't see the names of its caller"
     (let [env (sut/make-global-env)]
       (sut/tiny-eval '(define y 100) env)
       (sut/tiny-eval '(define (get-y) y) env)
-      ;; Redefine y — but get-y was defined when y was 100
-      ;; In our env model with atoms, define mutates the frame,
-      ;; so get-y sees the new value. This tests that the closure
-      ;; at least sees the global frame.
+      (sut/tiny-eval '(define (f y) (get-y)) env)
+      (is (= 100 (sut/tiny-eval '(f 1) env)))
+      (is (= 100 (sut/tiny-eval '(let ((y 2)) (get-y)) env)))))
+  (testing "the same for a lambda"
+    (let [env (sut/make-global-env)]
+      (sut/tiny-eval '(define y 100) env)
+      (sut/tiny-eval '(define get-y (lambda () y)) env)
+      (is (= 100 (sut/tiny-eval '(let ((y 2)) (get-y)) env))))))
+
+(deftest changed-later-test
+  (testing "a procedure sees what its own environment holds now, and not a copy"
+    (let [env (sut/make-global-env)]
+      (sut/tiny-eval '(define y 100) env)
+      (sut/tiny-eval '(define (get-y) y) env)
       (sut/tiny-eval '(define y 200) env)
       (is (= 200 (sut/tiny-eval '(get-y) env))))))
 

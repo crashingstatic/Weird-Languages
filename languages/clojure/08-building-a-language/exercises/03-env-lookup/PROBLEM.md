@@ -2,24 +2,22 @@
 
 ## What you're learning
 
-Variables need an environment to live in. In our evaluator, an environment is a
-list of **frames**. Each frame is an atom containing a map of
-`{name-string -> value}`. The first frame is the innermost scope; the last is
-the outermost.
-
-Looking up a variable means walking the chain from innermost to outermost until
-you find it (or throw).
+Variables live in an **environment**. In Tiny, that's a list of **frames**, and each frame is an atom
+with a map from names to values. The names are strings. The first frame is the innermost scope, and the
+last one is the outermost.
 
 ## The problem
 
-Fill in `lookup-var`. It receives an environment (list of frames) and a
-variable name (string). Walk the frames from first to last:
+`lookup-var` finds the value of a name. A name can be bound more than once. The innermost one counts. A
+name that's bound nowhere is an error: `"Unbound variable"`.
 
-- If the frame contains the name, return the value.
-- If not, recur on the rest of the frames.
-- If you run out of frames, throw with `"Unbound variable"`.
+## The interface
 
-**Hint:** `@(first env)` dereferences the atom in the first frame.
+```clojure
+(lookup-var env var-name)
+
+(lookup-var (list (atom {"x" 1}) (atom {"x" 2, "y" 3})) "x")   ;=> 1
+```
 
 ## Run the tests
 

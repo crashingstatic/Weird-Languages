@@ -1,6 +1,14 @@
-(ns clojure-course.building-a-language.ex-07-lambda-and-application)
+(ns clojure-course.building-a-language.ex-07-lambda-and-application
+  (:require [clojure.pprint :as pprint]))
 
 ;; === PROVIDED: environment ===
+
+;; A frame can end up inside itself, and then printing it would never end. So it prints as #<frame>.
+;; `print-method` is a multimethod that looks at `:type` in the metadata.
+(defn- frame [bindings]
+  (atom bindings :meta {:type ::frame}))
+(defmethod print-method ::frame [_ ^java.io.Writer out] (.write out "#<frame>"))
+(defmethod pprint/simple-dispatch clojure.lang.Atom [a] (pr a))
 
 (defn lookup-var [env var-name]
   (cond
@@ -12,25 +20,25 @@
     (recur (rest env) var-name)))
 
 (defn extend-env [env names values]
-  (cons (atom (zipmap names values)) env))
+  (cons (frame (zipmap names values)) env))
 
 (defn define-var! [env var-name value]
   (swap! (first env) assoc var-name value)
   value)
 
 (defn make-global-env []
-  (list (atom {"+" {:type :primitive :fn +}
-               "-" {:type :primitive :fn -}
-               "*" {:type :primitive :fn *}
-               "/" {:type :primitive :fn /}
-               "=" {:type :primitive :fn =}
-               "<" {:type :primitive :fn <}
-               ">" {:type :primitive :fn >}
-               "not" {:type :primitive :fn not}
-               "list" {:type :primitive :fn list}
-               "null?" {:type :primitive :fn empty?}
-               "car" {:type :primitive :fn first}
-               "cdr" {:type :primitive :fn rest}})))
+  (list (frame {"+" {:type :primitive :fn +}
+                "-" {:type :primitive :fn -}
+                "*" {:type :primitive :fn *}
+                "/" {:type :primitive :fn /}
+                "=" {:type :primitive :fn =}
+                "<" {:type :primitive :fn <}
+                ">" {:type :primitive :fn >}
+                "not" {:type :primitive :fn not}
+                "list" {:type :primitive :fn list}
+                "null?" {:type :primitive :fn empty?}
+                "car" {:type :primitive :fn first}
+                "cdr" {:type :primitive :fn rest}})))
 
 ;; === PROVIDED: eval framework ===
 
@@ -46,18 +54,23 @@
     :else (do (tiny-eval (first exps) env)
               (recur (rest exps) env))))
 
-;; TASK: Implement make-procedure and tiny-apply.
+(defn- eval-and [exps env]
+  (if (empty? exps)
+    true
+    (let [value (tiny-eval (first exps) env)]
+      (if (and value (seq (rest exps)))
+        (recur (rest exps) env)
+        value))))
+
+;; TASK: Write make-procedure and tiny-apply.
 
 (defn make-procedure
-  "Create a compound procedure value that captures the current environment.
-   Returns a map with :type :compound, :params, :body, and :env."
+  "A map with :type :compound, :params, :body, and whatever else a call will need."
   [params body env]
   (throw (ex-info "not implemented" {})))
 
 (defn tiny-apply
-  "Apply a procedure (primitive or compound) to a list of arguments.
-   For :primitive, use Clojure's apply with (:fn proc).
-   For :compound, evaluate the body in an extended environment."
+  "Calls a procedure, primitive or compound, with arguments that are already evaluated."
   [proc args]
   (throw (ex-info "not implemented" {})))
 
@@ -84,6 +97,7 @@
                               (define-var! env fname
                                 (make-procedure params body-exps env)))))
         (= tag 'begin) (eval-sequence (rest exp) env)
+        (= tag 'and) (eval-and (rest exp) env)
         (= tag 'lambda) (make-procedure
                           (mapv name (second exp))
                           (vec (drop 2 exp))

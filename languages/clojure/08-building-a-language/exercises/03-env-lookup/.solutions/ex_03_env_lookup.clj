@@ -1,7 +1,5 @@
 (ns clojure-course.building-a-language.ex-03-env-lookup)
 
-(def ^:private ___ nil)
-
 ;; An environment is a list of frames.
 ;; Each frame is an atom containing a map of {name-string -> value}.
 ;;
@@ -11,14 +9,13 @@
 ;;
 ;; The first frame is the innermost (most recent) scope.
 
-;; TASK: Fill in lookup-var. Walk the frame chain from innermost to
-;; outermost. Return the value if found; throw if not.
-
 (defn lookup-var [env var-name]
   (cond
     (empty? env)
     (throw (ex-info (str "Unbound variable: " var-name) {:var var-name}))
 
+    ;; `contains?` asks whether the name is there. Asking for its value isn't the same question, because
+    ;; a variable may be false or nil.
     (contains? @(first env) var-name)
     (get @(first env) var-name)
 

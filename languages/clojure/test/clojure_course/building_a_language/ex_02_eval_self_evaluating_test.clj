@@ -22,6 +22,16 @@
   (testing "false evaluates to false"
     (is (false? (sut/tiny-eval false)))))
 
+(deftest eval-nil-test
+  (testing "nil evaluates to nil"
+    (is (nil? (sut/tiny-eval nil)))
+    (is (true? (sut/self-evaluating? nil)))))
+
+(deftest eval-anything-else-test
+  (testing "tiny-eval throws for a symbol and for a list"
+    (is (thrown? Exception (sut/tiny-eval 'x)))
+    (is (thrown? Exception (sut/tiny-eval '(+ 1 2))))))
+
 (deftest self-evaluating-predicate-test
   (testing "numbers are self-evaluating"
     (is (true? (sut/self-evaluating? 42))))

@@ -2,21 +2,32 @@
 
 ## What you're learning
 
-The environment grows in two ways: **extending** (adding a new frame when
-entering a new scope) and **defining** (adding a binding to the current frame).
+An environment grows in two ways: a call brings names of its own, and a program defines new ones.
 
 ## The problem
 
-Implement two functions:
+**(a)** `extend-env` gives an environment with new names in it, for the body of a function. They hide
+older ones of the same name. The old environment doesn't change.
 
-**(a)** `extend-env` — takes an existing env, a vector of names, and a vector
-of values. Creates a new frame (an atom containing a zipmap of names to values)
-and conses it onto the front of the env.
+**(b)** `define-var!` adds a name to the environment that it's given, or changes it there, and gives the
+value. It never touches the environments around it.
 
-**(b)** `define-var!` — takes an env, a name, and a value. Adds (or updates)
-the binding in the **first** frame. Returns the value.
+One of the tests defines a name in the *outer* environment after the inner one was made. Which design
+still works then?
 
-`lookup-var` is provided for testing.
+`lookup-var` is given. An environment is a list of frames, as in exercise 03, and `()` is one without any
+names.
+
+## The interface
+
+```clojure
+(defn extend-env [env names values])    ;; (extend-env () ["x" "y"] [1 2])
+(defn define-var! [env var-name value])
+```
+
+## Hints
+
+- Search for: clojure zipmap.
 
 ## Run the tests
 

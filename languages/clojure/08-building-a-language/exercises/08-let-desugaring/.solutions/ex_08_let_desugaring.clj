@@ -1,6 +1,14 @@
-(ns clojure-course.building-a-language.ex-08-let-desugaring)
+(ns clojure-course.building-a-language.ex-08-let-desugaring
+  (:require [clojure.pprint :as pprint]))
 
 ;; === PROVIDED: environment ===
+
+;; A frame can end up inside itself, and then printing it would never end. So it prints as #<frame>.
+;; `print-method` is a multimethod that looks at `:type` in the metadata.
+(defn- frame [bindings]
+  (atom bindings :meta {:type ::frame}))
+(defmethod print-method ::frame [_ ^java.io.Writer out] (.write out "#<frame>"))
+(defmethod pprint/simple-dispatch clojure.lang.Atom [a] (pr a))
 
 (defn lookup-var [env var-name]
   (cond
@@ -12,21 +20,21 @@
     (recur (rest env) var-name)))
 
 (defn extend-env [env names values]
-  (cons (atom (zipmap names values)) env))
+  (cons (frame (zipmap names values)) env))
 
 (defn define-var! [env var-name value]
   (swap! (first env) assoc var-name value)
   value)
 
 (defn make-global-env []
-  (list (atom {"+" {:type :primitive :fn +}
-               "-" {:type :primitive :fn -}
-               "*" {:type :primitive :fn *}
-               "/" {:type :primitive :fn /}
-               "=" {:type :primitive :fn =}
-               "<" {:type :primitive :fn <}
-               ">" {:type :primitive :fn >}
-               "not" {:type :primitive :fn not}})))
+  (list (frame {"+" {:type :primitive :fn +}
+                "-" {:type :primitive :fn -}
+                "*" {:type :primitive :fn *}
+                "/" {:type :primitive :fn /}
+                "=" {:type :primitive :fn =}
+                "<" {:type :primitive :fn <}
+                ">" {:type :primitive :fn >}
+                "not" {:type :primitive :fn not}})))
 
 ;; === PROVIDED: eval/apply ===
 
@@ -42,42 +50,32 @@
     :else (do (tiny-eval (first exps) env)
               (recur (rest exps) env))))
 
+(defn- eval-and [exps env]
+  (if (empty? exps)
+    true
+    (let [value (tiny-eval (first exps) env)]
+      (if (and value (seq (rest exps)))
+        (recur (rest exps) env)
+        value))))
+
 (defn tiny-apply [proc args]
   (case (:type proc)
     :primitive (apply (:fn proc) args)
     :compound (eval-sequence (:body proc) (extend-env (:env proc) (:params proc) args))
     (throw (ex-info (str "Not a procedure: " (pr-str proc)) {:proc proc}))))
 
-;; === YOUR TASK ===
+;; ((lambda (x y) (+ x y)) 1 2). The values are arguments of the call, so they're evaluated outside, where
+;; the new names don't exist yet.
+(defn desugar-let [[_ bindings & body]]
+  `((~'lambda ~(map first bindings) ~@body) ~@(map second bindings)))
 
-(defn desugar-let
-  "Transform (let ((x 1) (y 2)) body...) into ((lambda (x y) body...) 1 2).
-   Returns the desugared expression — do not evaluate it."
-  [exp]
-  (let [bindings (second exp)
-        body (drop 2 exp)
-        names (map first bindings)
-        vals (map second bindings)]
-    (cons (list* 'lambda (apply list names) body) vals)))
-
-(defn desugar-let*
-  "Transform (let* ((x 1) (y expr)) body...) into nested lets.
-   (let* ((x 1) (y 2)) body) => (let ((x 1)) (let* ((y 2)) body))
-   (let* () body...) => (begin body...)
-   Returns the desugared expression — do not evaluate it."
-  [exp]
-  (let [bindings (second exp)
-        body (drop 2 exp)]
-    (cond
-      (empty? bindings)
-      (cons 'begin body)
-
-      (empty? (rest bindings))
-      (list* 'let (list (first bindings)) body)
-
-      :else
-      (list 'let (list (first bindings))
-            (list* 'let* (apply list (rest bindings)) body)))))
+;; One step at a time: a `let` for the first binding, and around the body a `let*` with the rest.
+;; `tiny-eval` comes back for that one later.
+(defn desugar-let* [[_ bindings & body]]
+  (if (empty? bindings)
+    `(~'begin ~@body)
+    (let [[b & more] bindings]
+      `(~'let (~b) (~'let* ~more ~@body)))))
 
 ;; === PROVIDED: eval dispatch (with let/let* wired to your functions) ===
 
@@ -106,6 +104,7 @@
                          :body (vec (drop 2 exp))
                          :env env}
         (= tag 'begin) (eval-sequence (rest exp) env)
+        (= tag 'and) (eval-and (rest exp) env)
         (= tag 'let) (tiny-eval (desugar-let exp) env)
         (= tag 'let*) (tiny-eval (desugar-let* exp) env)
         :else

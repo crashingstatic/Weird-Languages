@@ -1,11 +1,22 @@
-(ns clojure-course.building-a-language.ex-09-closures-and-lexical-scope)
+(ns clojure-course.building-a-language.ex-09-closures-and-lexical-scope
+  (:require [clojure.pprint :as pprint]))
 
-;; === FULL EVALUATOR ===
-;; This exercise provides the complete evaluator. The SOLUTION version
-;; has correct lexical scoping. The STARTER version has a bug in lambda
-;; that breaks closure capture — your task is to find and fix it.
+;; The mistake: a body ran in the environment of the *caller*. That's called dynamic scope. Here it runs in
+;; the environment where the procedure was made, which is lexical scope. So a procedure has to keep it (two
+;; places), and `tiny-apply` doesn't need the caller's any more.
+;;
+;; Lisp itself had this bug for years, under the name "the funarg problem". Scheme was the first Lisp with
+;; lexical scope, in 1975. In Clojure, a var with `^:dynamic` works the old way. That was right for the log
+;; context of exercise 07/08, because there, what the caller had set up was the whole point.
 
 ;; --- Environment ---
+
+;; A frame can end up inside itself, and then printing it would never end. So it prints as #<frame>.
+;; `print-method` is a multimethod that looks at `:type` in the metadata.
+(defn- frame [bindings]
+  (atom bindings :meta {:type ::frame}))
+(defmethod print-method ::frame [_ ^java.io.Writer out] (.write out "#<frame>"))
+(defmethod pprint/simple-dispatch clojure.lang.Atom [a] (pr a))
 
 (defn lookup-var [env var-name]
   (cond
@@ -17,26 +28,26 @@
     (recur (rest env) var-name)))
 
 (defn extend-env [env names values]
-  (cons (atom (zipmap names values)) env))
+  (cons (frame (zipmap names values)) env))
 
 (defn define-var! [env var-name value]
   (swap! (first env) assoc var-name value)
   value)
 
 (defn make-global-env []
-  (list (atom {"+" {:type :primitive :fn +}
-               "-" {:type :primitive :fn -}
-               "*" {:type :primitive :fn *}
-               "/" {:type :primitive :fn /}
-               "=" {:type :primitive :fn =}
-               "<" {:type :primitive :fn <}
-               ">" {:type :primitive :fn >}
-               "not" {:type :primitive :fn not}
-               "list" {:type :primitive :fn list}
-               "cons" {:type :primitive :fn cons}
-               "car" {:type :primitive :fn first}
-               "cdr" {:type :primitive :fn rest}
-               "null?" {:type :primitive :fn empty?}})))
+  (list (frame {"+" {:type :primitive :fn +}
+                "-" {:type :primitive :fn -}
+                "*" {:type :primitive :fn *}
+                "/" {:type :primitive :fn /}
+                "=" {:type :primitive :fn =}
+                "<" {:type :primitive :fn <}
+                ">" {:type :primitive :fn >}
+                "not" {:type :primitive :fn not}
+                "list" {:type :primitive :fn list}
+                "cons" {:type :primitive :fn cons}
+                "car" {:type :primitive :fn first}
+                "cdr" {:type :primitive :fn rest}
+                "null?" {:type :primitive :fn empty?}})))
 
 ;; --- Eval / Apply ---
 
@@ -52,7 +63,15 @@
     :else (do (tiny-eval (first exps) env)
               (recur (rest exps) env))))
 
-(defn tiny-apply [proc args]
+(defn- eval-and [exps env]
+  (if (empty? exps)
+    true
+    (let [value (tiny-eval (first exps) env)]
+      (if (and value (seq (rest exps)))
+        (recur (rest exps) env)
+        value))))
+
+(defn- tiny-apply [proc args]
   (case (:type proc)
     :primitive (apply (:fn proc) args)
     :compound (eval-sequence (:body proc) (extend-env (:env proc) (:params proc) args))
@@ -74,7 +93,6 @@
       :else (list 'let (list (first bindings))
                   (list* 'let* (apply list (rest bindings)) body)))))
 
-;; CORRECT: lambda captures current env (lexical scoping)
 (defn tiny-eval [exp env]
   (cond
     (self-evaluating? exp) exp
@@ -98,8 +116,9 @@
         (= tag 'lambda) {:type :compound
                          :params (mapv name (second exp))
                          :body (vec (drop 2 exp))
-                         :env env}  ;; <-- CORRECT: captures env
+                         :env env}
         (= tag 'begin) (eval-sequence (rest exp) env)
+        (= tag 'and) (eval-and (rest exp) env)
         (= tag 'let) (tiny-eval (desugar-let exp) env)
         (= tag 'let*) (tiny-eval (desugar-let* exp) env)
         :else

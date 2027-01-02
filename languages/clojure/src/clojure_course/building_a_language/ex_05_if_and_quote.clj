@@ -28,15 +28,14 @@
 ;; TASK: Implement eval-quote and eval-if.
 
 (defn eval-quote
-  "Return the quoted datum without evaluating it."
+  "exp is (quote datum)."
   [exp env]
-  nil)
+  (throw (ex-info "not implemented" {})))
 
 (defn eval-if
-  "Evaluate the predicate. If truthy, evaluate the consequent;
-   otherwise evaluate the alternative (if present)."
+  "exp is (if test then else) or (if test then)."
   [exp env]
-  nil)
+  (throw (ex-info "not implemented" {})))
 
 ;; === PROVIDED: eval dispatch ===
 

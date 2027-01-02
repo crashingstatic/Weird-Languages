@@ -42,3 +42,14 @@
 (deftest if-with-variable-test
   (testing "if works with variable in predicate"
     (is (= 1 (sut/tiny-eval '(if x 1 2) (make-env))))))
+
+(deftest only-one-branch-test
+  (testing "the other branch isn't evaluated, so it may be nonsense"
+    (is (= 1 (sut/tiny-eval '(if true 1 undefined-thing) (make-env))))
+    (is (= 1 (sut/tiny-eval '(if true 1 (undefined-thing)) (make-env))))
+    (is (= 2 (sut/tiny-eval '(if false undefined-thing 2) (make-env))))))
+
+(deftest branches-are-evaluated-test
+  (testing "the chosen branch is evaluated, and not given back as code"
+    (is (= 10 (sut/tiny-eval '(if true x 2) (make-env))))
+    (is (= 'hello (sut/tiny-eval '(if false 1 (quote hello)) (make-env))))))

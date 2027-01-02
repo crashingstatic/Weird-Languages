@@ -29,6 +29,30 @@
                   '{:find  [?g]
                     :where [(grandparent ?g :carol)]}))))
 
+(deftest rule-variables-are-its-own
+  (testing "the query's ?p has nothing to do with the ?p inside the rule"
+    (is (= #{[:alice :carol] [:bob :dave]}
+           (r/query (family-fb) grandparent-rules
+                    '{:find  [?p ?x]
+                      :where [(grandparent ?p ?x)]}))))
+  (testing "nor does a ?p that another clause of the query uses"
+    (is (= #{[:alice :bob :carol]}
+           (r/query (family-fb) grandparent-rules
+                    '{:find  [?a ?p ?x]
+                      :where [(grandparent ?a ?x)
+                              (grandparent ?p :dave)
+                              [?a :parent ?p]]})))))
+
+(deftest rule-that-uses-a-rule
+  (is (= #{[:alice :dave]}
+         (r/query (family-fb)
+                  (conj grandparent-rules
+                        '[(great-grandparent ?p ?g)
+                          [?p :parent ?c]
+                          (grandparent ?c ?g)])
+                  '{:find  [?p ?g]
+                    :where [(great-grandparent ?p ?g)]}))))
+
 (def role-rules
   '[[(role ?p :parent) [?p :parent ?c]]
     [(role :dave :child)]])
@@ -59,7 +83,7 @@
   (is (= #{[:alice] [:bob] [:carol]}
          (r/query (family-fb) []
                   '{:find  [?p]
-                    :where [[?p :parent ?_]]}))))
+                    :where [[?p :parent ?c]]}))))
 
 (deftest empty-facts-empty-result
   (is (= #{}

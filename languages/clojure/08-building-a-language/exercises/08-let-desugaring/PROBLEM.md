@@ -2,32 +2,29 @@
 
 ## What you're learning
 
-`let` is syntactic sugar. It doesn't need to be a primitive in the evaluator —
-it can be **desugared** (transformed) into a lambda application:
-
-```
-(let ((x 1) (y 2)) body)  =>  ((lambda (x y) body) 1 2)
-```
-
-`let*` allows each binding to see the earlier ones. It desugars to nested
-`let`s:
-
-```
-(let* ((x 1) (y (+ x 1))) body)
-  => (let ((x 1)) (let* ((y (+ x 1))) body))
-```
+A language can grow without a bigger evaluator. New syntax is rewritten into what's already there. That's
+called **desugaring**, and it's the same as what `defmacro` does.
 
 ## The problem
 
-Implement two functions that transform expressions **without evaluating them**:
+**(a)** `let` in Tiny looks like this. `desugar-let` turns it into the call of a `lambda`:
 
-**(a)** `desugar-let` — transform a `let` expression into a lambda application.
+```
+(let ((x 1) (y 2)) (+ x y))
+```
 
-**(b)** `desugar-let*` — transform a `let*` into nested `let`s. Handle the
-base cases: zero bindings → `(begin body...)`, one binding → plain `let`.
+**(b)** `let*` is like `let`, but each binding sees the earlier ones. `desugar-let*` turns it into something
+that you already have. `(let* () 42)` is 42.
 
-The eval dispatch calls `(tiny-eval (desugar-let exp) env)`, so your functions
-return data — they do not call eval themselves.
+Both take code and give code. They evaluate nothing: `tiny-eval` does that with the result. The body can
+have several expressions, as in a `lambda`.
+
+## The interface
+
+```clojure
+(desugar-let exp)    ;; a call of a lambda, as data
+(desugar-let* exp)   ;; starts with let, unless there are no bindings
+```
 
 ## Run the tests
 

@@ -1,11 +1,12 @@
 (ns datalog.unify
   "Milestone 2 — Pattern matching with logic variables.
 
-   A logic variable is a symbol whose name starts with '?'. A pattern
-   is shaped like a fact but its slots may be lvars or literals.
-   `match` unifies a pattern against a fact, returning a binding map
-   on success or nil on failure. `substitute` is the inverse direction:
-   replace any bound lvar in a pattern with its value.")
+   A logic variable (lvar) is a symbol whose name starts with '?'. A
+   pattern is shaped like a fact but its slots may be lvars or literals.
+   `match` compares a pattern with a fact, and gives a map from lvars to
+   values, or nil if they don't fit. A variable that occurs twice must
+   get the same value both times, and `{}` isn't `nil`. `substitute` puts
+   the values back into a pattern.")
 
 (defn lvar?
   "True iff `x` is a logic variable: a symbol whose name starts with '?'."
@@ -13,9 +14,9 @@
   (throw (ex-info "not implemented" {:milestone 2})))
 
 (defn match
-  "Match `pattern` against `fact`. Returns a bindings map on success,
-   nil on failure. The 3-arg form extends an existing bindings map —
-   it's how multi-clause queries thread bindings between clauses."
+  "Compare `pattern` with `fact`. Returns a bindings map on success,
+   nil on failure. The 3-arg form starts with bindings that already
+   hold, and returns those as well."
   ([_pattern _fact]
    (throw (ex-info "not implemented" {:milestone 2})))
   ([_bindings _pattern _fact]

@@ -196,9 +196,9 @@ Clojure code is written.
 **SICP:** Chapter 2.4–2.5 (generic operations, tagged data, dispatch)
 **Big idea:** Polymorphism in Clojure comes in two flavors: **multimethods** (open
 dispatch on any function of the arguments — totally flexible, slightly slower) and
-**protocols** (closed dispatch on the type of the first argument — fast, JVM-friendly,
-the workhorse). They solve different problems and the student needs to know when to use
-which.
+**protocols** (dispatch on the type of the first argument, and nothing else — fast, and
+any type can join later). They solve different problems and the student needs to know when
+to use which.
 **Why it matters:** A Java programmer's reflex is "make a class hierarchy." A Clojure
 programmer's reflex is "what's the actual dispatch axis?" Sometimes it's type. Sometimes
 it's a tag in the data. Sometimes it's a runtime computed value. Clojure separates the
@@ -209,74 +209,81 @@ it's a tag in the data. Sometimes it's a runtime computed value. Clojure separat
 
 **Exercises:**
 
-1. **[T1] multimethod-shape-area** — A `defmulti` and two `defmethod` forms are
-   provided. Fill in the third (triangle).
-2. **[T1] defprotocol-greet** — Fill in a one-method protocol declaration.
-3. **[T1] defrecord-person** — Fill in a `defrecord` that implements the protocol from
-   exercise 02.
-4. **[T2] shape-protocol** — Implement a `Shape` protocol with `area` and `perimeter`.
-   Implement Circle, Rectangle, Triangle as records. Tests cover all three plus a
-   composite via `reify`.
-5. **[T2] animal-multimethods** — Implement an `Animal` taxonomy using multimethods with
-   `derive`. Cat and dog inherit from mammal; sparrow inherits from bird; both inherit
-   from animal. The `sound` multimethod dispatches on the most specific tag.
-6. **[T2] when-to-use-which** — Take a multimethod-based file (provided) that dispatches
-   on the `:type` field of a map and convert it to use a protocol. Then, in a comment in
-   the solution, explain in 2 sentences when you'd choose the multimethod version
-   anyway. Tests are unchanged across both versions.
-7. **[T2] expr-eval-multi** — A small expression type with `:number`, `:sum`, `:product`
-   variants. Implement `eval-expr` as a multimethod dispatching on the `:op` key.
-8. **[T3] tree-visitor** — Implement a polymorphic tree visitor that walks a tree of
-   expressions and computes both the result *and* a list of every operation performed.
-   Use protocols. Test against several expression trees.
-9. **[T3] tagged-arithmetic** — SICP 2.4.2 tagged-data system: implement
-   `attach-tag`/`type-tag`/`contents` and an `add` operation that dispatches on the
-   types of both arguments via a multimethod.
-10. **[T3] generic-arithmetic** — SICP 2.5.1: a generic arithmetic package over
-    integers, rationals, and real numbers. `add`, `sub`, `mul`, `div`, `equ?`, `zero?`.
-    Implement type coercion (an int + a rational becomes a rational).
+1. **[T1] multimethod-shape-area** — Two methods are there, and the dispatch function is
+   blank. Fill it in, and add the triangle.
+2. **[T1] defprotocol-greet** — `greet` works on a record, a plain string and `nil`
+   (`extend-protocol`), and still refuses a number, so extending `Object` is no answer.
+3. **[T1] defrecord-person** — `describe` an employee, then `anonymize` one. `dissoc` on a
+   record's own field gives back a plain map, which has lost the protocol.
+4. **[T2] shape-protocol** — `make-composite` and `scale` give back shapes without a record
+   (`reify`). `scale` has to work on shapes that only the test knows.
+   *Haskell 02/02 comes back to `make-composite`.*
+5. **[T2] animal-multimethods** — A tree of species with `derive`. Penguins are birds, and
+   they walk. The test derives new species and expects them to work.
+6. **[T2] when-to-use-which** — A multimethod and a protocol render the same items. Then
+   `render` gets a second argument, the format, and others must be able to add formats.
+   Only one of the two can do that. When would the other one be better?
+7. **[T2] expr-eval-multi** — `eval-expr` and `stringify` on expressions that are maps with
+   an `:op`. The test adds an `:op` of its own, so a `case` fails.
+8. **[T3] tree-visitor** — A given library with one operation and three types, which must
+   stay as it is. Add an operation (`visit`, a result and a log) to its types, and a type
+   (`Neg`) to both operations. This is the expression problem, and what the Visitor pattern
+   is for.
+9. **[T3] tagged-arithmetic** — SICP 2.4.3, data-directed programming: a table from
+   operation and tags to functions, without `defmulti`. `install` gives back a new table.
+10. **[T3] generic-arithmetic** — SICP 2.5.2: `add`, `mul`, `equ?` and `zero?` over
+    integers, rationals and reals, with coercion. No operation may have a case for each
+    pair of types.
 
 ---
 
 ## Aspect 06 — State, Identity, and Concurrency
 
-**SICP:** Chapter 3.1–3.4
+**SICP:** Chapters 3.1 and 3.4
 **Big idea:** Clojure's "value/identity/state" model: a *value* is immutable, an
 *identity* is a logical entity that takes on different values over time, and *state* is
 the value an identity has at a given moment. Atoms, refs, and agents are different
 **reference types** for managing identity, each suited to a different concurrency story.
 **Why it matters:** A Java programmer says "this counter has the value 5." A Clojure
 programmer says "the counter identity currently refers to the immutable value 5; in a
-moment it may refer to the immutable value 6." This sounds like word games until you've
-debugged a race condition that the Clojure formulation makes literally impossible to
-write.
-**Prerequisites:** Aspects 01–04. (Aspect 05 helpful but not required.)
-**Vocabulary introduced:** `atom`, `swap!`, `reset!`, `ref`, `dosync`, `alter`,
-`commute`, `agent`, `send`, `send-off`, `await`, `deref` / `@`, watches.
+moment it may refer to the immutable value 6." Values can't change, so nobody sees half an
+update. But two steps are still two steps. What does an update tell you, and what can
+happen right before and after it? Each exercise asks that in another way.
+**Prerequisites:** Aspects 01–05.
+**Vocabulary introduced:** `atom`, `swap!`, `swap-vals!`, `compare-and-set!`, `ref`,
+`dosync`, `alter`, `agent`, `send`, `await`, `deref` / `@`, `promise`, `delay`, `locking`.
 
 **Exercises:**
 
-1. **[T1] atom-counter** — Fill in `swap!` to increment an atom.
-2. **[T1] ref-balance** — Fill in `dosync` and `alter` to modify a ref.
-3. **[T1] agent-logger** — Fill in `send` to add a log line to an agent's state.
-4. **[T2] thread-safe-counter** — Implement a counter using an atom. Test spawns 100
-   futures each incrementing 1000 times and asserts the final value is 100000.
-5. **[T2] bank-account** — Single account with `deposit` and `withdraw`. Withdraw fails
-   atomically if the balance would go negative. Test under contention.
-6. **[T2] bank-transfer** — Two accounts, transfer money between them. Must use refs
-   and `dosync` so that money never disappears or appears mid-transfer. Test spawns
-   many concurrent transfers and asserts the total balance is invariant.
-7. **[T2] memoize-with-atom** — Implement `(memoize-with-atom f)` that returns a memoized
-   version of `f` backed by an atom-held cache.
-8. **[T3] thread-safe-queue** — Implement a FIFO queue with `enqueue` and `dequeue`
-   using a ref. Concurrent producers and consumers must not corrupt it.
-9. **[T3] agent-counter-ring** — Build a ring of N agents that pass a token around. The
-   token visits each agent in turn and increments a shared counter. Demonstrates `send`
-   and message ordering guarantees.
-10. **[T3] deadlock-and-fix** — A buggy implementation of `transfer` is provided that
-    can deadlock under adversarial scheduling. Diagnose and fix it. The fix is to use
-    refs (which Clojure's STM handles) instead of nested locks. The lesson is that
-    the STM was designed to make this class of bug impossible.
+1. **[T1] atom-counter** — A counter, and `(record-high! best n)`, which needs one blank:
+   `(swap! best ___ n)`.
+2. **[T1] ref-balance** — The given `deposit` uses `alter` outside a transaction. The error
+   message says what's missing.
+3. **[T1] agent-logger** — Write `get-logs`, which gives every message that the calling
+   thread has sent. The test keeps the agent busy first, so a bare `@logger` always fails.
+4. **[T2] thread-safe-counter** — `next-id!` and `take-ids!` hand out numbers. Anybody who
+   reads the atom before or after the `swap!` gives some of them out twice.
+5. **[T2] bank-account** — `withdraw` must decide, update, and say what it did, as one step.
+   The new balance alone doesn't tell.
+6. **[T2] bank-transfer** — Two accounts, so refs and `dosync`. `total-balance` is read
+   while transfers run, so it needs a transaction too. `transfer` gives `false` if there
+   isn't enough. *Haskell 08/06 and Erlang 03/09 build on this one.*
+7. **[T2] memoize-with-atom** — `f` runs once for each question, even if twenty threads ask
+   at the same time, and a slow question doesn't hold up others. `swap!` may run its
+   function several times. *Erlang 02/05 relies on that.*
+8. **[T3] thread-safe-queue** — A queue in one atom. `dequeue` waits if the queue is empty,
+   without polling. The trap is looking first and getting in line afterwards. *Haskell's
+   `retry` (08/06) is the answer to this trouble.*
+9. **[T3] agent-counter-ring** — A ring of agents that pass a token on. Each one counts its
+   visits. Two traps: `await` doesn't cover what agents send to each other, and the last
+   agent reports before its own state has changed.
+10. **[T3] deadlock-and-fix** — A `transfer` with nested `locking` hangs. Repair it, and keep
+    the locks: give the accounts an order. STM and one big lock fail the test.
+
+**Tests.** A load test finds a race only now and then, above all on a busy machine. An atom
+runs its validator inside every update, just before the new value goes in. So 05 and 08 use
+a validator to let another thread in at exactly the wrong moment. 10 holds a lock while two
+transfers get in line for it.
 
 ---
 
@@ -288,47 +295,43 @@ symbols, and literals. Macros are functions that take that tree and return a new
 which then gets evaluated. The macro system is the Lisp superpower — it lets you extend
 the language itself. It is also dangerous and overused, and the most important lesson is
 **when not to write a macro.**
-**Why it matters:** Every other language has a fixed grammar. In Clojure, you can add
-new syntactic forms. This is genuinely something you can't do in any C-family language
-(template metaprogramming and Java annotations are not the same thing). It's also the
-hardest aspect to teach because the temptation to use macros for things functions can do
-is overwhelming, and resisting it is the actual lesson.
-**Prerequisites:** Aspects 01–04. Aspect 06 helps for the `with-resource`-style example.
+**Why it matters:** C's preprocessor rewrites text, and Rust's macros rewrite tokens. Here a
+program is made of the same lists and vectors that programs work on, and a macro is a
+function on them. The temptation to use macros for things functions can do is
+overwhelming, and resisting it is the actual lesson.
+**Prerequisites:** Aspects 01–06.
 **Vocabulary introduced:** `quote` / `'`, `unquote` / `~`, `unquote-splicing` / `~@`,
-syntax-quote / `` ` ``, `defmacro`, `gensym`, `macroexpand`, `macroexpand-1`, hygiene
-(or the lack thereof).
+syntax-quote / `` ` ``, `defmacro`, `gensym`, `macroexpand`, `macroexpand-1`,
+`macroexpand-all`, dynamic vars, `binding`.
 
 **Exercises:**
 
-1. **[T1] quote-and-unquote** — Fill in quoted and unquoted forms inside a syntax-quoted
-   template. Tests assert on the resulting list structure (not on evaluation).
-2. **[T1] unless-macro** — Fill in the body of a `defmacro unless` that expands to an
-   `if` with the branches swapped.
-3. **[T1] when-positive** — Fill in a `defmacro when-positive` that takes a number and
-   a body, evaluating the body only if the number is positive.
-4. **[T2] when-not-from-scratch** — Implement Clojure's `when-not` as a macro. Tests
-   prove (a) it returns the right value and (b) it does NOT evaluate its body when the
-   condition is truthy. The second test is the killer test.
-5. **[T2] infix-macro** — Implement an `infix` macro that takes `(infix (1 + 2 * 3))`
-   and evaluates as `(+ 1 (* 2 3))`. Limited operator set; precedence as in math.
-6. **[T2] with-timing** — Implement a `with-timing` macro that prints the elapsed time
-   after evaluating its body and returns the body's value. Uses `gensym` to avoid
-   variable capture.
-7. **[T2] cond-thread** — Implement a simplified `cond->` that threads a value through
-   conditional steps. Tests cover threading correctness.
-8. **[T3] log-context** — Implement a `with-log-context` macro that adds a key/value pair
-   to a dynamically scoped log context, evaluates its body, and removes the context on
-   exit (even on exception). Will need `try`/`finally` and a dynamic var.
-9. **[T3] state-machine-dsl** — Implement a `defstate-machine` macro that takes a
-   declarative state-machine definition and emits the functions to run it. The student
-   defines the surface syntax; tests run example state machines through the result.
-10. **[T3] when-not-to-write-a-macro** — A function-based solution to a problem is
-    provided alongside an over-engineered macro version of the same. The student must
-    (a) write a third version that's the simplest possible function, (b) explain in 2
-    sentences why the macro version is wrong, and (c) write one test that catches a
-    bug in the macro version that the function version doesn't have. This exercise has
-    no automated grading on (b); the test runner checks (a) and (c). The human reviews
-    (b). Flag this in PROBLEM.md.
+Each exercise has one trap of its own.
+
+1. **[T1] quote-and-unquote** — Four functions that give back code as data. Nothing is run.
+   The last one builds a `let`, which needs `~` inside a vector.
+2. **[T1] unless-macro** — An `if` with its answers swapped. First they try it as a
+   function. *In Haskell 03/03, `myIf` is a function.*
+3. **[T1] when-positive** — `(when-positive [n expr] body...)` gives the caller a name. The
+   obvious template runs the expression twice.
+4. **[T2] when-not-from-scratch** — A function `when-not-fn` decides, and the macro only
+   wraps the body in a function. The test swaps `when-not-fn` with `with-redefs`.
+   *Haskell 07/05–06 and the capstone's "thin macros" come back to this.*
+5. **[T2] infix-macro** — `(infix 2 * 3 + 4 * 5 = 26)`: any length, precedence as in math,
+   and left to right on the same level. The work belongs in a function from list to list.
+6. **[T2] with-timing** — Gives back `:result` and `:elapsed-ms`. Has to work where the
+   caller uses the names `start` and `result`. *Prolog 02/10 comes back to this.*
+7. **[T2] cond-thread** — `cond->` from scratch. The obvious expansion copies the rest of
+   the steps, so 13 steps don't compile.
+8. **[T3] log-context** — A dynamic var and `binding`. One global atom with `try`/`finally`
+   fails, because two threads are inside at the same time.
+9. **[T3] state-machine-dsl** — `defstate-machine` turns a table into a function, and
+   rejects a table that leads to a state without a row. That check is why it's a macro.
+   Events that don't fit are ignored.
+10. **[T3] when-not-to-write-a-macro** — A macro is given. (a) Write the function that does
+    the same. (b) Find arguments for which the function is right and the macro isn't, as
+    quoted data in `failing-args`. (c) Say in a comment why the macro is the wrong tool.
+    No test checks (c), and PROBLEM.md says so.
 
 ---
 
@@ -351,33 +354,31 @@ primitive procedure, REPL.
 
 **Exercises:**
 
-1. **[T1] tokenizer** — Fill in a few branches of a provided tokenizer that converts a
-   string `"(+ 1 2)"` into a sequence of tokens.
-2. **[T1] eval-self-evaluating** — Fill in the case of an evaluator that handles
-   numbers and strings (return them unchanged).
-3. **[T1] env-lookup** — Fill in `(lookup-var env name)` that walks a chain of frames
-   and returns the bound value.
-4. **[T2] extend-env-and-define** — Implement `(extend-env env names values)` and
-   `(eval-define exp env)`. The environment is a list of frames (each frame a map).
-5. **[T2] if-and-quote** — Implement the `if` and `quote` special forms.
-6. **[T2] primitive-procedures** — Implement a primitives table for `+`, `-`, `*`, `/`,
-   `=`, `<`, `>`, `not`. Tests evaluate small programs.
-7. **[T2] lambda-and-application** — Implement `lambda` (returns a procedure value
-   capturing the current environment) and procedure application (extends the captured
-   environment with the parameter bindings and evaluates the body). After this exercise
-   the student has a working language.
-8. **[T3] let-desugaring** — Implement `let` and `let*` as syntactic sugar that desugar
-   to lambda application before evaluation. Test that `let*` allows a binding to refer
-   to an earlier one in the same form.
-9. **[T3] closures-and-lexical-scope** — No new code is added, but a comprehensive test
-   suite is provided that exercises lexical scoping: nested lambdas, captured
-   variables, shadowing, the classic "closures in a loop" test. The student's evaluator
-   from exercises 1–8 must pass all of them. If it doesn't, the bug is in their
-   environment handling — and finding it is the lesson.
-10. **[T3] tiny-repl** — Implement a REPL function that reads a line of input, tokenizes,
-    parses, evaluates, and prints the result. Test feeds a sequence of inputs and
-    asserts on the printed outputs. The student now has a working tiny Lisp running on
-    top of Clojure, and they wrote every line of it themselves.
+Exercises 07 to 10 get a whole evaluator, so nobody needs their own code from before. A frame
+there prints as `#<frame>`, because a procedure's environment can contain the procedure.
+
+1. **[T1] parse-atom** — The tokenizer and the parser are given. Fill in the questions that
+   decide what a token is. `-` and `1+` are symbols.
+2. **[T1] eval-self-evaluating** — Which values mean themselves? Numbers, strings, booleans,
+   and `nil`.
+3. **[T1] env-lookup** — `(lookup-var env name)` looks through a list of frames. Each frame is
+   an atom with a map. A variable can be `false` or `nil`.
+4. **[T2] extend-env-and-define** — `(extend-env env names values)` and
+   `(define-var! env name value)`. A name that's defined outside afterwards has to be visible
+   inside, so copying the outer names fails.
+5. **[T2] if-and-quote** — `eval-if` and `eval-quote`. The branch that isn't chosen may be
+   nonsense.
+6. **[T2] primitive-procedures** — A table of primitives and `apply-primitive`. Then `and`,
+   which can't be a primitive, so the student changes the evaluator.
+7. **[T2] lambda-and-application** — `make-procedure` and `tiny-apply`, which gets no
+   environment: the student finds out that a procedure has to keep one. After this exercise
+   they have a working language.
+8. **[T3] let-desugaring** — `let` and `let*` from code to code. The evaluator only calls the
+   two functions. *Haskell 06/03 (`do`) refers to this.*
+9. **[T3] closures-and-lexical-scope** — A given evaluator has dynamic scope. Two bug reports,
+   one mistake. The student repairs it.
+10. **[T3] tiny-repl** — `run-session` gets lines. An expression can end on a later line, and a
+    line can hold several. A mistake in the program is still an error.
 
 ---
 

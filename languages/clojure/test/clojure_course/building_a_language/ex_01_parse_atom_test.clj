@@ -21,13 +21,21 @@
 (deftest parse-atom-strings-test
   (testing "strips quotes from string literals"
     (is (= "hello" (sut/parse-atom "\"hello\"")))
-    (is (= "" (sut/parse-atom "\"\"")))))
+    (is (= "" (sut/parse-atom "\"\"")))
+    (is (= "42" (sut/parse-atom "\"42\"")))))
 
 (deftest parse-atom-symbols-test
   (testing "returns symbols for identifiers"
     (is (= '+ (sut/parse-atom "+")))
     (is (= 'hello (sut/parse-atom "hello")))
-    (is (symbol? (sut/parse-atom "define")))))
+    (is (symbol? (sut/parse-atom "define"))))
+  (testing "what only looks like a number is a symbol"
+    (is (= (symbol "-") (sut/parse-atom "-")))
+    (is (= (symbol "1+") (sut/parse-atom "1+")))
+    (is (= (symbol "x2") (sut/parse-atom "x2")))
+    (is (= (symbol "--7") (sut/parse-atom "--7"))))
+  (testing "what only starts like a boolean is a symbol"
+    (is (= 'true? (sut/parse-atom "true?")))))
 
 (deftest parse-full-expression-test
   (testing "parses a simple s-expression"

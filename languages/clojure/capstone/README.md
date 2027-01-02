@@ -5,9 +5,9 @@ project you'll be running queries like:
 
 ```clojure
 (def facts
-  [[:alice :parent :bob]
-   [:bob   :parent :carol]
-   [:carol :parent :dave]])
+  (fact-base [[:alice :parent :bob]
+              [:bob   :parent :carol]
+              [:carol :parent :dave]]))
 
 (def rules
   '[[(ancestor ?a ?d) [?a :parent ?d]]
@@ -23,22 +23,15 @@ project you'll be running queries like:
 
 ## Why this capstone exists
 
-You already built a metacircular evaluator in aspect 08. That's the canonical
-SICP capstone, and it taught you how a language interprets *expressions*. The
+You already built an evaluator in aspect 08. That's the canonical SICP
+capstone, and it taught you how a language interprets *expressions*. The
 mini-Datalog capstone is a different shape of language tool — it interprets
-*relations*. It also pulls together every aspect of the course in a way the
-evaluator didn't:
+*relations*.
 
-- **Aspect 02 (sequence library)** — query execution is a `keep`/`mapcat`
-  pipeline over the fact stream.
-- **Aspect 03 (recursion + recur)** — multi-clause joins are a fold; the
-  rule engine is a fixed-point loop.
-- **Aspect 04 (data and abstraction)** — facts and rules are *just data*.
-  No objects, no wrappers. You design the shapes.
-- **Aspect 05 (polymorphism)** — clauses come in two shapes (data patterns
-  and rule invocations); dispatching on shape is a polymorphism decision.
-- **Aspect 07 (macros)** — the surface syntax macros must stay thin.
-  Real logic in a macro is a smell. You'll feel the temptation; resist it.
+Nobody tells you any more which aspect to use. Facts, patterns and rules are
+plain data, and there's a lot of it to go through (02, 04). Clauses come in two
+shapes (05). Rules can use themselves (03). The macros have to stay thin (07).
+And only one thing in the whole engine changes over time (06).
 
 Datalog also has direct downstream value: it's the query language behind
 Datomic, the foundation of CodeQL (a security-research staple), and a recurring
@@ -48,17 +41,25 @@ pattern in static analysis tooling.
 
 | # | File | What you build |
 |---|------|----------------|
-| M1 | [`facts.clj`](starter/src/datalog/facts.clj) | Fact storage on a Clojure set |
-| M2 | [`unify.clj`](starter/src/datalog/unify.clj) | Pattern matching with logic variables |
-| M3 | [`query.clj`](starter/src/datalog/query.clj) | Single-clause queries |
-| M4 | [`query.clj`](starter/src/datalog/query.clj) | Multi-clause joins |
-| M5 | [`query.clj`](starter/src/datalog/query.clj) | `:find` projection (set semantics) |
-| M6 | [`rules.clj`](starter/src/datalog/rules.clj) | Non-recursive rules |
-| M7 | [`rules.clj`](starter/src/datalog/rules.clj) | Recursive rules (fixed-point) |
-| M8 | [`syntax.clj`](starter/src/datalog/syntax.clj) | `defrule` and `?-` macros |
+| M1 | [`facts.clj`](starter/src/datalog/facts.clj) | Store facts |
+| M2 | [`unify.clj`](starter/src/datalog/unify.clj) | Compare a fact with a pattern that has variables |
+| M3 | [`query.clj`](starter/src/datalog/query.clj) | Ask for one pattern |
+| M4 | [`query.clj`](starter/src/datalog/query.clj) | Ask for several at once |
+| M5 | [`query.clj`](starter/src/datalog/query.clj) | Choose what to show |
+| M6 | [`rules.clj`](starter/src/datalog/rules.clj) | Rules |
+| M7 | [`rules.clj`](starter/src/datalog/rules.clj) | Rules that use themselves |
+| M8 | [`syntax.clj`](starter/src/datalog/syntax.clj) | `defrule` and `?-` |
 
 Each milestone is described in the corresponding starter file's docstrings and
-exercised by an independently-runnable test namespace.
+exercised by an independently-runnable test namespace. You may add as many
+functions of your own as you like.
+
+When everything passes, try this. Why is the answer `#{}`?
+
+```clojure
+(let [who :dave]
+  (?- facts [?p] [?p :parent who]))
+```
 
 ## Working on the capstone
 
@@ -104,11 +105,10 @@ test, iterate until it passes, move on.
 
 ### A note on milestone 7
 
-The recursive-rules tests have a 10-second hard timeout per test. If your
-implementation has no fixed-point detection it *will* infinite-loop, and the
-test will catch that without hanging your terminal. The test will fail with
-the result `:datalog.m7-recursive-rules-test/timeout` rather than spinning
-forever. That's your signal to add termination logic.
+A test that runs for more than 10 seconds fails with
+`:datalog.m7-recursive-rules-test/timeout`. Read the tests of milestone 7 before
+you design milestone 6. There's a design for 6 that can't survive 7. Search for:
+Datalog, least fixed point.
 
 ## When you're stuck
 
@@ -123,12 +123,14 @@ of the course it draws on; reading it is itself a worthwhile review.
 Once everything passes, consider extending the engine in any of these
 directions. None of them are required, all of them are real:
 
+- **Semi-naive evaluation** — most of the work in each round repeats the last
+  one. Time a chain of 60 facts, then one of 120.
 - **Negation** (`not`) — surprisingly subtle; needs stratification to be
   sound.
 - **Aggregation** (`count`, `min`, `sum`) — straightforward additions over the
   result-set step.
 - **Built-in predicates** beyond equality (`<`, `>`, `string/starts-with?`) —
-  another clause shape for `match-clause` to dispatch on.
+  another shape of clause.
 - **Indexing** — replace the linear scan in `query-clause` with an index by
   attribute or entity. Measure the speedup on a few thousand facts.
 - **Real Datomic** — try the same queries against
@@ -138,6 +140,8 @@ directions. None of them are required, all of them are real:
 - **CodeQL** — a Datalog descendant used for security analysis at scale.
   Now that you know how the engine works, the documentation reads very
   differently.
+- **Prolog**, the third module, starts here. There the engine is built in, and
+  facts may have variables too.
 
 ## What's out of scope
 

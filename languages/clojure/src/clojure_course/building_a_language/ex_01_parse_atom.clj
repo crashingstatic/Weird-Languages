@@ -11,28 +11,22 @@
 
 (declare parse-expr)
 
-;; TASK: Fill in parse-atom. Given a string token, return the
-;; correct Clojure value:
-;;   digit string → Long     (e.g. "42" → 42)
-;;   "true"       → true
-;;   "false"      → false
-;;   "\"hello\""  → "hello"  (strip the quotes)
-;;   anything else → symbol  (e.g. "+" → '+)
+;; TASK: Fill in the questions. Each token becomes a number, a boolean, a string or a symbol.
 
 (defn parse-atom [token]
   (cond
-    (re-matches #"-?\d+" token) ___
-    (= token "true") ___
-    (= token "false") ___
-    (.startsWith ^String token "\"") ___
-    :else ___))
+    ___   (Long/parseLong token)
+    ___   true
+    ___   false
+    ___   (subs token 1 (dec (count token)))
+    :else (symbol token)))
 
 ;; === PROVIDED ===
 
 (defn- parse-list [tokens]
   (loop [tokens tokens, items []]
     (when (empty? tokens)
-      (throw (ex-info "Unexpected end of input — missing )" {})))
+      (throw (ex-info "Unexpected end of input, missing )" {})))
     (if (= (first tokens) ")")
       [(apply list items) (rest tokens)]
       (let [[item remaining] (parse-expr tokens)]
@@ -41,6 +35,8 @@
 (defn parse-expr
   "Parse one expression from a token sequence. Returns [expr, remaining-tokens]."
   [tokens]
+  (when (empty? tokens)
+    (throw (ex-info "Unexpected end of input" {})))
   (let [token (first tokens)
         remaining (rest tokens)]
     (case token

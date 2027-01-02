@@ -2,23 +2,25 @@
 
 ## What you're learning
 
-A language isn't complete until you can interact with it. The REPL
-(Read-Eval-Print Loop) ties together everything you've built: parsing,
-evaluation, and output.
+People don't type one whole expression on each line. A REPL has to notice when one is complete.
 
 ## The problem
 
-Implement `run-program`: given a vector of program-line strings, parse and
-evaluate each one in order. All lines share the same environment, so `define`s
-persist across lines. Return a vector of results.
+`run-session` gets the lines that somebody types, one after the other. After each line, a REPL shows the
+values of the expressions that are now complete. That can be none, if the line stops in the middle of
+one, or several. All lines share one environment. A string never spans two lines.
 
-Example:
+Give a vector for each line, with what's shown. A mistake in the program, such as a name that isn't
+bound, is still an error.
+
+The parser and the evaluator are given. What does the parser do with half an expression?
+
+## The interface
+
 ```clojure
-(run-program ["(define x 10)" "(+ x 5)"])
-;=> [10 15]
+(run-session ["(+ 1 2) (+ 3 4)"])              ;=> [[3 7]]
+(run-session ["(define x 10)" "(+ x" "5)"])    ;=> [[10] [] [15]]
 ```
-
-The complete parser and evaluator are provided.
 
 ## Run the tests
 

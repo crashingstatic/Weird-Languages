@@ -2,21 +2,36 @@
 
 ## What you're learning
 
-The most important property of `lambda` is **lexical scoping**: a closure sees
-the environment where it was *defined*, not where it is *called*. Get this
-wrong and closures break in subtle ways.
+Somebody else's evaluator, and a bug report.
 
 ## The problem
 
-The starter file provides a **complete evaluator** — but it has a scoping bug.
-Lambda does not capture the defining environment, so closures cannot see
-variables from their enclosing scope.
+The evaluator in the starter runs everything you've seen so far: recursion, functions as arguments,
+`let*`. Two programs go wrong:
 
-Your task: **find and fix the bug.** The tests exercise closures, nested
-lambdas, higher-order functions, and shadowing. They will tell you exactly
-what is broken.
+```
+(define (make-adder n) (lambda (x) (+ n x)))
+((make-adder 5) 3)            ; Unbound variable: n
 
-**Hint:** Look at what `:env` is set to in the `lambda` and `define` cases.
+(define y 100)
+(define (get-y) y)
+(define (f y) (get-y))
+(f 1)                         ; gives 1. It should be 100
+```
+
+Two reports, one mistake. Find it and repair it.
+
+When the tests pass: Clojure has this behavior as well, for a special kind of variable, and you used one in
+aspect 07. Why was it right there?
+
+## The interface
+
+```clojure
+(make-global-env)
+(tiny-eval exp env)
+```
+
+Nothing else is called from outside.
 
 ## Run the tests
 

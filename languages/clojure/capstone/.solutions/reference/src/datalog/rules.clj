@@ -29,7 +29,11 @@
 (defn match-clause
   "Match a single clause against the fact-base + derived relations,
    extending `bindings`. Dispatches on whether the clause is a data
-   pattern or a rule invocation. Returns a seq of extended bindings."
+   pattern or a rule invocation. Returns a seq of extended bindings.
+
+   The tuples of a rule are plain values. So the variables inside the
+   rule never meet the ones in `bindings`, even if the names are the
+   same."
   [fb derived bindings clause]
   (if (rule-invocation? clause)
     (let [rname     (head-name clause)

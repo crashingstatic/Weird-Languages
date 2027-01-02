@@ -41,3 +41,23 @@
 (deftest conditional-with-comparison-test
   (testing "if with comparison predicate"
     (is (= "yes" (sut/tiny-eval '(if (< 1 2) "yes" "no") (sut/make-global-env))))))
+
+(deftest apply-primitive-test
+  (testing "calls the Clojure function"
+    (is (= 3 (sut/apply-primitive {:type :primitive :fn +} [1 2])))
+    (is (= "ab" (sut/apply-primitive {:type :primitive :fn str} ["a" "b"])))))
+
+(deftest and-test
+  (testing "true if everything is, and it gives the last value"
+    (is (true? (sut/tiny-eval '(and true (< 1 2)) (sut/make-global-env))))
+    (is (= 2 (sut/tiny-eval '(and 1 2) (sut/make-global-env))))
+    (is (= 6 (sut/tiny-eval '(and true 5 (+ 1 2 3)) (sut/make-global-env)))))
+  (testing "gives the first value that's false or nil"
+    (is (false? (sut/tiny-eval '(and 1 (> 1 2) 3) (sut/make-global-env))))
+    (is (nil? (sut/tiny-eval '(and nil false) (sut/make-global-env)))))
+  (testing "what comes after it isn't evaluated"
+    (is (false? (sut/tiny-eval '(and false (undefined-thing)) (sut/make-global-env))))
+    (is (false? (sut/tiny-eval '(and true (not 1) undefined-thing) (sut/make-global-env)))))
+  (testing "without arguments, and with one"
+    (is (true? (sut/tiny-eval '(and) (sut/make-global-env))))
+    (is (= 7 (sut/tiny-eval '(and 7) (sut/make-global-env))))))

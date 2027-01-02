@@ -11,15 +11,14 @@
 ;;
 ;; The first frame is the innermost (most recent) scope.
 
-;; TASK: Fill in lookup-var. Walk the frame chain from innermost to
-;; outermost. Return the value if found; throw if not.
+;; TASK: Fill in each ___. A name can be bound more than once. The innermost one counts.
 
 (defn lookup-var [env var-name]
   (cond
     (empty? env)
     (throw (ex-info (str "Unbound variable: " var-name) {:var var-name}))
 
-    (contains? @(first env) var-name)
+    ___
     ___
 
     :else

@@ -71,9 +71,7 @@
       (is (= #{[:a] [:b] [:c] [:d] [:e]} result)))))
 
 (def left-recursive-rules
-  ;; ancestor defined left-recursively. A naive top-down evaluator that
-  ;; expands the recursive call before checking the base case will
-  ;; infinite-loop here. Bottom-up saturation handles it fine.
+  ;; The same relation, but the rule starts by using itself.
   '[[(ancestor ?a ?d)
      (ancestor ?a ?x)
      [?x :parent ?d]]
@@ -86,27 +84,30 @@
                            '{:find  [?a ?d]
                              :where [(ancestor ?a ?d)]}))]
     (is (not= ::timeout result))
-    (is (contains? result [:alice :eve]))
-    (is (contains? result [:alice :bob]))))
+    (is (= #{[:alice :bob] [:alice :carol] [:alice :dave] [:alice :eve]
+             [:bob :carol] [:bob :dave] [:bob :eve]
+             [:carol :dave] [:carol :eve]
+             [:dave :eve]}
+           result))))
 
 (deftest mutual-recursion-terminates
-  ;; even / odd path lengths via mutual recursion
-  (let [fb (facts/fact-base
-            [[:n0 :next :n1]
-             [:n1 :next :n2]
-             [:n2 :next :n3]
-             [:n3 :next :n4]])
-        rules '[[(even-path ?a ?b) [?a :next ?b] (odd-step)]
-                [(odd-step)] ; trivial fact; unused, here to ensure
-                              ; rules with no body work
-                [(even-path ?a ?c)
-                 [?a :next ?b]
-                 (odd-path ?b ?c)]
-                [(odd-path ?a ?c)
-                 [?a :next ?b]
-                 (even-path ?b ?c)]]
-        result (with-timeout
-                 #(r/query fb rules
-                           '{:find  [?a ?b]
-                             :where [(even-path ?a ?b)]}))]
-    (is (not= ::timeout result))))
+  (testing "paths with an odd and with an even number of steps"
+    (let [fb (facts/fact-base
+              [[:n0 :next :n1]
+               [:n1 :next :n2]
+               [:n2 :next :n3]
+               [:n3 :next :n4]])
+          rules '[[(odd-path ?a ?b)
+                   [?a :next ?b]]
+                  [(odd-path ?a ?c)
+                   [?a :next ?b]
+                   (even-path ?b ?c)]
+                  [(even-path ?a ?c)
+                   [?a :next ?b]
+                   (odd-path ?b ?c)]]
+          result (with-timeout
+                   #(r/query fb rules
+                             '{:find  [?a ?b]
+                               :where [(even-path ?a ?b)]}))]
+      (is (not= ::timeout result))
+      (is (= #{[:n0 :n2] [:n1 :n3] [:n2 :n4] [:n0 :n4]} result)))))

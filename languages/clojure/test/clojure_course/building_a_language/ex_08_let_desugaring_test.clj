@@ -10,7 +10,8 @@
     (let [form (sut/desugar-let '(let ((x 1) (y 2)) (+ x y)))]
       (is (seq? form))
       (is (seq? (first form)))
-      (is (= 'lambda (ffirst form))))))
+      (is (= 'lambda (ffirst form)))
+      (is (= '((lambda (x y) (+ x y)) 1 2) form)))))
 
 (deftest let-basic-test
   (testing "let binds variables"
@@ -54,3 +55,24 @@
   (testing "let* with no bindings evaluates body"
     (is (= 42 (sut/tiny-eval '(let* () 42)
                                (sut/make-global-env))))))
+
+(deftest let-sees-the-outside-test
+  (testing "the values of a let don't see its own names"
+    (let [env (sut/make-global-env)]
+      (sut/tiny-eval '(define x 1) env)
+      (is (= 11 (sut/tiny-eval '(let ((x 10) (y (+ x 10))) y) env)))
+      (is (= 20 (sut/tiny-eval '(let* ((x 10) (y (+ x 10))) y) env))))))
+
+(deftest several-expressions-test
+  (testing "the body can have several expressions, and the last one counts"
+    (let [env (sut/make-global-env)]
+      (is (= 6 (sut/tiny-eval '(let ((x 2)) (define y (+ x 1)) (* x y)) env)))
+      (is (= 6 (sut/tiny-eval '(let* ((x 2)) (define y (+ x 1)) (* x y)) env)))
+      (is (= 6 (sut/tiny-eval '(let* ((x 2) (y 3)) 1 (* x y)) env)))
+      (is (= 2 (sut/tiny-eval '(let* () 1 2) env))))))
+
+(deftest nothing-is-evaluated-test
+  (testing "desugaring only changes the code"
+    (is (= '((lambda (x) (f x)) (undefined-thing))
+           (sut/desugar-let '(let ((x (undefined-thing))) (f x)))))
+    (is (= 'let (first (sut/desugar-let* '(let* ((x (undefined-thing))) (f x))))))))
