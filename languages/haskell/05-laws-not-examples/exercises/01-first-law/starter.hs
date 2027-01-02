@@ -1,0 +1,1 @@
+../../../src/A05/Ex01FirstLaw.hs

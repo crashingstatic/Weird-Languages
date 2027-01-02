@@ -19,8 +19,9 @@ per aspect.
 - [ ] Aspect directory exists at `languages/clojure/NN-<slug>/`
 - [ ] `README.md` exists and follows the spec's required sections
 - [ ] `exercises/` contains exactly 10 subdirectories named `01-` through `10-`
-- [ ] Each exercise directory contains `PROBLEM.md`, `starter.clj`, `test.clj`, and
-      `.solutions/solution.clj`
+- [ ] Each exercise directory contains `PROBLEM.md`, `starter.clj`, `test.clj`, and one
+      solution file in `.solutions/` (`solution.clj`, or `ex_NN_<slug>.clj` in aspects
+      05–08). `starter.clj` and `test.clj` are links into `src/` and `test/`.
 - [ ] No stray files (no `.bak`, `.tmp`, `*.orig`, leftover test runs, etc.)
 
 ### Per-exercise spot checks
@@ -37,12 +38,43 @@ For each spot-checked exercise:
 - [ ] solution.clj is idiomatic — would I be embarrassed to show it to a Clojure
       programmer? If yes, push back.
 - [ ] solution.clj has paradigm-point comments, not syntax explanations
-- [ ] Run the test against the solution: `cp .solutions/solution.clj starter.clj && clojure -M:test`
-      → must PASS
-- [ ] Restore the starter, then run the test against the unmodified starter →
-      must FAIL
+- [ ] Run the test against the unmodified starter → must FAIL (commands below)
+- [ ] Run the test against the solution → must PASS
+- [ ] Put the mistake the exercise warns about into the solution, and run the test
+      again → must FAIL
 - [ ] The failure message in the previous step is something a student could act on,
       not "java.lang.NullPointerException" with no context
+
+One command runs all three checks for a whole aspect, and never changes the real files.
+(Prolog's and Erlang's also check that the old way fails.) Then look at what a student sees when a
+test fails:
+
+```bash
+python3 .bootstrap/clojure/gates.py 01
+python3 .bootstrap/haskell/gates.py 01
+(cd languages/haskell && ./check 01/05)
+python3 .bootstrap/prolog/gates.py 01        # needs SWI-Prolog 11.0.4
+(cd languages/prolog && ./check 01/05)
+python3 .bootstrap/erlang/gates.py 01        # needs Erlang/OTP 29
+(cd languages/erlang && ./check 01/05)
+```
+
+To try an answer of your own in Clojure, run these from `languages/clojure/`. They work in a
+temporary copy: `starter.clj` is a link, so copying a solution over it would overwrite the real
+starter in `src/`.
+
+```bash
+EX=03-recursion-and-recur/exercises/05-my-length
+SRC=src/clojure_course/recursion_and_recur/ex_05_my_length.clj
+NS=clojure-course.recursion-and-recur.ex-05-my-length-test
+
+WORK=$(mktemp -d) && cp -RL deps.edn src test "$WORK"
+(cd "$WORK" && clojure -M:test -n "$NS")     # starter  → must FAIL
+cp "$EX"/.solutions/*.clj "$WORK/$SRC"
+(cd "$WORK" && clojure -M:test -n "$NS")     # solution → must PASS
+# Now edit "$WORK/$SRC" to contain a plausible mistake:
+(cd "$WORK" && clojure -M:test -n "$NS")     # mistake  → must FAIL
+```
 
 ### Difficulty curve
 
@@ -58,7 +90,7 @@ For each spot-checked exercise:
 - [ ] Read every solution.clj quickly. Note any Clojure feature or function you don't
       recognize.
 - [ ] For each unfamiliar feature, check whether it was introduced in this aspect's
-      vocabulary or in a prior aspect's. If not, it's a forward reference. Reject and
+      vocabulary, in a prior aspect's, or in an earlier module. If not, it's a forward reference. Reject and
       have the agent fix it.
 
 ### Aspect README
@@ -81,6 +113,14 @@ If any box is unchecked: ❌ Send the specific items back to the agent. Do not s
 ## Capstone checklist (Phase 3)
 
 Run after the agent completes Phase 3. Estimated time: 1–2 hours.
+
+This list names Clojure's files. For the others, one command checks the reference, the starters
+and the planted mistakes. There's no `deps.edn`.
+
+- Haskell: `python3 .bootstrap/haskell/gates.py capstone`. Read `M2Unknowns.hs` and
+  `M4Solve.hs` for the review of the reference.
+- Prolog: `python3 .bootstrap/prolog/gates.py capstone`. Read the solutions of milestones 4 and 5.
+  `.bootstrap/prolog/compare.pl` compares the finished tool with an independent one.
 
 ### Structural
 
@@ -137,6 +177,9 @@ If all boxed checked: ✅ Capstone ships.
 
 ## Student devcontainer checklist (Phase 4)
 
+This list names Clojure's files. Those for Haskell and Prolog are in the same places under
+`languages/haskell/` and `languages/prolog/`, and their READMEs have the build and run commands.
+
 Run after the agent completes Phase 4. Estimated time: 30 minutes.
 
 ### Files
@@ -191,9 +234,9 @@ For Phase 3: same. Commit the capstone.
 
 For Phase 4: same. Commit the devcontainer. Tag the repo `v1.0-clojure`.
 
-After Phase 4 ships, v1 is complete. Take a break. When you're ready for v2 (Haskell),
-come back and we'll plan the Haskell aspects from scratch — they will not look the
-same as Clojure's.
+After Phase 4 ships, v1 is complete. v2 is Haskell. Its aspects, capstone and devcontainer are
+built. v3 is Prolog. Its aspects, capstone and devcontainer are built.
+v4 is Erlang. Its aspect 01 and devcontainer are built.
 
 ---
 
@@ -202,7 +245,8 @@ same as Clojure's.
 Things I have seen agents do that this checklist exists to catch:
 
 1. **Trivial tests** — `(is (some? (s/some-fn input)))` instead of asserting on the
-   actual return value. Caught by: "test fails against starter."
+   actual return value. Caught by: "test fails against a plausible mistake." A weak test
+   like this one still fails on a starter that throws, so that check alone misses it.
 2. **Tests that grep source** — `(is (re-find #"reduce" (slurp "starter.clj")))`.
    Caught by: file inspection of any test.clj. Forbidden by spec.
 3. **Forward references** — using `core.async` channels in aspect 03. Caught by:

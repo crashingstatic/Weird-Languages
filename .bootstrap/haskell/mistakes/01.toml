@@ -1,0 +1,289 @@
+# Wrong answers that the tests for aspect 01 must reject. Each one replaces `old` with
+# `new` in the reference solution. Run them with gates.py.
+
+[[mistake]]
+exercise = "01"
+why = "takes GHC's first suggestion, which has the right type"
+old = "= width * height"
+new = "= width"
+
+[[mistake]]
+exercise = "01"
+why = "forgets the parentheses"
+old = "area 2 (width + height)"
+new = "area 2 width + height"
+
+[[mistake]]
+exercise = "02"
+why = "compares with the wrong end of the range"
+old = "| x > high = high"
+new = "| x > low = high"
+
+[[mistake]]
+exercise = "02"
+why = "uses otherwise too early"
+old = "| x > high = high"
+new = "| otherwise = high"
+
+[[mistake]]
+exercise = "02"
+why = "swaps the remainders, so Fizz and Buzz change places"
+old = "label 0 _ = \"Fizz\""
+new = "label _ 0 = \"Fizz\""
+also = [["label _ 0 = \"Buzz\"", "label 0 _ = \"Buzz\""]]
+
+[[mistake]]
+exercise = "02"
+why = "leaves the first equation open to every multiple of 3"
+old = "label 0 0 = \"FizzBuzz\""
+new = "label 0 _ = \"FizzBuzz\""
+
+[[mistake]]
+exercise = "03"
+why = "drops the second item, so every other pair is skipped"
+old = "| x < y = 1 + climbs (y : rest)"
+new = "| x < y = 1 + climbs rest"
+also = [["| otherwise = climbs (y : rest)", "| otherwise = climbs rest"]]
+
+[[mistake]]
+exercise = "03"
+why = "stops at the first item that isn't larger"
+old = "| otherwise = climbs (y : rest)"
+new = "| otherwise = 0"
+
+[[mistake]]
+exercise = "03"
+why = "counts the item that's left at the end"
+old = "climbs _ = 0"
+new = "climbs _ = 1"
+
+[[mistake]]
+exercise = "03"
+why = "passes the whole list again and never ends"
+old = "| otherwise = climbs (y : rest)"
+new = "| otherwise = climbs (x : y : rest)"
+
+[[mistake]]
+exercise = "03"
+why = "counts an equal neighbor"
+old = "| x < y ="
+new = "| x <= y ="
+
+[[mistake]]
+exercise = "04"
+why = "leaves out the ends of the range"
+old = "low <= n && n <= high"
+new = "low < n && n < high"
+
+[[mistake]]
+exercise = "04"
+why = "takes the number first"
+old = "between low high n ="
+new = "between n low high ="
+
+[[mistake]]
+exercise = "04"
+why = "applies the function once"
+old = "applyTwice f = f . f"
+new = "applyTwice f = f"
+
+[[mistake]]
+exercise = "04"
+why = "joins applyTwice to itself, which applies the function eight times"
+old = "sixteenTimes = applyTwice applyTwice applyTwice"
+new = "sixteenTimes = applyTwice . applyTwice . applyTwice"
+
+[[mistake]]
+exercise = "04"
+why = "adds the dashes first, so the filter removes them"
+old = "map dash . filter keep . map toLower"
+new = "filter keep . map dash . map toLower"
+
+[[mistake]]
+exercise = "04"
+why = "keeps dashes that were already in the title"
+old = "isAlphaNum c || c == ' '"
+new = "isAlphaNum c || c == ' ' || c == '-'"
+
+[[mistake]]
+exercise = "05"
+why = "myMap reverses the list"
+old = "myMap f (x : xs) = f x : myMap f xs"
+new = "myMap f (x : xs) = myMap f xs ++ [f x]"
+
+[[mistake]]
+exercise = "05"
+why = "myFilter keeps the wrong items"
+old = "| test x = x : myFilter test xs"
+new = "| not (test x) = x : myFilter test xs"
+
+[[mistake]]
+exercise = "05"
+why = "myFilter stops at the first item that fails"
+old = "| otherwise = myFilter test xs"
+new = "| otherwise = []"
+
+[[mistake]]
+exercise = "05"
+why = "myZipWith crashes when the lists don't end together"
+old = "myZipWith _ _ _ = []"
+new = "myZipWith _ [] [] = []"
+
+[[mistake]]
+exercise = "05"
+why = "myZipWith crashes when only the second list ends"
+old = "myZipWith _ _ _ = []"
+new = "myZipWith _ [] _ = []"
+
+[[mistake]]
+exercise = "05"
+why = "myZipWith combines every item with every other"
+old = "f x y : myZipWith f xs ys"
+new = "[f a b | a <- x : xs, b <- y : ys]"
+
+[[mistake]]
+exercise = "06"
+why = "folds from the left"
+old = "= f x (myFoldr f end xs)"
+new = "= myFoldr f (f x end) xs"
+
+[[mistake]]
+exercise = "06"
+why = "ignores the end value"
+old = "myFoldr f end (x : xs) = f x (myFoldr f end xs)"
+new = "myFoldr _ end [_] = end\nmyFoldr f end (x : xs) = f x (myFoldr f end xs)"
+
+[[mistake]]
+exercise = "06"
+why = "mapByFold reverses the list"
+old = "(\\x rest -> f x : rest)"
+new = "(\\x rest -> rest ++ [f x])"
+
+[[mistake]]
+exercise = "06"
+why = "filterByFold drops everything after an item that fails"
+old = "then x : rest else rest"
+new = "then x : rest else []"
+
+[[mistake]]
+exercise = "06"
+why = "takeWhileByFold goes on after an item that fails, like filter"
+old = "then x : rest else []"
+new = "then x : rest else rest"
+
+[[mistake]]
+exercise = "06"
+why = "takeWhileByFold keeps the item that fails"
+old = "then x : rest else []"
+new = "then x : rest else [x]"
+
+[[mistake]]
+exercise = "07"
+why = "swapArgs doesn't swap (GHC catches it, not the test)"
+old = "swapArgs f b a = f a b"
+new = "swapArgs f b a = f b a"
+compiles = false
+
+[[mistake]]
+exercise = "07"
+why = "always returns the wrong one (GHC catches it, not the test)"
+old = "always a _ = a"
+new = "always _ b = b"
+compiles = false
+
+[[mistake]]
+exercise = "07"
+why = "pipe runs in the wrong order (GHC catches it, not the test)"
+old = "pipe f g a = g (f a)"
+new = "pipe f g a = f (g a)"
+compiles = false
+
+[[mistake]]
+exercise = "07"
+why = "takes GHC's suggestion to define always as itself"
+old = "always a _ = a"
+new = "always = always"
+
+[[mistake]]
+exercise = "08"
+why = "joins runs that aren't next to each other"
+old = "encode = foldr add []"
+new = "encode xs = foldr add [] (foldr (\\x rest -> x : filter (== x) rest ++ filter (/= x) rest) [] xs)"
+
+[[mistake]]
+exercise = "08"
+why = "never joins items into a run, though decoding still works"
+old = "| x == y = (count + 1, y) : runs"
+new = "| x == y = (1, x) : (count, y) : runs"
+
+[[mistake]]
+exercise = "08"
+why = "decode ignores the counts"
+old = "replicate count x"
+new = "[x | count > 0]"
+
+[[mistake]]
+exercise = "09"
+why = "safeDiv forgets zero"
+old = "safeDiv _ 0 = Nothing\n"
+new = ""
+
+[[mistake]]
+exercise = "09"
+why = "safeDiv forgets the answer that doesn't fit"
+old = "safeDiv n (-1) | n == minBound = Nothing\n"
+new = ""
+
+[[mistake]]
+exercise = "09"
+why = "safeDiv refuses every division by -1"
+old = "safeDiv n (-1) | n == minBound = Nothing"
+new = "safeDiv _ (-1) = Nothing"
+
+[[mistake]]
+exercise = "09"
+why = "safeDiv rounds towards zero, as C does"
+old = "n `div` d"
+new = "n `quot` d"
+
+[[mistake]]
+exercise = "09"
+why = "firstMatch finds the last match"
+old = "firstMatch test = safeHead . filter test"
+new = "firstMatch test = safeHead . reverse . filter test"
+
+[[mistake]]
+exercise = "09"
+why = "fullBoxes skips a size of zero and uses the next one"
+old = "case safeHead sizes of"
+new = "case safeHead (filter (/= 0) sizes) of"
+
+[[mistake]]
+exercise = "09"
+why = "fullBoxes answers 0 for an unknown product"
+old = "    Nothing -> Nothing\n    Just (_, sizes)"
+new = "    Nothing -> Just 0\n    Just (_, sizes)"
+
+[[mistake]]
+exercise = "10"
+why = "leaves the old entry behind"
+old = "(name, value) : filter other store"
+new = "(name, value) : store"
+
+[[mistake]]
+exercise = "10"
+why = "adds the new entry where the old one hides it"
+old = "(name, value) : filter other store"
+new = "store ++ [(name, value) | all other store]"
+
+[[mistake]]
+exercise = "10"
+why = "drops the other variables"
+old = "(name, value) : filter other store"
+new = "(name, value) : filter (not . other) (drop 1 store)"
+
+[[mistake]]
+exercise = "10"
+why = "only updates names that already exist"
+old = "(name, value) : filter other store"
+new = "[if other entry then entry else (name, value) | entry <- store]"

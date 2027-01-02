@@ -1,0 +1,1 @@
+../../../test/A03/Ex10BisectSpec.hs

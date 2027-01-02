@@ -1,0 +1,303 @@
+# Wrong answers that the tests for aspect 05 must reject. See 01.toml. The answers here are
+# laws and generators, so a mistake is a law that's too weak or data that's too tame.
+
+[[mistake]]
+exercise = "01"
+why = "compares the result with itself"
+old = "dec (enc xs) == xs"
+new = "dec (enc xs) == dec (enc xs)"
+
+[[mistake]]
+exercise = "01"
+why = "compares only the lengths"
+old = "dec (enc xs) == xs"
+new = "length (dec (enc xs)) == length xs"
+
+[[mistake]]
+exercise = "01"
+why = "compares whole runs, so (1, x) next to (2, x) gets through"
+old = "(\\(_, a) (_, b) -> a /= b)"
+new = "(/=)"
+
+[[mistake]]
+exercise = "02"
+why = "only handles the first counterexample"
+old = "not (null fields) && all (',' `notElem`) fields"
+new = "not (null fields)"
+
+[[mistake]]
+exercise = "02"
+why = "leaves out too much"
+old = "not (null fields) && all (',' `notElem`) fields"
+new = "not (null fields) && all (\\f -> not (null f) && ',' `notElem` f) fields"
+
+[[mistake]]
+exercise = "02"
+why = "calls everything unsafe"
+old = "safe fields = not (null fields) && all (',' `notElem`) fields"
+new = "safe _ = False"
+
+[[mistake]]
+exercise = "03"
+why = "combines the same two first on both sides"
+old = "op a (op b c)"
+new = "op (op a b) c"
+
+[[mistake]]
+exercise = "03"
+why = "checks only the left side"
+old = "op nothing a == a && op a nothing == a"
+new = "op nothing a == a && op nothing a == a"
+
+[[mistake]]
+exercise = "03"
+why = "checks only the right side"
+old = "op nothing a == a && op a nothing == a"
+new = "op a nothing == a"
+
+[[mistake]]
+exercise = "03"
+why = "commutative is always true"
+old = "commutative op a b = op a b == op b a"
+new = "commutative op a b = op a b == op a b"
+
+[[mistake]]
+exercise = "03"
+why = "sneaky is the same as <>"
+old = "sneaky NoNumbers b = b\nsneaky a _ = a"
+new = "sneaky a b = a <> b"
+
+[[mistake]]
+exercise = "03"
+why = "sneaky always gives the right side, so NoNumbers isn't its identity"
+old = "sneaky NoNumbers b = b\nsneaky a _ = a"
+new = "sneaky _ b = b"
+
+[[mistake]]
+exercise = "03"
+why = "sneaky adds up the numbers, which isn't associative with the widths"
+old = "sneaky a _ = a"
+new = "sneaky a NoNumbers = a\nsneaky (Spread a b) (Spread c d) = Spread (min a c) (min a c + 2 * (b - a) + (d - c))"
+
+[[mistake]]
+exercise = "04"
+why = "checks only the order"
+old = "inOrder && sameNumbers"
+new = "inOrder"
+also = [["    sameNumbers = all (\\n -> count n xs == count n ys) (xs ++ ys)\n    count n = length . filter (== n)\n", ""]]
+
+[[mistake]]
+exercise = "04"
+why = "checks the order and the length"
+old = "sameNumbers = all (\\n -> count n xs == count n ys) (xs ++ ys)"
+new = "sameNumbers = length xs == length ys"
+also = [["    count n = length . filter (== n)\n", ""]]
+
+[[mistake]]
+exercise = "04"
+why = "checks the order, the length and which numbers occur"
+old = "sameNumbers = all (\\n -> count n xs == count n ys) (xs ++ ys)"
+new = "sameNumbers = length xs == length ys && all (`elem` ys) xs && all (`elem` xs) ys"
+also = [["    count n = length . filter (== n)\n", ""]]
+
+[[mistake]]
+exercise = "04"
+why = "doesn't allow equal numbers next to each other"
+old = "zipWith (<=)"
+new = "zipWith (<)"
+
+[[mistake]]
+exercise = "05"
+why = "names the laws that hold"
+old = "laws, not ok]"
+new = "laws, ok]"
+
+[[mistake]]
+exercise = "05"
+why = "swaps the two identity laws"
+old = "(\"left identity\", mempty <> a == a),"
+new = "(\"left identity\", a <> mempty == a),"
+also = [["(\"right identity\", a <> mempty == a)", "(\"right identity\", mempty <> a == a)"]]
+
+[[mistake]]
+exercise = "05"
+why = "stops at the first broken law"
+old = "[name | (name, ok) <- laws, not ok]"
+new = "take 1 [name | (name, ok) <- laws, not ok]"
+
+[[mistake]]
+exercise = "05"
+why = "proof has numbers that don't round"
+old = "proof = (0.1, 0.2, 0.3)"
+new = "proof = (1, 2, 3)"
+
+[[mistake]]
+exercise = "06"
+why = "valid compares a value only with the two below it"
+old = "valid tree = and (zipWith (<) values (drop 1 values))\n  where\n    values = toSortedList tree"
+new = "valid Empty = True\nvalid (Node l x r) = below l && above r && valid l && valid r\n  where\n    below t = case t of Node _ y _ -> y < x; Empty -> True\n    above t = case t of Node _ y _ -> y > x; Empty -> True"
+
+[[mistake]]
+exercise = "06"
+why = "makes only tiny trees"
+old = "fmap fromList arbitrary"
+new = "fmap (fromList . take 2) arbitrary"
+
+[[mistake]]
+exercise = "06"
+why = "makes trees that are really lists"
+old = "fmap fromList arbitrary"
+new = "fmap (foldr (\\x t -> Node t x Empty) Empty . reverse . toSortedList . fromList) arbitrary"
+
+[[mistake]]
+exercise = "06"
+why = "makes invalid trees"
+old = "fmap fromList arbitrary"
+new = "fmap (foldr (\\x t -> if x < 5 then Node t x Empty else Node Empty x t) Empty) (arbitrary :: Gen [Int])"
+
+[[mistake]]
+exercise = "06"
+why = "insertLaw doesn't look for the old values"
+old = "        && all (`member` after) (toSortedList before)\n"
+new = ""
+
+[[mistake]]
+exercise = "06"
+why = "insertLaw doesn't notice extra values"
+old = "        && all (\\n -> n == new || member n before) (toSortedList after)"
+new = "        && length (toSortedList after) >= length (toSortedList before)"
+
+[[mistake]]
+exercise = "07"
+why = "never tries a side alone"
+old = "  [a, b]\n    ++ [Arith op a' b"
+new = "  []\n    ++ [Arith op a' b"
+
+[[mistake]]
+exercise = "07"
+why = "takes the small steps first"
+old = "  [a, b]\n    ++ [Arith op a' b | a' <- shrinkExpr a]\n    ++ [Arith op a b' | b' <- shrinkExpr b]"
+new = "  [Arith op a' b | a' <- shrinkExpr a]\n    ++ [Arith op a b' | b' <- shrinkExpr b]\n    ++ [a, b]"
+
+[[mistake]]
+exercise = "07"
+why = "shrinks only the left side"
+old = "    ++ [Arith op a b' | b' <- shrinkExpr b]"
+new = ""
+
+[[mistake]]
+exercise = "07"
+why = "doesn't shrink numbers"
+old = "shrinkExpr (Lit n) = map Lit (shrink n)"
+new = "shrinkExpr (Lit _) = map Lit (drop 1 (shrink 0))"
+
+[[mistake]]
+exercise = "08"
+why = "simpleCache doesn't count reading as using"
+old = "Just value -> (Just value, (key, value) : without key entries)"
+new = "Just value -> (Just value, entries)"
+
+[[mistake]]
+exercise = "08"
+why = "simpleCache keeps the old value too, so a key can take both places"
+old = "take capacity ((key, value) : without key entries)"
+new = "take capacity ((key, value) : entries)"
+
+[[mistake]]
+exercise = "08"
+why = "answers starts again with an empty cache after each Get"
+old = "(answer, state') -> answer : go state' ops"
+new = "(answer, _) -> answer : go (empty cache) ops"
+
+[[mistake]]
+exercise = "08"
+why = "answers ignores what reading does to the cache"
+old = "(answer, state') -> answer : go state' ops"
+new = "(answer, _) -> answer : go state ops"
+
+[[mistake]]
+exercise = "08"
+why = "agrees compares only the number of answers"
+old = "answers cache ops == answers simpleCache ops"
+new = "length (answers cache ops) == length (answers simpleCache ops)"
+
+[[mistake]]
+exercise = "08"
+why = "culprit has a step that isn't needed"
+old = "culprit = [Put 1 'a', "
+new = "culprit = [Get 4, Put 1 'a', "
+
+[[mistake]]
+exercise = "09"
+why = "never makes a loop that counts"
+old = "[branch, loop, counter, check]"
+new = "[branch, loop, check]"
+also = [["    -- A random condition almost never loops twice and then stops, so build some that do.\n    counter = countTo <$> choose (2, 5) <*> exprs names\n    countTo limit e = While (Rel Lt (Var \"a\") (Lit limit)) [\"b\" := e, \"a\" := Arith Add (Var \"a\") (Lit 1)]\n", ""]]
+
+[[mistake]]
+exercise = "09"
+why = "reads variables that aren't assigned yet"
+old = "assignment name = before (name : names) ((name :=) <$> exprs names)"
+new = "assignment name = before (name : names) ((name :=) <$> exprs (name : names))"
+
+[[mistake]]
+exercise = "09"
+why = "uses numbers so large that conditions always go the same way"
+old = "Lit <$> choose (-3, 12)"
+new = "Lit <$> choose (1000, 1000000)"
+
+[[mistake]]
+exercise = "09"
+why = "makes only one kind of operator"
+old = "Arith <$> elements [minBound ..]"
+new = "Arith <$> elements [Add]"
+
+[[mistake]]
+exercise = "09"
+why = "wellScoped trusts what one side of an if assigned"
+old = "(afterYes `intersect` afterNo)"
+new = "(afterYes ++ afterNo)"
+also = [["import Data.List (intersect)\n", ""]]
+
+[[mistake]]
+exercise = "09"
+why = "wellScoped trusts what a loop assigned"
+old = "| known a && known b, Just _ <- assignedAfter names inner -> assignedAfter names rest"
+new = "| known a && known b, Just after <- assignedAfter names inner -> assignedAfter after rest"
+
+[[mistake]]
+exercise = "09"
+why = "wellScoped doesn't look at conditions"
+old = "Assert (Rel _ a b) | known a && known b -> assignedAfter names rest"
+new = "Assert _ -> assignedAfter names rest"
+
+[[mistake]]
+exercise = "10"
+why = "simplifyLaw allows larger expressions"
+old = "size (simpler e) <= size e && all"
+new = "all"
+also = [["    size :: Expr -> Int\n    size (Arith _ a b) = 1 + size a + size b\n    size _ = 1\n", ""]]
+
+[[mistake]]
+exercise = "10"
+why = "simplifyLaw never looks inside an expression"
+old = "forAllShrink (exprs [\"a\", \"b\"]) shrinkExpr correct"
+new = "forAllShrink (exprs [\"a\", \"b\"]) shrinkExpr (\\e -> size e <= 1 || size e > 0 && correct (Lit 1))"
+
+[[mistake]]
+exercise = "10"
+why = "oppositeLaw never tries equal values"
+old = "forAll (conds [\"a\", \"b\"]) correct"
+new = "forAll (conds [\"a\", \"b\"]) (\\c@(Rel _ x y) -> evalExpr [(\"a\", 1), (\"b\", 2)] x /= evalExpr [(\"a\", 1), (\"b\", 2)] y ==> evalCond [(\"a\", 1), (\"b\", 2)] (flipped c) == fmap not (evalCond [(\"a\", 1), (\"b\", 2)] c))"
+
+[[mistake]]
+exercise = "10"
+why = "intervalLaw accepts ranges that are too wide"
+old = "combineRanges op x y == Interval (minimum results) (maximum results)"
+new = "lo (combineRanges op x y) <= minimum results && maximum results <= hi (combineRanges op x y)"
+
+[[mistake]]
+exercise = "10"
+why = "intervalLaw never tries negative numbers"
+old = "choose (-6, 6)"
+new = "choose (0, 6)"

@@ -1,0 +1,23 @@
+{
+  "name": "Paradigms Course — Prolog",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspaces/prolog",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/prolog,type=bind,consistency=cached",
+  "remoteUser": "student",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "arthurwang.vsc-prolog"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.associations": {
+          "*.pl": "prolog"
+        }
+      }
+    }
+  }
+}

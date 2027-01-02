@@ -1,0 +1,8 @@
+input len;
+if (len <= 64) {
+  i = 0;
+  while (i <= len) {
+    assert(i < 64);
+    i = i + 1;
+  }
+}

@@ -1,0 +1,10 @@
+# Needham-Schroeder shared key, 1978, after an old session key has leaked
+A -> S: A, B, Na
+S -> A: {Na, B, Kab, {Kab, A}k(B,S)}k(A,S)
+A -> B: {Kab, A}k(B,S)
+B -> A: {Nb}Kab
+A -> B: {Nb, Nb}Kab
+
+leaked Kab, {Kab, A}k(B,S)
+
+secret Kab of B

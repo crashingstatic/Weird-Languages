@@ -1,0 +1,7 @@
+# B answers whoever sends the key along
+A -> S: {Kab, B}k(A,S)
+S -> B: {Kab, A}k(B,S)
+B -> A: {Text}Kab
+
+secret Text of B
+B trusts A on Kab

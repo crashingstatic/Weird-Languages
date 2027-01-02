@@ -1,0 +1,310 @@
+# Wrong answers that the tests for aspect 07 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "searches for the number alone"
+old = '''io_lib:format("{order,~b,", [Number])'''
+new = '''integer_to_list(Number)'''
+
+[[mistake]]
+exercise = "01"
+why = "searches for the beginning of the order, so 47110 fits, too"
+old = '''"{order,~b,"'''
+new = '''"{order,~b"'''
+
+[[mistake]]
+exercise = "01"
+why = "looks for the order itself in the notes, which are pairs"
+old = '''fun({_Key, Value}) -> is_order(Number, Value) end'''
+new = '''fun(Note) -> is_order(Number, Note) end'''
+
+[[mistake]]
+exercise = "01"
+why = "asks for the stack trace, which has no values"
+old = '''process_info(Pid, backtrace),'''
+new = '''{stack, io_lib:format("~p", [process_info(Pid, current_stacktrace)])},'''
+
+[[mistake]]
+exercise = "02"
+why = "only watches processes that are started from now on"
+old = '''trace:process(Session, all, true, [call])'''
+new = '''trace:process(Session, new, true, [call])'''
+
+[[mistake]]
+exercise = "02"
+why = "reports everyone who sets a price"
+old = '''[{['_', 0], [], [{message, {caller}}]}]'''
+new = '''[{['_', '_'], [], [{message, {caller}}]}]'''
+
+[[mistake]]
+exercise = "02"
+why = "takes the price for the first argument"
+old = '''['_', 0]'''
+new = '''[0, '_']'''
+
+[[mistake]]
+exercise = "02"
+why = "returns the function that was called, and not the caller"
+old = '''{trace, _, call, _, Caller} -> [Caller | callers()]'''
+new = '''{trace, _, call, {M, F, Args}, _} -> [{M, F, length(Args)} | callers()]'''
+
+[[mistake]]
+exercise = "03"
+why = "only repairs the gate in the south"
+old = '''fun stuck_in_the_past:one_more/1'''
+new = '''fun one_more/1'''
+
+[[mistake]]
+exercise = "03"
+why = "only repairs the gate in the west"
+old = '''    stuck_in_the_past:south(Count + 1).'''
+new = '''    south(Count + 1).'''
+
+[[mistake]]
+exercise = "03"
+why = "wraps the function in another one, which is just as old"
+old = '''fun stuck_in_the_past:one_more/1'''
+new = '''fun(Count) -> stuck_in_the_past:one_more(Count) end'''
+
+[[mistake]]
+exercise = "04"
+why = "asks only when it's asked, so only one works at a time"
+old = '''    case ask(Before) of
+        {item, Item} -> wait_until_asked({item, Work(Item)}), stage(Work, Before);
+        done -> wait_until_asked(done)
+    end.'''
+new = '''    receive
+        {next, After} ->
+            case ask(Before) of
+                {item, Item} -> After ! {self(), {item, Work(Item)}}, stage(Work, Before);
+                done -> After ! {self(), done}
+            end
+    end.'''
+
+[[mistake]]
+exercise = "04"
+why = "asks for ten items at once"
+old = '''        {item, Item} -> wait_until_asked({item, Work(Item)}), stage(Work, Before);'''
+new = '''        {item, Item} ->
+            [Before ! {next, self()} || get(ahead) =:= undefined, _ <- lists:seq(1, 10)],
+            put(ahead, yes),
+            wait_until_asked({item, Work(Item)}), stage(Work, Before);'''
+
+[[mistake]]
+exercise = "04"
+why = "has one process that does it all, one item after the other"
+old = '''    Source = spawn_link(fun() -> source(Next) end),
+    Last = lists:foldl(fun(Work, Before) -> spawn_link(fun() -> stage(Work, Before) end) end, Source, Stages),'''
+new = '''    Source = spawn_link(fun() -> source(Next) end),
+    All = fun(Item) -> lists:foldl(fun(Work, Value) -> Work(Value) end, Item, Stages) end,
+    Last = spawn_link(fun() -> stage(All, Source) end),'''
+
+[[mistake]]
+exercise = "05"
+why = "takes questions that are in time now, but not when the work is done"
+old = '''Now - Since + Took =< Patience'''
+new = '''Now - Since =< Patience'''
+
+[[mistake]]
+exercise = "05"
+why = "looks at the clock when it reads the question, so each one seems to be new"
+old = '''        {ask, From, Ref, Since, Question} ->
+            Now = clock:now(Clock),'''
+new = '''        {ask, From, Ref, _, Question} ->
+            Now = clock:now(Clock), Since = Now,'''
+
+[[mistake]]
+exercise = "05"
+why = "never answers a question that's too old"
+old = '''                    From ! {Ref, busy},'''
+new = '''                    _ = {From, Ref},'''
+
+[[mistake]]
+exercise = "05"
+why = "says busy whenever somebody else is waiting"
+old = '''            case Now - Since + Took =< Patience of'''
+new = '''            case Now - Since + Took =< Patience andalso process_info(self(), message_queue_len) =:= {message_queue_len, 0} of'''
+
+[[mistake]]
+exercise = "06"
+why = "takes everyone who waits for an answer, with or without a circle"
+old = '''comes_back(_, _, _, 0) -> false;'''
+new = '''comes_back(_, _, _, N) when N >= 0 -> true;'''
+
+[[mistake]]
+exercise = "06"
+why = "only finds two who wait for each other, and not three"
+old = '''        #{Other := Next} -> comes_back(Pid, Next, WaitsFor, Steps - 1);'''
+new = '''        #{Other := Next} -> Next =:= Pid;'''
+
+[[mistake]]
+exercise = "06"
+why = "also takes those who wait for somebody in a circle"
+old = '''comes_back(_, _, _, 0) -> false;'''
+new = '''comes_back(_, _, _, 0) -> true;'''
+
+[[mistake]]
+exercise = "06"
+why = "takes a monitor for a question"
+old = '''        false -> nobody'''
+new = '''        false -> {waits_for, Other}'''
+
+[[mistake]]
+exercise = "06"
+why = "takes whoever has done the most work for the one that loops"
+old = '''    [{Pid, loops} || Pid := #{status := Status} <- Seen, Status =/= waiting] ++'''
+new = '''    [{Pid, loops} || Pid := #{status := _} <- Seen, {reductions, Work} <- [process_info(Pid, reductions)], Work > 100_000] ++'''
+
+[[mistake]]
+exercise = "06"
+why = "crashes if somebody has ended"
+old = '''Info <- [Look(Pid)], Info =/= undefined}'''
+new = '''Info <- [Look(Pid)]}'''
+
+[[mistake]]
+exercise = "07"
+why = "loads the code while the servers are still working"
+old = '''    [ok = sys:suspend(Server) || Server <- Servers],
+    Load(),'''
+new = '''    Load(),
+    [ok = sys:suspend(Server) || Server <- Servers],'''
+
+[[mistake]]
+exercise = "07"
+why = "stops only the first server before it loads the code"
+old = '''    [ok = sys:suspend(Server) || Server <- Servers],
+    Load(),'''
+new = '''    ok = sys:suspend(hd(Servers)),
+    Load(),
+    [ok = sys:suspend(Server) || Server <- tl(Servers)],'''
+
+[[mistake]]
+exercise = "07"
+why = "doesn't bring the state to its new shape"
+old = '''    [ok = sys:change_code(Server, Module, old_version, []) || Server <- Servers],'''
+new = '''    _ = Module,'''
+
+[[mistake]]
+exercise = "07"
+why = "knows how a garage's state looks, and uses that for every module"
+old = '''sys:change_code(Server, Module, old_version, [])'''
+new = '''case is_map(sys:replace_state(Server, fun(Cars) -> #{cars => Cars, most => Cars} end)) of true when is_atom(Module) -> ok end'''
+
+[[mistake]]
+exercise = "08"
+why = "only sees the calls from other modules"
+old = '''true, [local])'''
+new = '''true, [])'''
+
+[[mistake]]
+exercise = "08"
+why = "watches a module that isn't there yet"
+old = '''    {module, Module} = code:ensure_loaded(Module),'''
+new = ''''''
+
+[[mistake]]
+exercise = "08"
+why = "loses sight of the processes that the request starts"
+old = '''[call, set_on_spawn]'''
+new = '''[call]'''
+
+[[mistake]]
+exercise = "08"
+why = "watches everyone, and not only this request"
+old = '''trace:process(Session, Runner, true, [call, set_on_spawn])'''
+new = '''trace:process(Session, all, true, [call])'''
+
+[[mistake]]
+exercise = "08"
+why = "does all of it in the caller, and doesn't wait for the last message"
+old = '''    {Watcher, Ref} = spawn_monitor(fun() -> exit({reached, watch(Module, Request)}) end),
+    receive
+        {'DOWN', Ref, process, Watcher, {reached, Result}} -> Result;
+        {'DOWN', Ref, process, Watcher, Why} -> exit(Why)
+    end.'''
+new = '''    watch(Module, Request).'''
+also = [['''    Ref = trace:delivered(Session, all),
+    receive {trace_delivered, all, Ref} -> ok end,''', '''    trace:delivered(Session, all),''']]
+
+[[mistake]]
+exercise = "09"
+why = "gives each job one try more than it should"
+old = '''        _ when Tries > 1 ->'''
+new = '''        _ when Tries > 0 ->'''
+
+[[mistake]]
+exercise = "09"
+why = "doesn't tell equal jobs apart"
+old = '''    [{Job, maps:get(Number, Ends)} || {Number, Job} <- lists:enumerate(Jobs)].'''
+new = '''    [{Job, maps:get(Number, Ends)} || {Number, Job} <- lists:enumerate(lists:usort(Jobs))].'''
+
+[[mistake]]
+exercise = "09"
+why = "returns the results in the order in which the jobs ended"
+old = '''    [{Job, maps:get(Number, Ends)} || {Number, Job} <- lists:enumerate(Jobs)].'''
+new = '''    0 = map_size(Ends) - length(Jobs),
+    [{lists:nth(Number, Jobs), End} || {done, {Number, End}} <- Results].'''
+
+[[mistake]]
+exercise = "09"
+why = "starts all jobs at once"
+old = '''Items, Workers),'''
+new = '''Items, Workers + length(Jobs)),'''
+
+[[mistake]]
+exercise = "09"
+why = "does one job after the other, whatever the options say"
+old = '''Items, Workers),'''
+new = '''Items, min(1, Workers)),'''
+
+[[mistake]]
+exercise = "09"
+why = "runs the jobs without a cage, and only catches what they throw"
+old = '''cage:run(fun() -> Work(Job) end, maps:with([time, memory], Limits))'''
+new = '''try {ok, Work(Job)} catch _:Reason:Stack -> _ = Limits, {crashed, {Reason, Stack}} end'''
+
+[[mistake]]
+exercise = "10"
+why = "tells the newest first"
+old = '''From ! {Ref, lists:reverse(All)}'''
+new = '''From ! {Ref, All}'''
+
+[[mistake]]
+exercise = "10"
+why = "forgets the story as soon as it has been told"
+old = '''            listen(Session, Pid, All)
+    end.'''
+new = '''            listen(Session, Pid, [])
+    end.'''
+
+[[mistake]]
+exercise = "10"
+why = "has the session made by the caller, where nobody holds on to it"
+old = '''    Me = self(),
+    Recorder = spawn(fun() ->
+        Session = trace:session_create(recorder, self(), []),
+        trace:process(Session, Pid, true, ['receive']),
+        Me ! {self(), records},
+        listen(Session, Pid, [])
+    end),
+    receive {Recorder, records} -> Recorder end.'''
+new = '''    Recorder = spawn(fun() -> listen(none, Pid, []) end),
+    trace:process(trace:session_create(recorder, Recorder, []), Pid, true, ['receive']),
+    Recorder.'''
+also = [['''All = catch_up(Pid, trace:delivered(Session, Pid), Heard)''', '''timer:sleep(20), self() ! {trace_delivered, Pid, here}, All = catch_up(Pid, here, Heard)''']]
+
+[[mistake]]
+exercise = "10"
+why = "returns the whole story, with all that doesn't matter"
+old = '''        {_, _} -> shrink:smaller(Fails, Story)'''
+new = '''        {_, _} -> Story'''
+
+[[mistake]]
+exercise = "10"
+why = "doesn't ask whether the messages are to blame at all"
+old = '''    case Fails(Story) of
+        no -> no;
+        {_, _} -> shrink:smaller(Fails, Story)
+    end.'''
+new = '''    shrink:smaller(Fails, Story).'''

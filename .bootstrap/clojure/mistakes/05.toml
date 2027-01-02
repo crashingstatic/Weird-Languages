@@ -1,0 +1,258 @@
+# Mistakes that the tests of aspect 05 must reject. See gates.py.
+
+[[mistake]]
+exercise = "01"
+why = "Looks at a key that the shapes don't have."
+old = '''(defmulti area :shape)'''
+new = '''(defmulti area :type)'''
+
+[[mistake]]
+exercise = "01"
+why = "Forgets to halve."
+old = '''(* 0.5 base height)'''
+new = '''(* 1.0 base height)'''
+
+[[mistake]]
+exercise = "02"
+why = "Extends Object instead of String, so everything gets a greeting."
+old = '''  String
+  (greet'''
+new = '''  Object
+  (greet'''
+
+[[mistake]]
+exercise = "02"
+why = "Forgets nil."
+old = '''
+
+  nil
+  (greet [_] "Hello, whoever you are!")'''
+new = ''''''
+
+[[mistake]]
+exercise = "03"
+why = "Takes the field away, and with it the type."
+old = '''(assoc employee :name nil)'''
+new = '''(dissoc employee :name)'''
+
+[[mistake]]
+exercise = "03"
+why = "Puts Someone into the record instead of leaving the name out."
+old = '''(assoc employee :name nil)'''
+new = '''(assoc employee :name "Someone")'''
+
+[[mistake]]
+exercise = "03"
+why = "describe prints a missing name as nothing."
+old = '''(or name "Someone")'''
+new = '''name'''
+
+[[mistake]]
+exercise = "04"
+why = "The area grows like a length."
+old = '''(* factor factor (area shape))'''
+new = '''(* factor (area shape))'''
+
+[[mistake]]
+exercise = "04"
+why = "scale only knows the two records."
+old = '''  (reify Shape
+    (area [this] (* factor factor (area shape)))
+    (perimeter [this] (* factor (perimeter shape)))))'''
+new = '''  (if (instance? Circle shape)
+    (->Circle (* factor (:radius shape)))
+    (->Rectangle (* factor (:width shape)) (* factor (:height shape)))))'''
+
+[[mistake]]
+exercise = "05"
+why = "One locomotion method for each species, so a new mammal has none."
+old = '''(defmethod locomotion ::mammal [_] "walk")
+(defmethod locomotion ::bird [_] "fly")'''
+new = '''(defmethod locomotion ::cat [_] "walk")
+(defmethod locomotion ::dog [_] "walk")
+(defmethod locomotion ::sparrow [_] "fly")
+(defmethod locomotion ::parrot [_] "fly")'''
+
+[[mistake]]
+exercise = "05"
+why = "Forgets that penguins walk."
+old = '''
+(defmethod locomotion ::penguin [_] "walk")'''
+new = ''''''
+
+[[mistake]]
+exercise = "05"
+why = "Hangs the penguin under the mammals, so that it walks."
+old = '''(derive ::penguin ::bird)'''
+new = '''(derive ::penguin ::mammal)'''
+
+[[mistake]]
+exercise = "06"
+why = "Dispatches on the type only, with a case for the format inside each method."
+old = '''(defmulti render
+  (fn [item format] [(:type item) format]))
+
+(defmethod render [:text :html] [{:keys [content]} _]
+  (str "<p>" content "</p>"))
+
+(defmethod render [:link :html] [{:keys [url label]} _]
+  (str "<a href=\"" url "\">" label "</a>"))
+
+(defmethod render [:text :plain] [{:keys [content]} _]
+  content)
+
+(defmethod render [:link :plain] [{:keys [url label]} _]
+  (str label " (" url ")"))'''
+new = '''(defmulti render (fn [item format] (:type item)))
+
+(defmethod render :text [{:keys [content]} format]
+  (case format
+    :html  (str "<p>" content "</p>")
+    :plain content))
+
+(defmethod render :link [{:keys [url label]} format]
+  (case format
+    :html  (str "<a href=\"" url "\">" label "</a>")
+    :plain (str label " (" url ")")))'''
+
+[[mistake]]
+exercise = "06"
+why = "Keeps the protocol, and turns each map into a record."
+old = '''(defmulti render
+  (fn [item format] [(:type item) format]))
+
+(defmethod render [:text :html] [{:keys [content]} _]
+  (str "<p>" content "</p>"))
+
+(defmethod render [:link :html] [{:keys [url label]} _]
+  (str "<a href=\"" url "\">" label "</a>"))
+
+(defmethod render [:text :plain] [{:keys [content]} _]
+  content)
+
+(defmethod render [:link :plain] [{:keys [url label]} _]
+  (str label " (" url ")"))'''
+new = '''(defprotocol Renderable
+  (render-as [this format]))
+
+(defrecord Text [content]
+  Renderable
+  (render-as [this format]
+    (case format
+      :html  (str "<p>" content "</p>")
+      :plain content)))
+
+(defrecord Link [url label]
+  Renderable
+  (render-as [this format]
+    (case format
+      :html  (str "<a href=\"" url "\">" label "</a>")
+      :plain (str label " (" url ")"))))
+
+(defn render [item format]
+  (render-as (case (:type item)
+               :text (map->Text item)
+               :link (map->Link item))
+             format))'''
+
+[[mistake]]
+exercise = "07"
+why = "A function with a case, which nobody else can extend."
+old = '''(defmulti eval-expr :op)
+
+(defmethod eval-expr :number [{:keys [value]}]
+  value)
+
+(defmethod eval-expr :sum [{:keys [left right]}]
+  (+ (eval-expr left) (eval-expr right)))
+
+(defmethod eval-expr :product [{:keys [left right]}]
+  (* (eval-expr left) (eval-expr right)))'''
+new = '''(defn eval-expr [{:keys [op value left right]}]
+  (case op
+    :number  value
+    :sum     (+ (eval-expr left) (eval-expr right))
+    :product (* (eval-expr left) (eval-expr right))))'''
+
+[[mistake]]
+exercise = "07"
+why = "Leaves the parentheses out of products."
+old = '''(str "(" (stringify left) " * " (stringify right) ")")'''
+new = '''(str (stringify left) " * " (stringify right))'''
+
+[[mistake]]
+exercise = "08"
+why = "Logs a node before its subtrees."
+old = '''(-> (:ops l) (into (:ops r)) (conj op-name))'''
+new = '''(-> [op-name] (into (:ops l)) (into (:ops r)))'''
+
+[[mistake]]
+exercise = "08"
+why = "Logs the right subtree first."
+old = '''(-> (:ops l) (into (:ops r)) (conj op-name))'''
+new = '''(-> (:ops r) (into (:ops l)) (conj op-name))'''
+
+[[mistake]]
+exercise = "08"
+why = "Neg can be evaluated, and visit doesn't know it."
+old = '''  (evaluate [this] (- (evaluate inner)))
+
+  Visitable
+  (visit [this]
+    (let [{:keys [result ops]} (visit inner)]
+      {:result (- result) :ops (conj ops "neg")})))'''
+new = '''  (evaluate [this] (- (evaluate inner))))'''
+
+[[mistake]]
+exercise = "09"
+why = "Looks only at the first argument's tag."
+old = '''(let [tags (mapv type-tag args)
+        f    (get table [op tags])]'''
+new = '''(let [tags [(type-tag (first args))]
+        f    (some (fn [[[an-op [tag]] f]] (when (= [op tag] [an-op (first tags)]) f)) table)]'''
+
+[[mistake]]
+exercise = "09"
+why = "One table for everybody, which every install changes."
+old = '''(defn install [table op tags f]
+  (assoc table [op tags] f))'''
+new = '''(def everything (atom {}))
+(defn install [table op tags f]
+  (swap! everything assoc [op tags] f)
+  everything)'''
+also = [['''(get table [op tags])''', '''(get @everything [op tags])''']]
+
+[[mistake]]
+exercise = "09"
+why = "Passes the tagged values on, and not their contents."
+old = '''(apply f (map contents args))'''
+new = '''(apply f args)'''
+
+[[mistake]]
+exercise = "09"
+why = "Gives nil if there's no implementation."
+old = '''(throw (ex-info (str "No implementation of " op " for " tags) {:op op :tags tags}))'''
+new = '''nil'''
+
+[[mistake]]
+exercise = "10"
+why = "Only ever raises the first argument."
+old = '''    (> (height a) (height b)) (recur a (raise b))
+'''
+new = ''''''
+
+[[mistake]]
+exercise = "10"
+why = "Keeps the minus below the line."
+old = '''(* (gcd (abs n) (abs d)) (if (neg? d) -1 1))'''
+new = '''(gcd (abs n) (abs d))'''
+
+[[mistake]]
+exercise = "10"
+why = "Turns everything into a real."
+old = '''(defn add [a b]
+  (let [[a' b'] (same-type a b)]'''
+new = '''(defn- to-real [x]
+  (if (= :real (type-of x)) x (recur (raise x))))
+(defn add [a b]
+  (let [[a' b'] (if (= (type-of a) (type-of b)) [a b] [(to-real a) (to-real b)])]'''

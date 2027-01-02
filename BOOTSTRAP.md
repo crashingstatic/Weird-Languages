@@ -60,6 +60,13 @@ in). If your devcontainer doesn't have `apt`/`brew`/`curl` available or
 you've locked it down, fix that first or the agents will get stuck on Task 2
 of Phase 1.
 
+This repo's own `.devcontainer/` already has the Clojure tooling baked in, and
+agents have no `sudo apt` there: it would let them become root and turn off the
+firewall. To add a system package, edit `.devcontainer/Dockerfile` and rebuild.
+
+The firewall allows only the sites listed in `.devcontainer/init-firewall.sh`. SSH
+works to GitHub but not to other Git hosts, and IPv6 is blocked completely.
+
 You said agents can fuck up the devcontainer — confirmed. No DinD needed.
 Agents install directly. If they break cross-language compatibility later,
 reset the devcontainer between v1 and v2.
@@ -79,5 +86,5 @@ Open Claude Code inside the `paradigms-course` repo. Open
 `.bootstrap/agent-prompts/PHASE-1-scaffolding.md` and paste its contents into
 a fresh Claude Code session.
 
-Read the relevant section of `.bootstrap/VERIFICATION_CHECKLIST.md` so you
+Read the relevant section of `VERIFICATION_CHECKLIST.md` (in the repo root) so you
 know what "done" looks like before you hit go.

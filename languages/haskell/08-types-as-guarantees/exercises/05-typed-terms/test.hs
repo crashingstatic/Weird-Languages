@@ -1,0 +1,1 @@
+../../../test/A08/Ex05TypedTermsSpec.hs

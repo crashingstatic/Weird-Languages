@@ -1,0 +1,2 @@
+-module(spare_machine).
+-export([main/0, spare/0, handle/3]).

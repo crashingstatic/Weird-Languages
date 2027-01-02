@@ -1,0 +1,320 @@
+# Wrong answers that the tests for the capstone must reject. See 01.toml.
+
+[[mistake]]
+exercise = "1"
+why = "what a loop assigns counts afterwards"
+old = "known <$ assigned known block"
+new = "assigned known block"
+
+[[mistake]]
+exercise = "1"
+why = "what either side of an if assigns counts afterwards"
+old = "pure (filter (`elem` afterNo) afterYes)"
+new = "pure (afterYes ++ afterNo)"
+
+[[mistake]]
+exercise = "1"
+why = "an assignment can use its own variable"
+old = "(name : known) <$ uses known e"
+new = "(name : known) <$ uses (name : known) e"
+
+[[mistake]]
+exercise = "1"
+why = "doesn't check the condition of a while"
+old = "      While c block -> do\n        condition known c\n"
+new = "      While _ block -> do\n"
+
+[[mistake]]
+exercise = "1"
+why = "checks the right side of an operator first"
+old = "uses known (Arith _ a b) = uses known a >> uses known b"
+new = "uses known (Arith _ a b) = uses known b >> uses known a"
+
+[[mistake]]
+exercise = "1"
+why = "forgets the inputs"
+old = "assigned (inputs program) (body program)"
+new = "assigned [] (body program)"
+
+[[mistake]]
+exercise = "2"
+why = "records the same condition on both sides"
+old = "if answer then Rel op x y else opposite (Rel op x y)\n"
+new = "Rel op x y\n"
+
+[[mistake]]
+exercise = "2"
+why = "false goes left"
+old = "choose (Fork (Leaf True) (Leaf False))"
+new = "choose (Fork (Leaf False) (Leaf True))"
+
+[[mistake]]
+exercise = "2"
+why = "a condition that's known goes both ways"
+old = "        | otherwise -> choose Dead\n      _\n"
+new = "        | otherwise -> pure answer\n      _\n"
+
+[[mistake]]
+exercise = "2"
+why = "a condition that's known adds no level"
+old = "    answer <- choose (Fork (Leaf True) (Leaf False))\n"
+new = "    answer <- choose (case (x, y) of (Lit m, Lit n) -> Leaf (rel op m n); _ -> Fork (Leaf True) (Leaf False))\n"
+
+[[mistake]]
+exercise = "2"
+why = "records conditions in reverse"
+old = "assumed world ++ [side]"
+new = "side : assumed world"
+
+[[mistake]]
+exercise = "2"
+why = "never asks what's possible"
+old = "        | possible world conditions -> answer"
+new = "        | True -> answer"
+
+[[mistake]]
+exercise = "2"
+why = "only asks about the newest condition"
+old = "possible world conditions ->"
+new = "possible world [side] ->"
+
+[[mistake]]
+exercise = "2"
+why = "goes on after a failed assert"
+old = "  crash = throwError"
+new = "  crash _ = pure ()"
+
+[[mistake]]
+exercise = "2"
+why = "forgets to record what it assumed"
+old = "answer <$ put world {assumed = conditions}"
+new = "pure answer"
+
+[[mistake]]
+exercise = "3"
+why = "looks for crashes depth first"
+old = "filter (isJust . crashed) . bfs"
+new = "filter (isJust . crashed) . dfs"
+also = [["(Tree, bfs)", "(Tree, dfs)"]]
+
+[[mistake]]
+exercise = "3"
+why = "gives every path as a crash"
+old = "filter (isJust . crashed) . bfs"
+new = "filter (const True) . bfs"
+
+[[mistake]]
+exercise = "3"
+why = "sorts all crashes before it gives the first"
+old = "filter (isJust . crashed) . bfs"
+new = "sortOn (length . conditions) . filter (isJust . crashed) . bfs"
+also = [["import Data.Maybe (isJust)", "import Data.List (sortOn)\nimport Data.Maybe (isJust)"]]
+
+[[mistake]]
+exercise = "3"
+why = "every condition is possible"
+old = "possible = canHold"
+new = "possible = const True"
+
+[[mistake]]
+exercise = "3"
+why = "starts with unknown values for no inputs"
+old = "unknowns (inputs program)"
+new = "unknowns []"
+
+[[mistake]]
+exercise = "4"
+why = "touching ranges count as less than"
+old = "| hi x < lo y -> Always\n    | lo x >= hi y"
+new = "| hi x <= lo y -> Always\n    | lo x >= hi y"
+
+[[mistake]]
+exercise = "4"
+why = "less than is never impossible when ranges touch"
+old = "| lo x >= hi y -> Never"
+new = "| lo x > hi y -> Never"
+
+[[mistake]]
+exercise = "4"
+why = "equal ranges count as equal"
+old = "lo x == hi x && x == y -> Always"
+new = "x == y -> Always"
+
+[[mistake]]
+exercise = "4"
+why = "overlapping ranges count as not equal"
+old = "    Unsure -> Unsure\n  _ -> Unsure"
+new = "    Unsure -> Always\n  _ -> Unsure"
+
+[[mistake]]
+exercise = "4"
+why = "one condition is enough"
+old = "| null unsure = Answer"
+new = "| length unsure < length conds = Answer"
+
+[[mistake]]
+exercise = "4"
+why = "splits inputs that nothing depends on"
+old = "lo range < hi range, name `elem` names]"
+new = "lo range < hi range, not (null names)]"
+
+[[mistake]]
+exercise = "4"
+why = "accepts an empty range"
+old = "      | any (\\(_, range) -> lo range > hi range) box = NoAnswer\n"
+new = ""
+
+[[mistake]]
+exercise = "4"
+why = "tries every value one after the other"
+old = "            let (left, right) = halves range\n"
+new = "            let (left, right) = (range {hi = lo range}, range {lo = lo range + 1})\n"
+
+[[mistake]]
+exercise = "5"
+why = "drops nothing"
+old = "isJust . solve (ranges range program)"
+new = "const True . solve (ranges range program)"
+also = [["import Data.Maybe (isJust)\n", ""]]
+
+[[mistake]]
+exercise = "5"
+why = "keeps only what's impossible"
+old = "(isJust . solve"
+new = "(not . isJust . solve"
+
+[[mistake]]
+exercise = "5"
+why = "only looks at the newest condition"
+old = "isJust . solve (ranges range program)"
+new = "isJust . solve (ranges range program) . take 1 . reverse"
+
+[[mistake]]
+exercise = "5"
+why = "only looks at the first two conditions"
+old = "isJust . solve (ranges range program)"
+new = "isJust . solve (ranges range program) . take 2"
+
+[[mistake]]
+exercise = "6"
+why = "gives the values in the order of the solver"
+old = "traverse (`lookup` solution) (inputs program)"
+new = "Just (map snd solution)"
+
+[[mistake]]
+exercise = "6"
+why = "ignores how deep to look"
+old = "crashes (cutoff depth (livePaths range program))"
+new = "crashes (cutoff (depth `max` 100) (livePaths range program))"
+
+[[mistake]]
+exercise = "6"
+why = "looks one decision too far"
+old = "cutoff depth ("
+new = "cutoff (depth + 1) ("
+
+[[mistake]]
+exercise = "6"
+why = "believes every prediction"
+old = "(,) failed <$> confirm (suspect program values failed)"
+new = "Just (failed, undefined program values)"
+also = [["(Finding, Status (..), confirm, suspect)", "(Finding, Status (..))"]]
+
+[[mistake]]
+exercise = "6"
+why = "reports every path that breaks an assert"
+old = "map snd . nubBy (\\(a, _) (b, _) -> a == b)"
+new = "map snd"
+also = [["import Data.List (nubBy)\n", ""]]
+
+[[mistake]]
+exercise = "6"
+why = "keeps the last finding for each assert"
+old = "map snd . nubBy (\\(a, _) (b, _) -> a == b)"
+new = "map snd . reverse . nubBy (\\(a, _) (b, _) -> a == b) . reverse"
+
+[[mistake]]
+exercise = "6"
+why = "only gives the first finding"
+old = "firstPerAssert (mapMaybe (replay program) (predictions range depth program))"
+new = "take 1 (firstPerAssert (mapMaybe (replay program) (predictions range depth program)))"
+
+[[mistake]]
+exercise = "7"
+why = "only checks the first prediction"
+old = "(values, failed) <- tool program]"
+new = "(values, failed) <- take 1 (tool program)]"
+
+[[mistake]]
+exercise = "7"
+why = "accepts a crash at any assert"
+old = "realCrash program values === Just failed"
+new = "(realCrash program values /= Nothing) === (failed == failed)"
+
+[[mistake]]
+exercise = "7"
+why = "wants the tool to find something"
+old = "  conjoin ["
+new = "  conjoin $ (null (tool program) === False) : ["
+
+[[mistake]]
+exercise = "7"
+why = "only asks whether there's any crash"
+old = "(filter (`notElem` predicted) real === [])"
+new = "((null real || not (null predicted)) === True)"
+
+[[mistake]]
+exercise = "7"
+why = "wants nothing but the real crashes"
+old = "(filter (`notElem` predicted) real === [])"
+new = "(filter (`notElem` predicted) real ++ filter (`notElem` real) predicted === [])"
+
+[[mistake]]
+exercise = "7"
+why = "only tries equal inputs"
+old = "everyInput = traverse (const [lo smallRange .. hi smallRange]) (inputs program)"
+new = "everyInput = [map (const n) (inputs program) | n <- [lo smallRange .. hi smallRange]]"
+
+[[mistake]]
+exercise = "7"
+why = "only tries small inputs"
+old = "[lo smallRange .. hi smallRange]"
+new = "[lo smallRange .. 9]"
+
+[[mistake]]
+exercise = "8"
+why = "keeps the order of dfs"
+old = "map snd . sortOn fst . catMaybes"
+new = "map snd . catMaybes"
+also = [["import Data.List (sortOn)\n", ""]]
+
+[[mistake]]
+exercise = "8"
+why = "counts levels from the wrong end"
+old = "(levels (level + 1) left) (levels (level + 1) right)"
+new = "(levels (level - 1) left) (levels (level - 1) right)"
+
+[[mistake]]
+exercise = "8"
+why = "the left side counts as nearer"
+old = "(levels (level + 1) left) (levels (level + 1) right)"
+new = "(levels (level + 1) left) (levels (level + 2) right)"
+
+[[mistake]]
+exercise = "8"
+why = "leaves the work to whoever reads the list"
+old = "map snd . sortOn fst . catMaybes <$> dfsWith workers (levels 0 tree)"
+new = "mapMaybe (f . snd) . sortOn fst <$> dfsWith workers (levels 0 tree)"
+also = [["Leaf ((,) (level :: Int) <$> f a)", "Leaf (level :: Int, a)"], ["import Data.Maybe (catMaybes)", "import Data.Maybe (mapMaybe)"]]
+
+[[mistake]]
+exercise = "8"
+why = "gives a report for every path"
+old = "firstPerAssert <$> bfsWith"
+new = "map snd <$> bfsWith"
+
+[[mistake]]
+exercise = "8"
+why = "doesn't stop at the depth"
+old = "cutoff depth (livePaths"
+new = "cutoff (depth + 2) (livePaths"

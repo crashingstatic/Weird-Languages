@@ -1,0 +1,18 @@
+cabal-version: 3.0
+name:          haskell-course
+version:       0.1.0.0
+build-type:    Simple
+
+-- This file only fetches the libraries. It lists no modules on purpose: ./check runs
+-- one exercise at a time, so a type error in one never stops you working on another.
+library
+  default-language: GHC2021
+  build-depends:
+      base
+    , array
+    , containers
+    , mtl
+    , process
+    , stm
+    , hspec      ==2.11.18
+    , QuickCheck ==2.19.0.0

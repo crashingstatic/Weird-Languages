@@ -1,0 +1,1 @@
+../../../test/A05/Ex10TrustYourToolsSpec.hs

@@ -1,0 +1,265 @@
+# Wrong answers that the tests for aspect 02 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "nobody begins"
+old = "    Odd ! your_turn,\n"
+new = ""
+
+[[mistake]]
+exercise = "01"
+why = "the wrong one begins"
+old = "    Odd ! your_turn,"
+new = "    Even ! your_turn,"
+
+[[mistake]]
+exercise = "01"
+why = "both begin"
+old = "    Odd ! your_turn,"
+new = "    Odd ! your_turn, Even ! your_turn,"
+
+[[mistake]]
+exercise = "01"
+why = "doesn't wait for its turn"
+old = "    receive your_turn -> ok end,\n"
+new = ""
+
+[[mistake]]
+exercise = "01"
+why = "passes the turn on before it speaks"
+old = '''    Say(N),
+    Other ! your_turn,'''
+new = '''    Other ! your_turn,
+    Say(N),'''
+
+[[mistake]]
+exercise = "02"
+why = "answers once, and is gone"
+old = "Asker ! {value, Now}, loop(Now, Before)"
+new = "Asker ! {value, Now}"
+
+[[mistake]]
+exercise = "02"
+why = "remembers only one number from before"
+old = "{add, N} -> loop(Now + N, [Now | Before]);"
+new = "{add, N} -> loop(Now + N, [Now]);"
+
+[[mistake]]
+exercise = "02"
+why = "crashes if there's nothing to take back"
+old = '''        undo when Before =/= [] -> loop(hd(Before), tl(Before));
+        undo -> loop(Now, Before);'''
+new = '''        undo -> loop(hd(Before), tl(Before));'''
+
+[[mistake]]
+exercise = "02"
+why = "a second undo takes back the first one"
+old = "undo when Before =/= [] -> loop(hd(Before), tl(Before));"
+new = "undo when Before =/= [] -> loop(hd(Before), [Now | tl(Before)]);"
+
+[[mistake]]
+exercise = "02"
+why = "counts looking as a change"
+old = "Asker ! {value, Now}, loop(Now, Before)"
+new = "Asker ! {value, Now}, loop(Now, [Now | Before])"
+
+[[mistake]]
+exercise = "03"
+why = "Bob puts his own address on the question"
+old = "Question -> Cat ! Question"
+new = "{_, Question} -> Cat ! {self(), Question}"
+
+[[mistake]]
+exercise = "03"
+why = "Bob asks Cat, and waits for the answer"
+old = "Question -> Cat ! Question"
+new = "{Asker, Question} -> Asker ! {answer, ask(Cat, Question)}"
+
+[[mistake]]
+exercise = "03"
+why = "Bob passes everything on, also what he knows"
+old = '''{Asker, hours} -> Asker ! {answer, "9 to 5"};'''
+new = '''{Asker, hours} -> Cat ! {Asker, hours};'''
+
+[[mistake]]
+exercise = "04"
+why = "refuses if somebody wants everything"
+old = "when N =< Balance"
+new = "when N < Balance"
+
+[[mistake]]
+exercise = "04"
+why = "says ok, and forgets the new balance"
+old = "loop(Balance - N)"
+new = "loop(Balance)"
+
+[[mistake]]
+exercise = "04"
+why = "never refuses"
+old = "{Who, {take, N}} when N =< Balance ->"
+new = "{Who, {take, N}} ->"
+also = [['''        {Who, {take, _}} ->
+            Who ! {self(), refused},
+            loop(Balance)
+''', '''        {Who, never} -> Who ! {self(), refused}
+''']]
+
+[[mistake]]
+exercise = "04"
+why = "looks first, and then pays out without another look"
+old = "take(Account, N) -> ask(Account, {take, N})."
+new = '''take(Account, N) ->
+    case balance(Account) >= N of
+        true -> ask(Account, {pay_in, -N});
+        false -> refused
+    end.'''
+
+[[mistake]]
+exercise = "05"
+why = "returns the old value"
+old = "Who ! {self(), New},"
+new = "Who ! {self(), Value},"
+
+[[mistake]]
+exercise = "05"
+why = "calculates once for the answer, and once for the cell"
+old = "loop(New)"
+new = "loop(Fun(Value))"
+
+[[mistake]]
+exercise = "05"
+why = "gets the value, calculates, and sends it back"
+old = '''change(Cell, Fun) ->
+    Cell ! {self(), Fun},
+    receive {Cell, Value} -> Value end.'''
+new = '''change(Cell, Fun) ->
+    Cell ! {self(), fun(V) -> V end},
+    New = Fun(receive {Cell, Value} -> Value end),
+    Cell ! {self(), fun(_) -> New end},
+    receive {Cell, _} -> New end.'''
+
+[[mistake]]
+exercise = "06"
+why = "the helper's own pid is in the answer's address"
+old = "spawn(fun() -> Who ! {report, Report(lists:reverse(Items))} end),"
+new = "spawn(fun() -> self() ! {report, Report(lists:reverse(Items)), Who} end),"
+
+[[mistake]]
+exercise = "06"
+why = "waits for the helper"
+old = "spawn(fun() -> Who ! {report, Report(lists:reverse(Items))} end),"
+new = "Me = self(), spawn(fun() -> Me ! {made, Report(lists:reverse(Items))} end), receive {made, Made} -> Who ! {report, Made} end,"
+
+[[mistake]]
+exercise = "06"
+why = "gives the report the newest item first"
+old = "Report(lists:reverse(Items))"
+new = "Report(Items)"
+
+[[mistake]]
+exercise = "06"
+why = "looks up the items only when the report is ready to begin"
+old = '''report(Shop) ->
+    Shop ! {report, self()},
+    receive {report, Report} -> Report end.'''
+new = '''report(Shop) ->
+    Shop ! {report, self()},
+    receive {report, _} -> ok end,
+    Shop ! {report, self()},
+    receive {report, Report} -> Report end.'''
+
+[[mistake]]
+exercise = "07"
+why = "the hall waits for the game"
+old = "map_get(Name, Games) ! {move, Who, Move},"
+new = "map_get(Name, Games) ! {move, self(), Move}, receive {answer, Answer} -> Who ! {answer, Answer} end,"
+
+[[mistake]]
+exercise = "07"
+why = "a process for each move, which all begin with the same state"
+old = '''            {Answer, NewState} = Rules(Move, State),
+            Who ! {answer, Answer},
+            game(Rules, NewState)'''
+new = '''            spawn(fun() -> {Answer, _} = Rules(Move, State), Who ! {answer, Answer} end),
+            game(Rules, State)'''
+
+[[mistake]]
+exercise = "07"
+why = "a game forgets its new state"
+old = "game(Rules, NewState)"
+new = "_ = NewState, game(Rules, State)"
+
+[[mistake]]
+exercise = "08"
+why = "has room for one item more"
+old = "when length(Items) < Room"
+new = "when length(Items) =< Room"
+
+[[mistake]]
+exercise = "08"
+why = "serves whoever came last"
+old = "Takers ++ [Who]"
+new = "[Who | Takers]"
+
+[[mistake]]
+exercise = "08"
+why = "the last one to come is the first one to get in"
+old = "Adders ++ [{Who, Item}]"
+new = "[{Who, Item} | Adders]"
+
+[[mistake]]
+exercise = "08"
+why = "says ok at once, and the queue grows"
+old = "{Who, {add, Item}} -> queue(Room, Items, Takers, Adders ++ [{Who, Item}])"
+new = "{Who, {add, Item}} -> Who ! {self(), ok}, queue(Room, Items ++ [Item], Takers, Adders)"
+
+[[mistake]]
+exercise = "08"
+why = "forgets whoever finds nothing"
+old = "{Who, take} -> queue(Room, Items, Takers ++ [Who], Adders);"
+new = "{_, take} when Items =:= [] -> queue(Room, Items, Takers, Adders); {Who, take} -> queue(Room, Items, [Who], Adders);"
+
+[[mistake]]
+exercise = "09"
+why = "is always one leaf ahead"
+old = "Walk(fun(Leaf) -> Me ! {self(), {leaf, Leaf}}, wait() end),"
+new = "Walk(fun(Leaf) -> wait(), Me ! {self(), {leaf, Leaf}} end),"
+also = [['''        wait(),
+        Walk''', '''        Walk'''], ["        Me ! {self(), the_end}", "        wait(), Me ! {self(), the_end}"]]
+
+[[mistake]]
+exercise = "09"
+why = "never lets the walks wait"
+old = "Me ! {self(), {leaf, Leaf}}, wait() end"
+new = "Me ! {self(), {leaf, Leaf}} end"
+
+[[mistake]]
+exercise = "09"
+why = "stops at the end of the shorter walk, and says yes"
+old = "{the_end, the_end} -> true;"
+new = "{the_end, _} -> true; {_, the_end} -> true;"
+
+[[mistake]]
+exercise = "10"
+why = "stops when nothing is left, though somebody is still working"
+old = "crawl(_, [], _, 0, Results) -> Results;"
+new = "crawl(_, [], _, _, Results) -> Results;"
+
+[[mistake]]
+exercise = "10"
+why = "starts a process for every item at once"
+old = " when Busy < N ->"
+new = " when is_integer(N) ->"
+
+[[mistake]]
+exercise = "10"
+why = "does one after the other"
+old = " when Busy < N ->"
+new = " when Busy < 1, N > 0 ->"
+
+[[mistake]]
+exercise = "10"
+why = "forgets the new items"
+old = "More ++ Items"
+new = "begin _ = More, Items end"

@@ -1,0 +1,219 @@
+# Wrong answers that the tests for aspect 04 must reject. See 01.toml.
+
+[[mistake]]
+exercise = "01"
+why = "asks only whether the major number is smaller"
+old = "| a /= x = compare a x"
+new = "| a < x = compare a x"
+
+[[mistake]]
+exercise = "01"
+why = "asks only whether the minor number is smaller"
+old = "| b /= y = compare b y"
+new = "| b < y = compare b y"
+
+[[mistake]]
+exercise = "01"
+why = "lets the minor number count although the major ones differ"
+old = "| a /= x = compare a x"
+new = "| a /= x && b == y = compare a x"
+
+[[mistake]]
+exercise = "01"
+why = "counts the version you need as too old"
+old = "(< needed)"
+new = "(<= needed)"
+
+[[mistake]]
+exercise = "02"
+why = "loses the numbers when the right side is empty"
+old = "other <> NoNumbers = other"
+new = "_ <> NoNumbers = NoNumbers"
+
+[[mistake]]
+exercise = "02"
+why = "joins the ends instead of comparing them"
+old = "Spread (min low low') (max high high')"
+new = "Spread low high'"
+
+[[mistake]]
+exercise = "02"
+why = "starts from a real number"
+old = "mempty = NoNumbers"
+new = "mempty = Spread 0 0"
+
+[[mistake]]
+exercise = "03"
+why = "puts the second part first"
+old = "encode a ++ encode b"
+new = "encode b ++ encode a"
+
+[[mistake]]
+exercise = "03"
+why = "counts bytes, not items"
+old = "fromIntegral (length items) : concatMap encode items"
+new = "fromIntegral (length (concatMap encode items)) : concatMap encode items"
+
+[[mistake]]
+exercise = "03"
+why = "forgets that the parts need instances too (GHC catches it, not the test)"
+old = "instance (Encode a, Encode b) => Encode (a, b)"
+new = "instance Encode (a, b)"
+compiles = false
+
+[[mistake]]
+exercise = "04"
+why = "accepts any byte as a Bool"
+old = "  decode (0 : rest) = Just (False, rest)\n  decode _ = Nothing"
+new = "  decode (_ : rest) = Just (False, rest)\n  decode _ = Nothing"
+
+[[mistake]]
+exercise = "04"
+why = "reads the bytes of a Word16 in the wrong order"
+old = "256 * fromIntegral high + fromIntegral low"
+new = "256 * fromIntegral low + fromIntegral high"
+
+[[mistake]]
+exercise = "04"
+why = "multiplies before converting, so the larger part is lost"
+old = "256 * fromIntegral high + fromIntegral low"
+new = "fromIntegral (high * 255 + high + low)"
+
+[[mistake]]
+exercise = "04"
+why = "takes a short list instead of refusing it"
+old = "      items n rest = case decode rest of\n        Nothing -> Nothing"
+new = "      items n rest = case decode rest of\n        Nothing -> Just ([], rest)"
+
+[[mistake]]
+exercise = "04"
+why = "ignores bytes left at the end"
+old = "Just (answer, []) -> Just answer\n  _ -> Nothing"
+new = "Just (answer, _) -> Just answer\n  _ -> Nothing"
+
+[[mistake]]
+exercise = "05"
+why = "visits the right side first"
+old = "foldMap f left <> foldMap f right"
+new = "foldMap f right <> foldMap f left"
+
+[[mistake]]
+exercise = "05"
+why = "only visits one side"
+old = "foldMap f left <> foldMap f right"
+new = "foldMap f left"
+
+[[mistake]]
+exercise = "05"
+why = "checks that every answer passes, not any"
+old = "getAny . foldMap (Any . test)"
+new = "not . getAny . foldMap (Any . not . test)"
+
+[[mistake]]
+exercise = "06"
+why = "swaps the two sides"
+old = "Fork (fmap f left) (fmap f right)"
+new = "Fork (fmap f right) (fmap f left)"
+
+[[mistake]]
+exercise = "06"
+why = "removes dead ends, which changes the shape"
+old = "fmap f (Fork left right) = "
+new = "fmap f (Fork Dead right) = fmap f right\n  fmap f (Fork left right) = "
+
+[[mistake]]
+exercise = "06"
+why = "keeps the shape of a search tree, so its values end up out of order"
+old = "import A02.Ex07SearchTree (SearchTree, fromList, toSortedList)"
+new = "import A02.Ex07SearchTree (SearchTree (..))"
+also = [["mapSearchTree f = fromList . map f . toSortedList", "mapSearchTree _ Empty = Empty\nmapSearchTree f (Node l x r) = Node (mapSearchTree f l) (f x) (mapSearchTree f r)"]]
+
+[[mistake]]
+exercise = "07"
+why = "adds the totals into the count"
+old = "Stats (c <> c') (t <> t') (s <> s')"
+new = "Stats (c <> t') (t <> c') (s <> s')"
+
+[[mistake]]
+exercise = "07"
+why = "mempty already counts one number"
+old = "mempty = Stats mempty mempty mempty"
+new = "mempty = one 0"
+
+[[mistake]]
+exercise = "07"
+why = "divides by zero when there are no numbers"
+old = "  | count stats == 0 = Nothing\n"
+new = ""
+
+[[mistake]]
+exercise = "08"
+why = "forgets parentheses on the right of the same level"
+old = "go (level op + 1) b"
+new = "go (level op) b"
+
+[[mistake]]
+exercise = "08"
+why = "puts parentheses everywhere"
+old = "| level op < lowest = parens text"
+new = "| lowest > 0 = parens text"
+
+[[mistake]]
+exercise = "08"
+why = "forgets that negative numbers need them"
+old = "| n < 0 = parens (show n)"
+new = "| n < 0 = show n"
+
+[[mistake]]
+exercise = "08"
+why = "indents only the first level"
+old = "block = map (\"  \" ++) . concatMap statementLines"
+new = "block = concatMap (map (\"  \" ++) . map (dropWhile (== ' ')) . statementLines)"
+
+[[mistake]]
+exercise = "08"
+why = "writes an empty else"
+old = "  If c yes [] -> [\"if \" ++ parens (render c) ++ \" {\"] ++ block yes ++ [\"}\"]\n"
+new = ""
+
+[[mistake]]
+exercise = "09"
+why = "subtracts the ends in the wrong order"
+old = "Interval (a - d) (b - c)"
+new = "Interval (a - c) (b - d)"
+
+[[mistake]]
+exercise = "09"
+why = "multiplies only the matching ends"
+old = "corners = [a * c, a * d, b * c, b * d]"
+new = "corners = [a * c, b * d]"
+
+[[mistake]]
+exercise = "09"
+why = "always gives the widest range"
+old = "number n = Interval n n"
+new = "number n = Interval (n - 1) (n + 1)"
+
+[[mistake]]
+exercise = "09"
+why = "swaps the two sides of an operator"
+old = "Right x -> fmap (combine op x) (evalIn store b)"
+new = "Right x -> fmap (\\y -> combine op y x) (evalIn store b)"
+
+[[mistake]]
+exercise = "10"
+why = "doesn't simplify"
+old = "combine op a b = simplify (Arith op a b)"
+new = "combine = Arith"
+
+[[mistake]]
+exercise = "10"
+why = "runs every assignment on the first store"
+old = "Right value -> assignAll rest (writeVar name value store)"
+new = "Right value -> fmap (writeVar name value) (assignAll rest store)"
+
+[[mistake]]
+exercise = "10"
+why = "gives every unknown the value 0"
+old = "writeVar name (Var name) store"
+new = "writeVar name (Lit 0) store"

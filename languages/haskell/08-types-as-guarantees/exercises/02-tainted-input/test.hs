@@ -1,0 +1,1 @@
+../../../test/A08/Ex02TaintedInputSpec.hs

@@ -1,0 +1,295 @@
+# Wrong answers that the tests for aspect 08 must reject. See 01.toml.
+
+[[mistake]]
+exercise = "01"
+why = "adds any two lengths"
+old = "add :: Length unit -> Length unit -> Length unit"
+new = "add :: Length a -> Length b -> Length a"
+
+[[mistake]]
+exercise = "01"
+why = "a sum can have any unit"
+old = "add :: Length unit -> Length unit -> Length unit"
+new = "add :: Length unit -> Length unit -> Length other"
+
+[[mistake]]
+exercise = "01"
+why = "converts anything to meters"
+old = "toMeters :: Length Feet -> Length Meters"
+new = "toMeters :: Length unit -> Length Meters"
+
+[[mistake]]
+exercise = "01"
+why = "feet can be any unit"
+old = "toFeet :: Length Meters -> Length Feet"
+new = "toFeet :: Length Meters -> Length other"
+
+[[mistake]]
+exercise = "01"
+why = "multiplies where it should divide"
+old = "Length (n / 0.3048)"
+new = "Length (n * 0.3048)"
+
+[[mistake]]
+exercise = "02"
+why = "a query takes any text"
+old = "findUser :: Text Safe -> String"
+new = "findUser :: Text any -> String"
+
+[[mistake]]
+exercise = "02"
+why = "text from the user fits anywhere"
+old = "fromUser :: String -> Text Raw"
+new = "fromUser :: String -> Text any"
+
+[[mistake]]
+exercise = "02"
+why = "can escape twice"
+old = "escape :: Text Raw -> Text Safe"
+new = "escape :: Text any -> Text Safe"
+
+[[mistake]]
+exercise = "02"
+why = "escapes the way that C does"
+old = "double '\\'' = \"''\""
+new = "double '\\'' = \"\\\\'\""
+
+[[mistake]]
+exercise = "03"
+why = "opens a locked door"
+old = "open :: Door Closed -> Door Open"
+new = "open :: Door any -> Door Open"
+
+[[mistake]]
+exercise = "03"
+why = "locks an open door"
+old = "lock :: Door Closed -> Door Locked"
+new = "lock :: Door any -> Door Locked"
+
+[[mistake]]
+exercise = "03"
+why = "a new door can be in any state"
+old = "newDoor :: Int -> Door Closed"
+new = "newDoor :: Int -> Door any"
+
+[[mistake]]
+exercise = "03"
+why = "a closed door can be in any state"
+old = "close :: Door Open -> Door Closed"
+new = "close :: Door Open -> Door after"
+
+[[mistake]]
+exercise = "03"
+why = "an unlocked door is in any state"
+old = "unlock :: Int -> Door Locked -> Maybe (Door Closed)"
+new = "unlock :: Int -> Door Locked -> Maybe (Door any)"
+
+[[mistake]]
+exercise = "03"
+why = "any code but the right one"
+old = "try == code"
+new = "try /= code"
+
+[[mistake]]
+exercise = "04"
+why = "1 is a prime"
+old = "  writeArray table 1 False\n"
+new = ""
+
+[[mistake]]
+exercise = "04"
+why = "misses the squares of primes"
+old = "(\\n -> n * n <= limit)"
+new = "(\\n -> n * n < limit)"
+
+[[mistake]]
+exercise = "04"
+why = "crosses out the primes too"
+old = "[n * n, n * n + n .. limit]"
+new = "[n, n + n .. limit]"
+
+[[mistake]]
+exercise = "04"
+why = "crashes below 2"
+old = "  | limit < 2 = []\n"
+new = ""
+
+[[mistake]]
+exercise = "05"
+why = "picks the wrong part"
+old = "if value input c then value input yes else value input no"
+new = "if value input c then value input no else value input yes"
+
+[[mistake]]
+exercise = "05"
+why = "doesn't simplify inside a choice"
+old = "c' -> Choose c' (simplify yes) (simplify no)"
+new = "c' -> Choose c' yes no"
+
+[[mistake]]
+exercise = "05"
+why = "simplifies a choice before it knows the answer"
+old = "c' -> Choose c' (simplify yes) (simplify no)"
+new = "_ -> simplify yes"
+
+[[mistake]]
+exercise = "05"
+why = "forgets the input"
+old = "value input Input = input"
+new = "value _ Input = 0"
+
+[[mistake]]
+exercise = "06"
+why = "goes below zero"
+old = "    then retry\n    else writeTVar account (balance - amount)"
+new = "    then writeTVar account (balance - amount)\n    else writeTVar account (balance - amount)"
+also = [["readTVar, retry, writeTVar", "readTVar, writeTVar"]]
+
+[[mistake]]
+exercise = "06"
+why = "gives up when there isn't enough"
+old = "    then retry\n"
+new = "    then pure ()\n"
+also = [["readTVar, retry, writeTVar", "readTVar, writeTVar"]]
+
+[[mistake]]
+exercise = "06"
+why = "payAll pays whoever it can"
+old = "payAll from payments = mapM_ (\\(to, amount) -> transfer from to amount) payments"
+new = "payAll from payments = mapM_ (\\(to, amount) -> transfer from to amount `orElse` pure ()) payments"
+also = [["modifyTVar', readTVar", "modifyTVar', orElse, readTVar"]]
+
+[[mistake]]
+exercise = "06"
+why = "wants one more than it needs"
+old = "balance < amount"
+new = "balance <= amount"
+
+[[mistake]]
+exercise = "06"
+why = "an account that pays itself makes money"
+old = "  withdraw from amount\n  deposit to amount"
+new = "  a <- readTVar from\n  b <- readTVar to\n  if a < amount then retry else pure ()\n  writeTVar from (a - amount)\n  writeTVar to (b + amount)"
+
+[[mistake]]
+exercise = "07"
+why = "tries the second one first"
+old = "(Left <$> first) `orElse` (Right <$> second)"
+new = "(Right <$> second) `orElse` (Left <$> first)"
+
+[[mistake]]
+exercise = "07"
+why = "prefers the last account"
+old = "foldr orElse retry (map pay accounts)"
+new = "foldr orElse retry (map pay (reverse accounts))"
+
+[[mistake]]
+exercise = "07"
+why = "crashes without any accounts"
+old = "foldr orElse retry (map pay accounts)"
+new = "foldr1 orElse (map pay accounts)"
+
+[[mistake]]
+exercise = "07"
+why = "doesn't wait"
+old = "if isStopped then pure Nothing else retry"
+new = "if isStopped then pure Nothing else pure Nothing"
+
+[[mistake]]
+exercise = "07"
+why = "stops although it's ready"
+old = "(Just <$> action) `orElse` stopped"
+new = "stopped `orElse` (Just <$> action)"
+
+[[mistake]]
+exercise = "08"
+why = "coerce can forge a confirmed finding"
+old = "type role Finding nominal\n"
+new = ""
+
+[[mistake]]
+exercise = "08"
+why = "exports the constructor"
+old = "    Finding,\n"
+new = "    Finding (..),\n"
+
+[[mistake]]
+exercise = "08"
+why = "reports anything"
+old = "report :: Finding Confirmed -> String"
+new = "report :: Finding any -> String"
+
+[[mistake]]
+exercise = "08"
+why = "a suspicion can already count as confirmed"
+old = "suspect :: Program -> [Int] -> Cond -> Finding Candidate"
+new = "suspect :: Program -> [Int] -> Cond -> Finding any"
+
+[[mistake]]
+exercise = "08"
+why = "any failed assert will do"
+old = "Left (AssertFailed c) | c == broken ->"
+new = "Left (AssertFailed _) ->"
+
+[[mistake]]
+exercise = "08"
+why = "any fault will do"
+old = "Left (AssertFailed c) | c == broken ->"
+new = "Left fault | fault `elem` [AssertFailed broken, Unbound \"z\"] ->"
+
+[[mistake]]
+exercise = "09"
+why = "goes home when the queue is empty"
+old = "check (null waiting && stillBusy == 0)"
+new = "check (null waiting && stillBusy >= 0)"
+
+[[mistake]]
+exercise = "09"
+why = "has only one worker"
+old = "replicateM_ workers (forkIO worker)"
+new = "replicateM_ (min 1 workers) (forkIO worker)"
+
+[[mistake]]
+exercise = "09"
+why = "has one worker too many"
+old = "replicateM_ workers (forkIO worker)"
+new = "replicateM_ (workers + 1) (forkIO worker)"
+
+[[mistake]]
+exercise = "09"
+why = "never notices that the work is over"
+old = "        modifyTVar' busy (subtract 1)\n"
+new = ""
+
+[[mistake]]
+exercise = "09"
+why = "forgets the new jobs"
+old = "modifyTVar' queue (new ++)"
+new = "modifyTVar' queue (drop (length new) . (new ++))"
+
+[[mistake]]
+exercise = "10"
+why = "gives the answers in the order they were found"
+old = "map snd . sortOn fst <$> pool"
+new = "map snd . sortOn (const ()) <$> pool"
+
+[[mistake]]
+exercise = "10"
+why = "leaves the work to whoever reads the list"
+old = "      answer <- evaluate a\n"
+new = "      answer <- pure a\n"
+also = [["import Control.Exception (evaluate)\n", ""]]
+
+[[mistake]]
+exercise = "10"
+why = "writes down the way from the bottom up"
+old = "[(way ++ [False], left), (way ++ [True], right)]"
+new = "[(False : way, left), (True : way, right)]"
+
+# A race, so in theory the tests could miss it. They caught it in 12 runs out of 12.
+[[mistake]]
+exercise = "09"
+why = "says that it's done before it hands in the new jobs"
+old = "            atomically (done outcome)\n"
+new = "            atomically (modifyTVar' busy (subtract 1))\n            atomically (done outcome)\n"
+also = [["        modifyTVar' results (found ++)\n        modifyTVar' busy (subtract 1)\n", "        modifyTVar' results (found ++)\n"]]

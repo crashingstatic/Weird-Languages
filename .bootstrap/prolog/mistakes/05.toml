@@ -1,0 +1,170 @@
+# Wrong answers that the tests for aspect 05 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "takes any word for the time"
+old = "time(morning) --> [morning]."
+new = "time(morning) --> [_]."
+
+[[mistake]]
+exercise = "01"
+why = "puts the person before the time"
+old = "[good], time(Time), person(Who)"
+new = "[good], person(Who), time(Time)"
+
+[[mistake]]
+exercise = "02"
+why = "keeps reading at the same place"
+old = "animals(Words2, Rest)"
+new = "animals(Words2, _), Rest = Words2"
+
+[[mistake]]
+exercise = "02"
+why = "drops the rest of a sentence"
+old = "Words1 = [sleep|Rest]."
+new = "Words1 = [sleep|_], Rest = []."
+
+[[mistake]]
+exercise = "03"
+why = "adds up the digits"
+old = "N1 is N0 * 10 + D"
+new = "N1 is N0 + D"
+
+[[mistake]]
+exercise = "03"
+why = "returns the codes and not an atom"
+old = "{ atom_codes(Name, [C|Cs]) }"
+new = "{ Name = [C|Cs] }"
+
+[[mistake]]
+exercise = "03"
+why = "takes any character for a letter"
+old = "{ between(0'a, 0'z, Code) }"
+new = "{ integer(Code) }"
+
+[[mistake]]
+exercise = "03"
+why = "lets a name begin with a digit"
+old = "name(Name) --> letter(C), more(Cs),"
+new = "name(Name) --> more([C|Cs]),"
+
+[[mistake]]
+exercise = "03"
+why = "only allows letters in a name"
+old = "letter_or_digit(C) --> [C], { between(0'0, 0'9, C) }.\n"
+new = ""
+
+[[mistake]]
+exercise = "04"
+why = "only finds the last word"
+old = "joined(Start, [Word|_], Line)"
+new = "joined(Start, [Word], Line)"
+
+[[mistake]]
+exercise = "04"
+why = "takes a folder where a file is needed"
+old = "a_file(File) --> [File], { file(File) }."
+new = "a_file(File) --> [File], { file(File) ; folder(File) }."
+
+[[mistake]]
+exercise = "05"
+why = "lets a value contain anything"
+old = "{ dif(C, 0'&), dif(C, 0'=) }"
+new = "{ dif(C, 0'=) }"
+
+[[mistake]]
+exercise = "05"
+why = "puts an & at the end"
+old = "more([]) --> []."
+new = "more([]) --> \"&\"."
+
+[[mistake]]
+exercise = "06"
+why = "puts the new number on the left"
+old = "rest_of_sum(E0 - P, E)"
+new = "rest_of_sum(P - E0, E)"
+
+[[mistake]]
+exercise = "06"
+why = "treats * like +"
+old = "rest_of_product(P, P) --> []."
+new = "rest_of_product(P, P) --> [].\nrest_of_product(P0, P) --> \"+\", number(N), rest_of_product(P0 + N, P)."
+
+[[mistake]]
+exercise = "07"
+why = "lets the fetcher's login contain a slash"
+old = "no_slash --> [#], no_slash."
+new = "no_slash --> [#], no_slash.\nno_slash --> [/], no_slash."
+
+[[mistake]]
+exercise = "07"
+why = "doesn't say that the hosts are different"
+old = "dif(Checked, Fetched),\n"
+new = ""
+
+[[mistake]]
+exercise = "07"
+why = "forgets the user name in the checker"
+old = "user --> name(_), [@]."
+new = "user --> [@]."
+
+[[mistake]]
+exercise = "08"
+why = "skips one byte too many"
+old = "length(Skipped, Offset)"
+new = "Skip is Offset + 1, length(Skipped, Skip)"
+
+[[mistake]]
+exercise = "08"
+why = "puts the four bytes in the wrong order"
+old = "[0xB8, A, B, C, D]"
+new = "[0xB8, D, C, B, A]"
+
+[[mistake]]
+exercise = "08"
+why = "looks for a program before it knows how long it is"
+old = "starting_at(1, Bytes, Hidden), phrase(program(Program), Bytes)."
+new = "phrase(program(Program), Bytes), starting_at(1, Bytes, Hidden)."
+
+[[mistake]]
+exercise = "08"
+why = "reads the hidden program from the start"
+old = "starting_at(1, Bytes, Hidden)"
+new = "starting_at(0, Bytes, Hidden)"
+
+[[mistake]]
+exercise = "09"
+why = "prints a pair in two ways"
+old = "message(M) --> single(M)."
+new = "message(M) --> left(M)."
+
+[[mistake]]
+exercise = "09"
+why = "forgets the parentheses on the left"
+old = "in_parentheses(pair(X, Y)) --> \"(\", message(pair(X, Y)), \")\"."
+new = "in_parentheses(pair(X, Y)) --> message(pair(X, Y))."
+
+[[mistake]]
+exercise = "09"
+why = "mixes up the two owners of a key"
+old = "\"k(\", name(A), \",\", name(B), \")\""
+new = "\"k(\", name(B), \",\", name(A), \")\""
+
+[[mistake]]
+exercise = "10"
+why = "counts lines from 0"
+old = "nth1(N, Lines, Line)"
+new = "nth0(N, Lines, Line)"
+
+[[mistake]]
+exercise = "10"
+why = "finds every mistake and not only the first"
+old = "(   nth1(N, Lines, Line), \\+ phrase(line(_), Line) ->\n        Result = mistake(N)\n    ;"
+new = "(   nth1(N, Lines, Line), \\+ phrase(line(_), Line),\n        Result = mistake(N)\n    ;"
+
+[[mistake]]
+exercise = "10"
+why = "doesn't allow empty lines"
+old = "line(nothing) --> [].\n"
+new = ""

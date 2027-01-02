@@ -2,6 +2,50 @@
 set -euo pipefail  # Exit on error, undefined vars, and pipeline failures
 IFS=$'\n\t'       # Stricter word splitting
 
+# Fail closed. The allowlist needs network access to build, so the DROP policies
+# only go in near the end. If anything stops the script before it finishes,
+# block everything except loopback rather than leave the container wide open.
+FIREWALL_READY=0
+
+# Block IPv6 completely. The allowlist is IPv4 only, so any IPv6 route would go
+# straight around it. REJECT makes programs give up on IPv6 in about a second
+# instead of waiting for a timeout.
+block_ipv6() {
+    ip6tables -P INPUT DROP &&
+    ip6tables -P FORWARD DROP &&
+    ip6tables -P OUTPUT DROP &&
+    ip6tables -F &&
+    ip6tables -A INPUT -i lo -j ACCEPT &&
+    ip6tables -A OUTPUT -o lo -j ACCEPT &&
+    ip6tables -A OUTPUT -j REJECT --reject-with icmp6-adm-prohibited
+}
+has_ipv6() { [ -e /proc/net/if_inet6 ]; }
+
+lock_down_unless_ready() {
+    [ "$FIREWALL_READY" -eq 1 ] && return
+    set +e
+    iptables -P INPUT DROP
+    iptables -P FORWARD DROP
+    iptables -P OUTPUT DROP
+    iptables -F INPUT
+    iptables -F FORWARD
+    iptables -F OUTPUT
+    iptables -A INPUT -i lo -j ACCEPT
+    iptables -A OUTPUT -o lo -j ACCEPT
+    if ! block_ipv6 && has_ipv6; then
+        echo "ERROR: IPv6 could NOT be blocked. Do not run an agent in this container." >&2
+    fi
+    echo "ERROR: Firewall setup did not finish. All IPv4 access is blocked." >&2
+    echo "       Fix the error above, then restart the container to retry." >&2
+}
+trap lock_down_unless_ready EXIT
+
+# IPv6 needs nothing from the network, so close it before anything else
+if ! block_ipv6 && has_ipv6; then
+    echo "ERROR: Failed to block IPv6"
+    exit 1
+fi
+
 # 1. Extract Docker DNS info BEFORE any flushing
 DOCKER_DNS_RULES=$(iptables-save -t nat | grep "127\.0\.0\.11" || true)
 
@@ -25,14 +69,25 @@ else
 fi
 
 # First allow DNS and localhost before any restrictions
-# Allow outbound DNS
-iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
-# Allow inbound DNS responses
-iptables -A INPUT -p udp --sport 53 -j ACCEPT
-# Allow outbound SSH
-iptables -A OUTPUT -p tcp --dport 22 -j ACCEPT
-# Allow inbound SSH responses
-iptables -A INPUT -p tcp --sport 22 -m state --state ESTABLISHED -j ACCEPT
+# Allow DNS only to the servers this container is configured to use. Docker's
+# built-in resolver (127.0.0.11) forwards lookups from inside the container, so
+# the servers behind it, which Docker lists in a comment, need a rule as well.
+# "host(...)" entries are forwarded from the host and don't.
+DNS_SERVERS=$(awk '
+    /^nameserver/     { print $2 }
+    /^# ExtServers:/  { gsub(/host\([^)]*\)|[][]/, " "); for (i = 3; i <= NF; i++) print $i }
+' /etc/resolv.conf | grep -E '^[0-9]{1,3}(\.[0-9]{1,3}){3}$' | sort -u || true)
+if [ -z "$DNS_SERVERS" ]; then
+    echo "ERROR: No IPv4 DNS server found in /etc/resolv.conf"
+    exit 1
+fi
+while read -r server; do
+    echo "Allowing DNS to $server"
+    iptables -A OUTPUT -d "$server" -p udp --dport 53 -j ACCEPT
+    iptables -A INPUT -s "$server" -p udp --sport 53 -m state --state ESTABLISHED -j ACCEPT
+done <<< "$DNS_SERVERS"
+# SSH has no rule of its own. Git over SSH to GitHub works because GitHub's
+# ranges are in the allowlist below; SSH to anywhere else is blocked.
 # Allow localhost
 iptables -A INPUT -i lo -j ACCEPT
 iptables -A OUTPUT -o lo -j ACCEPT
@@ -60,7 +115,7 @@ while read -r cidr; do
         exit 1
     fi
     echo "Adding GitHub range $cidr"
-    ipset add allowed-domains "$cidr"
+    ipset add -exist allowed-domains "$cidr"
 done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 
 # Resolve and add other allowed domains
@@ -73,7 +128,8 @@ for domain in \
     "marketplace.visualstudio.com" \
     "vscode.blob.core.windows.net" \
     "update.code.visualstudio.com" \
-    "deb.debian.org"; do
+    "repo1.maven.org" \
+    "repo.clojars.org"; do
     echo "Resolving $domain..."
     ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}')
     if [ -z "$ips" ]; then
@@ -87,7 +143,8 @@ for domain in \
             exit 1
         fi
         echo "Adding $ip for $domain"
-        ipset add allowed-domains "$ip"
+        # -exist: domains behind the same CDN often resolve to the same IP
+        ipset add -exist allowed-domains "$ip"
     done < <(echo "$ips")
 done
 
@@ -136,3 +193,5 @@ if ! curl --connect-timeout 5 https://api.github.com/zen >/dev/null 2>&1; then
 else
     echo "Firewall verification passed - able to reach https://api.github.com as expected"
 fi
+
+FIREWALL_READY=1

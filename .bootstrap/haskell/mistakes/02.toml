@@ -1,0 +1,234 @@
+# Wrong answers that the tests for aspect 02 must reject. See 01.toml.
+
+# In these, the student designs the type, so the test can't compile until they have.
+starters_that_dont_compile = ["04"]
+
+[[mistake]]
+exercise = "01"
+why = "thinks that one step either way is the same"
+old = "previous = next . next"
+new = "previous = next"
+
+[[mistake]]
+exercise = "01"
+why = "goes all the way around"
+old = "previous = next . next"
+new = "previous = next . next . next"
+
+[[mistake]]
+exercise = "01"
+why = "goes back to green after yellow"
+old = "next Yellow = Red"
+new = "next Yellow = Green"
+
+[[mistake]]
+exercise = "02"
+why = "counts only the first shape in a group"
+old = "area (Group shapes) = sum (map area shapes)"
+new = "area (Group shapes) = case shapes of { [] -> 0; first : _ -> area first }"
+
+[[mistake]]
+exercise = "02"
+why = "doesn't look inside a group in a group"
+old = "area (Group shapes) = sum (map area shapes)"
+new = "area (Group shapes) = sum [area shape | shape <- shapes, not (isGroup shape)]\n  where\n    isGroup (Group _) = True\n    isGroup _ = False"
+
+[[mistake]]
+exercise = "02"
+why = "returns the group as it was"
+old = "scale factor (Group shapes) = Group (map (scale factor) shapes)"
+new = "scale _ (Group shapes) = Group shapes"
+
+[[mistake]]
+exercise = "03"
+why = "follows the three warnings and misses the catch-all"
+old = "needsReview (PasswordReset _) = True"
+new = "needsReview _ = False"
+
+[[mistake]]
+exercise = "03"
+why = "misses one of the functions"
+old = "actor (PasswordReset user) = user\n"
+new = ""
+
+[[mistake]]
+exercise = "04"
+why = "keeps a session ID in the closed state"
+old = "  | Closed\n"
+new = "  | Closed String\n"
+compiles = false
+
+[[mistake]]
+exercise = "04"
+why = "a late answer reopens a closed connection"
+old = "accepted _ other = other"
+new = "accepted sessionId _ = Open sessionId"
+
+[[mistake]]
+exercise = "04"
+why = "gives up one try too early"
+old = "try < 3"
+new = "try < 2"
+
+[[mistake]]
+exercise = "04"
+why = "lets a failure have no reason"
+old = "  | Failed String -- the reason\n"
+new = "  | Failed (Maybe String)\n"
+compiles = false
+
+[[mistake]]
+exercise = "05"
+why = "calls bad text a missing setting"
+old = "Left (NotANumber name text)"
+new = "Left (Missing name)"
+
+[[mistake]]
+exercise = "05"
+why = "checks only the upper limit"
+old = "n < low || n > high"
+new = "n > high"
+
+[[mistake]]
+exercise = "05"
+why = "leaves out the ends of the range"
+old = "n < low || n > high"
+new = "n <= low || n >= high"
+
+[[mistake]]
+exercise = "05"
+why = "swaps the two fields"
+old = "Config {port = p, workers = w}"
+new = "Config {port = w, workers = p}"
+
+[[mistake]]
+exercise = "06"
+why = "still exports the constructor"
+old = "Port, -- the type, but not its constructor"
+new = "Port (..),"
+
+[[mistake]]
+exercise = "06"
+why = "nextPort skips the check"
+old = "nextPort (Port n) = makePort (n + 1)"
+new = "nextPort (Port n) = Just (Port (n + 1))"
+
+[[mistake]]
+exercise = "06"
+why = "accepts port 0"
+old = "n >= 1"
+new = "n >= 0"
+
+[[mistake]]
+exercise = "07"
+why = "adds duplicates"
+old = "  | otherwise = tree\n"
+new = "  | otherwise = Node left x (insert new right)\n"
+
+[[mistake]]
+exercise = "07"
+why = "mixes up left and right in member"
+old = "| wanted < x = member wanted left"
+new = "| wanted < x = member wanted right"
+
+[[mistake]]
+exercise = "07"
+why = "lists the values in the wrong order"
+old = "toSortedList left ++ [x] ++ toSortedList right"
+new = "[x] ++ toSortedList left ++ toSortedList right"
+
+[[mistake]]
+exercise = "07"
+why = "insert drops the other side"
+old = "Node (insert new left) x right"
+new = "Node (insert new left) x Empty"
+
+[[mistake]]
+exercise = "07"
+why = "delete loses a whole branch"
+old = "| otherwise = join left right"
+new = "| otherwise = left"
+
+[[mistake]]
+exercise = "07"
+why = "delete joins the two sides the wrong way around"
+old = "| otherwise = join left right"
+new = "| otherwise = join right left"
+
+[[mistake]]
+exercise = "07"
+why = "delete puts the smaller tree at the largest value, not the smallest"
+old = "join (Node left x middle) right = Node left x (join middle right)"
+new = "join (Node left x middle) right = Node (join left right) x middle"
+
+[[mistake]]
+exercise = "08"
+why = "opposite of < forgets the equal case"
+old = "opposite (Rel Lt a b) = Rel Le b a"
+new = "opposite (Rel Lt a b) = Rel Lt b a"
+
+[[mistake]]
+exercise = "08"
+why = "opposite only swaps the operator"
+old = "opposite (Rel Lt a b) = Rel Le b a"
+new = "opposite (Rel Lt a b) = Rel Le a b"
+
+[[mistake]]
+exercise = "08"
+why = "treats a missing variable as 0"
+old = "Nothing -> Left (Unbound name)"
+new = "Nothing -> Right 0"
+
+[[mistake]]
+exercise = "08"
+why = "reports the rightmost fault"
+old = "both _ (Left fault) _ = Left fault\nboth _ _ (Left fault) = Left fault"
+new = "both _ _ (Left fault) = Left fault\nboth _ (Left fault) _ = Left fault"
+
+[[mistake]]
+exercise = "09"
+why = "runs the loop body only once"
+old = "block ++ statement : rest"
+new = "block ++ rest"
+
+[[mistake]]
+exercise = "09"
+why = "forgets the statements after an if"
+old = "(yes ++ rest)"
+new = "yes"
+
+[[mistake]]
+exercise = "09"
+why = "carries on after a failed assert"
+old = "Right False -> Left (AssertFailed c)"
+new = "Right False -> run rest store"
+
+[[mistake]]
+exercise = "09"
+why = "swaps the two sides of an if"
+old = "decide c (yes ++ rest) (no ++ rest)"
+new = "decide c (no ++ rest) (yes ++ rest)"
+
+[[mistake]]
+exercise = "10"
+why = "thinks 0 - y is y"
+old = "combine Sub x (Lit 0) = x"
+new = "combine Sub x (Lit 0) = x\ncombine Sub (Lit 0) y = y"
+
+[[mistake]]
+exercise = "10"
+why = "doesn't look inside"
+old = "combine op (simplify a) (simplify b)"
+new = "combine op a b"
+
+[[mistake]]
+exercise = "10"
+why = "applies the rules before simplifying the parts"
+old = "simplify (Arith op a b) = combine op (simplify a) (simplify b)"
+new = "simplify (Arith op a b) = case combine op a b of { Arith o x y -> Arith o (simplify x) (simplify y); e -> e }"
+
+[[mistake]]
+exercise = "10"
+why = "mixes up the rules for 0 and 1"
+old = "combine Mul x (Lit 1) = x"
+new = "combine Mul _ (Lit 1) = Lit 1"

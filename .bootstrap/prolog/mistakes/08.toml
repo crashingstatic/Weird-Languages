@@ -1,0 +1,143 @@
+# Wrong answers that the tests for aspect 08 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "only fixes the trains"
+old = ":- table reachable/2, same_group/2."
+new = ":- table reachable/2."
+
+[[mistake]]
+exercise = "01"
+why = "only fixes the groups"
+old = ":- table reachable/2, same_group/2."
+new = ":- table same_group/2."
+
+[[mistake]]
+exercise = "02"
+why = "turns the minus around"
+old = "expression(A - B) --> expression(A), \"-\", product(B)."
+new = "expression(A - B) --> product(A), \"-\", expression(B)."
+
+[[mistake]]
+exercise = "02"
+why = "treats all operators alike"
+old = "expression(A - B) --> expression(A), \"-\", product(B)."
+new = "expression(A - B) --> expression(A), \"-\", product(B).\nexpression(A * B) --> expression(A), \"*\", number(B)."
+
+[[mistake]]
+exercise = "02"
+why = "leaves the explanation as it is, with two ways to read it"
+old = "expression(A - B) --> expression(A), \"-\", product(B)."
+new = "expression(A - B) --> expression(A), \"-\", expression(B)."
+
+[[mistake]]
+exercise = "02"
+why = "reads powers from the left"
+old = """
+power(A ^ B) --> number(A), "^", power(B)."""
+new = """
+:- table power//1.
+power(A ^ B) --> power(A), "^", number(B)."""
+
+[[mistake]]
+exercise = "03"
+why = "only counts direct callers"
+old = "live(App, G), calls(App, G, F)."
+new = "calls(App, _, F)."
+
+[[mistake]]
+exercise = "03"
+why = "asks before F is known"
+old = "function(App, F), \\+ live(App, F)."
+new = "\\+ live(App, F), function(App, F)."
+
+[[mistake]]
+exercise = "04"
+why = "only knows direct flights and one stop"
+old = "cheapest(A, B, Cost0), fare(B, C, Price), Cost is"
+new = "fare(A, B, Cost0), fare(B, C, Price), Cost is"
+
+[[mistake]]
+exercise = "04"
+why = "takes any flight that leads there"
+old = "cheapest(B, C, Rest), Cost =:= Price + Rest,"
+new = "cheapest(B, C, Rest), Cost =< Price + Rest,"
+
+[[mistake]]
+exercise = "05"
+why = "wins if the opponent can win"
+old = "tnot(win(Game, Y))."
+new = "win(Game, Y)."
+
+[[mistake]]
+exercise = "05"
+why = "takes undefined for a win"
+old = "means(undefined, draw)."
+new = "means(undefined, won)."
+
+[[mistake]]
+exercise = "06"
+why = "mixes up the two sides of a store"
+old = "points_to(Ss, Q, P), points_to(Ss, R, X)."
+new = "points_to(Ss, R, P), points_to(Ss, Q, X)."
+
+[[mistake]]
+exercise = "06"
+why = "follows only one pointer in a load"
+old = "points_to(Ss, Q, R), points_to(Ss, R, X)."
+new = "points_to(Ss, Q, X), points_to(Ss, X, _)."
+
+[[mistake]]
+exercise = "07"
+why = "searches for a bad order without asking whether there is one"
+old = "both_inside(Lock),\n    start(Lock, State0),"
+new = "start(Lock, State0),"
+
+[[mistake]]
+exercise = "07"
+why = "only looks at one step from the start"
+old = "reachable(Lock, State0), step(Lock, _, State0, State)."
+new = "start(Lock, State0), step(Lock, _, State0, State)."
+
+[[mistake]]
+exercise = "08"
+why = "skips steps that can't trade places"
+old = "\\+ ( Step @< Last, call(Swap, Last, Step) ),"
+new = "\\+ Step @< Last,"
+
+[[mistake]]
+exercise = "08"
+why = "skips both of two equal orders"
+old = "Step @< Last, call(Swap, Last, Step)"
+new = "call(Swap, Last, Step)"
+
+[[mistake]]
+exercise = "09"
+why = "only finds lists that Fast accepts by mistake"
+old = "disagree(Fast, Slow, List) :- \\+ call(Fast, List), call(Slow, List).\n"
+new = ""
+
+[[mistake]]
+exercise = "09"
+why = "tries the long lists first"
+old = "shortest(Max, List, ( all_from(List, Items), disagree(Fast, Slow, List) ))."
+new = "between(0, Max, K), N is Max - K, length(List, N), all_from(List, Items), disagree(Fast, Slow, List)."
+
+[[mistake]]
+exercise = "10"
+why = "lets Eve send anything"
+old = "happens(recv(Message), Heard, Heard, Max) :- buildable(Heard, Max, Message)."
+new = "happens(recv(_), Heard, Heard, _)."
+
+[[mistake]]
+exercise = "10"
+why = "doesn't hear what Alice sends"
+old = "happens(send(Message), Heard, [Message|Heard], _)."
+new = "happens(send(_), Heard, Heard, _)."
+
+[[mistake]]
+exercise = "10"
+why = "forgets to count the pair itself"
+old = "N0 >= 3, N1 is N0 - 1,"
+new = "N0 >= 2, N1 is N0,"

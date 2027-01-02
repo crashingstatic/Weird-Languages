@@ -1,0 +1,226 @@
+# Mistakes that the tests of aspect 07 must reject. See gates.py.
+
+[[mistake]]
+exercise = "01"
+why = "Puts the whole vector into the sum."
+old = '''`(+ ~@args)'''
+new = '''`(+ ~args)'''
+
+[[mistake]]
+exercise = "01"
+why = "Doesn't fill in the symbol, so the code has a name of its own."
+old = '''[~sym ~value]'''
+new = '''[sym# ~value]'''
+
+[[mistake]]
+exercise = "01"
+why = "Computes the sum instead of writing it down."
+old = '''`(+ ~@args)'''
+new = '''(apply + args)'''
+
+[[mistake]]
+exercise = "02"
+why = "A function that gets both answers evaluated."
+old = '''(defmacro unless [condition then else]
+  `(if ~condition ~else ~then))'''
+new = '''(defn unless [condition then else]
+  (if condition else then))'''
+
+[[mistake]]
+exercise = "02"
+why = "The answers aren't swapped."
+old = '''~else ~then'''
+new = '''~then ~else'''
+
+[[mistake]]
+exercise = "03"
+why = "Writes the expression down twice, so it runs twice."
+old = '''`(let [~sym ~expr]
+     (when (pos? ~sym)
+       ~@body))'''
+new = '''`(when (pos? ~expr)
+     (let [~sym ~expr]
+       ~@body))'''
+
+[[mistake]]
+exercise = "03"
+why = "The body runs before anybody looks at the value."
+old = '''`(let [~sym ~expr]
+     (when (pos? ~sym)
+       ~@body))'''
+new = '''`(let [~sym ~expr
+         answer# (do ~@body)]
+     (when (pos? ~sym) answer#))'''
+
+[[mistake]]
+exercise = "04"
+why = "The macro decides by itself."
+old = '''`(when-not-fn ~condition (fn [] ~@body))'''
+new = '''`(when (not ~condition) ~@body)'''
+
+[[mistake]]
+exercise = "04"
+why = "Hands over the value of the body, so the body has already run."
+old = '''`(when-not-fn ~condition (fn [] ~@body))'''
+new = '''`(let [answer# (do ~@body)]
+     (when-not-fn ~condition (fn [] answer#)))'''
+
+[[mistake]]
+exercise = "04"
+why = "The macro decides first, and then asks the function as well."
+old = '''`(when-not-fn ~condition (fn [] ~@body))'''
+new = '''`(if ~condition nil (when-not-fn false (fn [] ~@body)))'''
+
+[[mistake]]
+exercise = "05"
+why = "From right to left: 10 - 3 - 2 is 9."
+old = '''(last (filter'''
+new = '''(first (filter'''
+
+[[mistake]]
+exercise = "05"
+why = "No precedence, only from left to right."
+old = ''''[#{= < > <= >=} #{+ -} #{* /}]'''
+new = ''''[#{= < > <= >= + - * /}]'''
+
+[[mistake]]
+exercise = "05"
+why = "Gives + and - levels of their own, so 10 - 2 + 3 is 5."
+old = '''#{+ -}'''
+new = '''#{-} #{+}'''
+
+[[mistake]]
+exercise = "06"
+why = "Uses plain names, which hide the caller's variables."
+old = '''`(let [start#  (System/nanoTime)
+         result# (do ~@body)
+         end#    (System/nanoTime)]
+     {:result result# :elapsed-ms (/ (- end# start#) 1e6)})'''
+new = '''`(let [~'start  (System/nanoTime)
+         ~'result (do ~@body)
+         ~'end    (System/nanoTime)]
+     {:result ~'result :elapsed-ms (/ (- ~'end ~'start) 1e6)})'''
+
+[[mistake]]
+exercise = "06"
+why = "Runs the body after the clock has stopped."
+old = '''         result# (do ~@body)
+         end#    (System/nanoTime)]'''
+new = '''         end#    (System/nanoTime)
+         result# (do ~@body)]'''
+
+[[mistake]]
+exercise = "06"
+why = "Gives nanoseconds."
+old = '''(/ (- end# start#) 1e6)'''
+new = '''(/ (- end# start#) 1.0)'''
+
+[[mistake]]
+exercise = "07"
+why = "Writes the rest of the steps down twice: once for true, and once for false."
+old = '''(defmacro my-cond-> [value & clauses]
+  (let [v     (gensym "value")
+        steps (for [[test form] (partition 2 clauses)]
+                `(if ~test (-> ~v ~form) ~v))]
+    `(let [~v ~value
+           ~@(interleave (repeat v) steps)]
+       ~v)))'''
+new = '''(defmacro my-cond-> [value & [test form & more]]
+  (if form
+    `(let [v# ~value]
+       (if ~test
+         (my-cond-> (-> v# ~form) ~@more)
+         (my-cond-> v# ~@more)))
+    value))'''
+
+[[mistake]]
+exercise = "07"
+why = "Stops at the first test that's false."
+old = '''(defmacro my-cond-> [value & clauses]
+  (let [v     (gensym "value")
+        steps (for [[test form] (partition 2 clauses)]
+                `(if ~test (-> ~v ~form) ~v))]
+    `(let [~v ~value
+           ~@(interleave (repeat v) steps)]
+       ~v)))'''
+new = '''(defmacro my-cond-> [value & [test form & more]]
+  (if form
+    `(let [v# ~value]
+       (if ~test (my-cond-> (-> v# ~form) ~@more) v#))
+    value))'''
+
+[[mistake]]
+exercise = "07"
+why = "Writes the value's code down again in every step."
+old = '''    `(let [~v ~value
+           ~@(interleave (repeat v) steps)]
+       ~v)))'''
+new = '''    (reduce (fn [code [test form]] `(if ~test (-> ~code ~form) ~code))
+            value (partition 2 clauses))))'''
+
+[[mistake]]
+exercise = "08"
+why = "One global atom for all threads, with try and finally."
+old = '''(def ^:dynamic *log-context* {})
+
+(defn get-context []
+  *log-context*)'''
+new = '''(def log-context (atom {}))
+
+(defn get-context []
+  @log-context)'''
+also = [['''`(binding [*log-context* (merge *log-context* ~context)]
+     ~@body)''', '''`(let [old# @log-context]
+     (swap! log-context merge ~context)
+     (try ~@body
+          (finally (reset! log-context old#))))''']]
+
+[[mistake]]
+exercise = "08"
+why = "Replaces the context instead of adding to it."
+old = '''(merge *log-context* ~context)'''
+new = '''~context'''
+
+[[mistake]]
+exercise = "09"
+why = "Accepts every table."
+old = '''(remove #(contains? table %) (mapcat vals (vals table)))'''
+new = '''[]'''
+
+[[mistake]]
+exercise = "09"
+why = "Checks the table when the machine runs, and not before."
+old = '''  (when-let [[state] (seq (missing-states table))]
+    (throw (ex-info (str name " leads to " state ", which has no row in the table.")
+                    {:machine name :state state})))
+  `(defn ~name [state# events#]
+     (run-machine ~table state# events#)))'''
+new = '''  `(defn ~name [state# events#]
+     (when-let [[state#] (seq (#'missing-states ~table))]
+       (throw (ex-info (str "No row for " state#) {})))
+     (run-machine ~table state# events#)))'''
+
+[[mistake]]
+exercise = "09"
+why = "An unknown event leads to nil."
+old = '''(get-in table [state event] state)'''
+new = '''(get-in table [state event])'''
+
+[[mistake]]
+exercise = "10"
+why = "Arguments for which both are right."
+old = ''''(1 [(partial + 1)])'''
+new = ''''(1 [dec (* 5)])'''
+also = [['''(reduce (fn [v f] (f v)) val transforms)''', '''(reduce (fn [v f] (if (fn? f) (f v) (* v f))) val transforms)''']]
+
+[[mistake]]
+exercise = "10"
+why = "Arguments for which both are wrong."
+old = ''''(1 [(partial + 1)])'''
+new = ''''(1 [5])'''
+
+[[mistake]]
+exercise = "10"
+why = "Applies the functions from right to left."
+old = '''(reduce (fn [v f] (f v)) val transforms)'''
+new = '''((apply comp transforms) val)'''

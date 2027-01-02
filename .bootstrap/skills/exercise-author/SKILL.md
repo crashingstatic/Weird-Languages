@@ -1,6 +1,6 @@
 ---
 name: exercise-author
-description: Use this skill whenever creating, editing, or reviewing a single course exercise in the Paradigms Course project. This skill encodes the mandatory write→starter→solution→test→verify loop that ensures every exercise actually works: tests must pass against the reference solution AND fail against the unmodified starter before the exercise is considered done. Use this skill any time you are about to author or modify a PROBLEM.md, starter file, test file, or solution file. Use it even when the user only says "make exercise N" or "fix the test for ex 7" — exercise authoring is exactly when this discipline matters most.
+description: Use this skill whenever creating, editing, or reviewing a single course exercise in the Paradigms Course project. This skill encodes the mandatory write→starter→solution→test→verify loop that ensures every exercise actually works: tests must pass against the reference solution, fail against the unmodified starter, AND fail against a plausible wrong answer before the exercise is considered done. Use this skill any time you are about to author or modify a PROBLEM.md, starter file, test file, or solution file. Use it even when the user only says "make exercise N" or "fix the test for ex 7" — exercise authoring is exactly when this discipline matters most.
 ---
 
 # Exercise Author
@@ -19,7 +19,9 @@ Before authoring, read in this order:
 2. `.bootstrap/clojure/ASPECTS.md` — the brief for the aspect you're working on
 3. The `paradigm-course-spec` skill — directory layout, file conventions,
    T1/T2/T3 tiers
-4. The `clojure-testing` skill — Clojure-specific test idioms (only when
+4. `.bootstrap/COURSE_MAP.md` — what students already know from the earlier
+   modules, and how to refer to them
+5. The `clojure-testing` skill — Clojure-specific test idioms (only when
    working on Clojure)
 
 If any of those are missing from the repo, stop and tell the human — the
@@ -37,8 +39,13 @@ Follow the format in section 4 of `.bootstrap/COURSE_AUTHORING_SPEC.md`.
 Required sections, in order: title, "What you're learning", "The problem",
 "The interface", "Constraints" (if any), "Hints" (optional), "Run the tests".
 
+**It's a puzzle, not an explanation.** Show notation, but don't give the idea away. See "Puzzles,
+not exposition" in section 3 of the spec.
+
 Be concrete about inputs and outputs. The student should be able to
-understand what they're supposed to build without reading any other file.
+understand what they're supposed to build without reading any other file. They
+have done the earlier modules, so don't explain those again. If one matters
+here, show the few lines that count: its files aren't in this container.
 Match the tone: direct, technical, no filler.
 
 The "The interface" section names the exact functions and signatures the
@@ -51,7 +58,7 @@ them.
 Create the starter file with the correct namespace declaration matching the
 exercise's path. Apply the appropriate scaffolding tier for this exercise's
 position in the course (see the spec table). T1 exercises use `___` blanks
-with adjacent comments. T2 exercises have signature + docstring with a
+with comments that say what the program must do, not what goes in. T2 exercises have signature + docstring with a
 sentinel-throwing body. T3 exercises have just the namespace and a function
 listing comment.
 
@@ -90,20 +97,22 @@ Write a behavioral test that exercises the public API of the exercise. Use
   effects.
 - NEVER parse the source file, NEVER use `slurp`/`read-string` on the
   starter, NEVER assert on the presence of specific syntax.
-- Have timeouts for any test that calls a function that could plausibly
-  loop forever. The `clojure-testing` skill has the idioms.
+- Have a timeout, so a student's infinite loop fails one test instead of hanging
+  the run. The `clojure-testing` skill has the fixture every test file uses.
 - Include enough cases to catch trivial cheats (e.g., a `square` function
   that hard-codes `4` for input `2` should fail at least one test case).
 
 ### Step 5: Run the test against the SOLUTION. Confirm PASS.
 
-Use the file-swap mechanic from the spec:
+Use the file-swap mechanic from the spec. Run it from `languages/clojure/`,
+where `deps.edn` is:
 
 ```bash
-cd <exercise-dir>
-cp starter.clj /tmp/starter.bak.clj
-cp .solutions/solution.clj starter.clj
-clojure -M:test --focus '<test-namespace>'
+STARTER=src/clojure_course/<aspect>/ex_NN_<slug>.clj
+SOLUTION=NN-<aspect>/exercises/NN-<slug>/.solutions/solution.clj  # aspects 05–08: ex_NN_<slug>.clj
+cp "$STARTER" /tmp/starter.bak.clj
+cp "$SOLUTION" "$STARTER"
+clojure -M:test -n '<test-namespace>'
 ```
 
 The test must pass cleanly. Capture the actual output:
@@ -118,8 +127,8 @@ Save this output to your working notes for this exercise.
 ### Step 6: Run the test against the unmodified STARTER. Confirm FAIL.
 
 ```bash
-cp /tmp/starter.bak.clj starter.clj
-clojure -M:test --focus '<test-namespace>'
+cp /tmp/starter.bak.clj "$STARTER"
+clojure -M:test -n '<test-namespace>'
 ```
 
 The test MUST fail. If the test passes against the starter, the test is
@@ -134,10 +143,25 @@ Ran 1 test containing 4 assertions.
 
 Save this output too.
 
-### Step 7: If either gate fails, fix and repeat from step 5
+### Step 7: Run the test against a WRONG ANSWER. Confirm FAIL.
+
+A starter that throws fails almost any test, so step 6 says little about whether
+the test can tell right from wrong. This step does.
+
+Put a mistake into a copy of the solution: the one the exercise warns about, or
+the one you'd expect most students to make. Run the test. It MUST fail. Repeat for
+each separate mistake that PROBLEM.md mentions, then restore the starter.
+
+Good mistakes compile and look reasonable: an off-by-one, a missing edge case,
+arguments in the wrong order, or results in reverse order. Leaving a function
+empty is step 6 again and doesn't count.
+
+If the test accepts a mistake, add the case that tells them apart.
+
+### Step 8: If any gate fails, fix and repeat from step 5
 
 Common fixes:
-- **Test passes against starter:** test is too weak. Add more cases or
+- **Test passes against starter, or accepts a mistake:** test is too weak. Add more cases or
   tighter assertions. Check that the test is actually loading the starter
   namespace (not a stale solution).
 - **Test fails against solution:** either the test is wrong or the solution
@@ -146,17 +170,18 @@ Common fixes:
 - **Both fail:** the solution and the test were written from different
   mental models. Re-read PROBLEM.md and align them.
 
-If you fix and re-run twice and still can't get both gates green, STOP and
+If you fix and re-run twice and still can't get all the gates right, STOP and
 ask the human. Don't keep iterating blindly.
 
-### Step 8: Mark the exercise done
+### Step 9: Mark the exercise done
 
-Only after both gates pass, the exercise is done. Note in your working log:
+Only after all three gates hold, the exercise is done. Note in your working log:
 
 ```
 EX NN-slug: DONE
   Solution gate: PASS (0 failures, 0 errors)
   Starter gate:  FAIL (1 failure, 1 error - "not implemented")
+  Mistake gate:  FAIL (off-by-one at the last element; empty list)
 ```
 
 Move to the next exercise.
@@ -209,9 +234,10 @@ Aspect NN: <title> — DONE
 - 10/10 exercises authored
 - 10/10 solution gates: PASS
 - 10/10 starter gates:  FAIL (as expected)
+- 10/10 mistake gates:  FAIL (as expected), with the mistakes tried
 
 Test command for the human to re-verify:
-  clj -M:test --focus 'clojure-course.<aspect>.*'
+  clojure -M:test -r 'clojure-course\.<aspect>\..*'
 ```
 
 The human will run the verification checklist independently to confirm.

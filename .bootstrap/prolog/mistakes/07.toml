@@ -1,0 +1,140 @@
+# Wrong answers that the tests for aspect 07 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "passes the arguments as one list"
+old = "Goal =.. [Name|Args], call(Goal)"
+new = "Goal =.. [Name, Args], call(Goal)"
+
+[[mistake]]
+exercise = "01"
+why = "turns the two parts around"
+old = "call(Goal, X, Y)"
+new = "call(Goal, Y, X)"
+
+[[mistake]]
+exercise = "02"
+why = "only looks at the first goal"
+old = "solve(Module, A), solve(Module, B)."
+new = "solve(Module, A), B = B."
+
+[[mistake]]
+exercise = "02"
+why = "finds the rule but doesn't check its body"
+old = "rule(Module, Goal, Body), solve(Module, Body)."
+new = "rule(Module, Goal, _)."
+
+[[mistake]]
+exercise = "03"
+why = "doesn't look inside the parts"
+old = "replaced(Old, New, B, A), all_replaced(Old, New, Bs, As)."
+new = "( B = Old, A = New ; dif(B, Old), A = B ), all_replaced(Old, New, Bs, As)."
+
+[[mistake]]
+exercise = "03"
+why = "also leaves the old one in place"
+old = "dif(Before, Old),\n"
+new = ""
+
+[[mistake]]
+exercise = "04"
+why = "lets the first goal use up the depth of the second"
+old = "solve_within(Depth, Module, A), solve_within(Depth, Module, B)."
+new = "Less is Depth - 1, solve_within(Depth, Module, A), solve_within(Less, Module, B)."
+
+[[mistake]]
+exercise = "04"
+why = "counts from the wrong number"
+old = "Depth > 0, Next is Depth - 1,"
+new = "Depth > 1, Next is Depth - 1,"
+
+[[mistake]]
+exercise = "05"
+why = "keeps only the first reason"
+old = "[Proof|Proofs]) :- why(Module, A, Proof), reasons(Module, B, Proofs)."
+new = "[Proof]) :- why(Module, A, Proof), reasons(Module, B, _)."
+
+[[mistake]]
+exercise = "05"
+why = "forgets to say why when a rule has only one condition"
+old = "reasons(Module, Goal, [Proof]) :- why(Module, Goal, Proof)."
+new = "reasons(Module, Goal, []) :- why(Module, Goal, _)."
+
+[[mistake]]
+exercise = "06"
+why = "only looks at the top of the proof"
+old = "step_in(because(_, Proofs), Step) :- member(Proof, Proofs), step_in(Proof, Step).\n"
+new = ""
+
+[[mistake]]
+exercise = "06"
+why = "stops after one goal"
+old = "member(Goal, Goals), why(Module, Goal, Proof)"
+new = "once(member(Goal, Goals)), why(Module, Goal, Proof)"
+
+[[mistake]]
+exercise = "07"
+why = "forgets to look inside call"
+old = "safe_call(Allowed, call(A)) :- !, safe_call(Allowed, A)."
+new = "safe_call(_, call(A)) :- !, call(A)."
+
+[[mistake]]
+exercise = "07"
+why = "just fails when something isn't allowed"
+old = "(   member(Name/N, Allowed) -> call(Goal)\n    ;   throw(not_allowed(Name/N)) )."
+new = "member(Name/N, Allowed), call(Goal)."
+
+[[mistake]]
+exercise = "07"
+why = "allows the name with any number of parts"
+old = "member(Name/N, Allowed) ->"
+new = "member(Name/_, [nb_setval/3|Allowed]) ->"
+
+[[mistake]]
+exercise = "08"
+why = "goes on where the answer is right"
+old = "\\+ call(Judge, G) ->"
+new = "call(Judge, G) ->"
+
+[[mistake]]
+exercise = "08"
+why = "blames the first wrong condition without looking below it"
+old = "blame(Proof, Judge, Step)\n    ;"
+new = "findall(G2, ( Proof = because(_, Ps), member(because(G2, _), Ps) ), Gs), Step = G-Gs\n    ;"
+
+[[mistake]]
+exercise = "09"
+why = "gives the wrong part of a pair"
+old = "get(B, second(P), Want"
+new = "get(B, first(P), Want"
+
+[[mistake]]
+exercise = "09"
+why = "forgets to make the argument from what's left"
+old = "make(A, Scope, N0, N1, X), get(B, call(F, X), Want, Scope, N1, N, Program)."
+new = "make(A, Scope, N0, _, X), get(B, call(F, X), Want, Scope, N0, N, Program)."
+
+[[mistake]]
+exercise = "09"
+why = "uses the same name for every variable"
+old = "N is N0 + 1, atom_concat(x, N, Name)."
+new = "N is N0 * 0 + 1, atom_concat(x, N, Name)."
+
+[[mistake]]
+exercise = "10"
+why = "commits to the first rule"
+old = "step(Module, Goal, New),\n"
+new = "once(step(Module, Goal, New)),\n"
+
+[[mistake]]
+exercise = "10"
+why = "forgets the goals that have to wait"
+old = ";   Waiting = Goals )."
+new = ";   Waiting = [], is_list(Goals) )."
+
+[[mistake]]
+exercise = "10"
+why = "never lets a goal wait"
+old = "\\+ has_to_wait(Module, Goal) ->"
+new = "Module = Module ->"

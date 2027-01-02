@@ -1,0 +1,1 @@
+../../../src/A08/Ex10ParallelSearch.hs

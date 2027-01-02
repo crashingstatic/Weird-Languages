@@ -43,8 +43,9 @@ For each exercise 01 through 10:
 
 1. Re-read the corresponding entry in `.bootstrap/clojure/ASPECTS.md`. It tells you the
    tier, the slug, and what concept the exercise targets.
-2. Run the **`exercise-author` workflow** in full. Do not skip steps. The two gates
-   (test passes against solution, test fails against starter) are mandatory.
+2. Run the **`exercise-author` workflow** in full. Do not skip steps. The three gates
+   (test passes against solution, fails against starter, fails against a plausible
+   mistake) are mandatory.
 3. After each exercise is complete and gated, briefly tell me which exercise you just
    finished and what the test output looked like. One line is fine. This is so I can
    tell if you're stuck.
@@ -90,6 +91,8 @@ Then run every exercise's test against its own starter and produce the same summ
 every result should be FAIL. If any exercise's starter test passes, that exercise has
 a trivial test. Fix it.
 
+Finally, list the mistakes you tried for each exercise and confirm its test rejected them.
+
 ### Task 5 — Stop and report for verification
 
 When complete:
@@ -98,7 +101,7 @@ When complete:
 2. Show me the aspect README.
 3. Show me the PROBLEM.md and solution.clj of exercise 01 and exercise 10 (the easiest
    and the hardest), so I can spot-check the difficulty curve.
-4. Show me the two summary tables from Task 4.
+4. Show me the two summary tables from Task 4, and the list of mistakes tried.
 5. Tell me which Clojure features you used in this aspect that were not introduced in
    prior aspects (excluding the features this aspect itself introduces).
 6. Wait for my verification before starting the next aspect.
@@ -106,7 +109,7 @@ When complete:
 ## Rules
 
 - **Author exercises in order.** Do not jump around. Each exercise builds on the prior.
-- **The two verification gates are non-negotiable.** Skipping them is the single
+- **The three verification gates are non-negotiable.** Skipping them is the single
   fastest way to break this project.
 - **Stuck on an exercise?** If an exercise as planned in `ASPECTS.md` turns out to be a
   bad fit (too thin, too overlapping with another, too forward-referencing), do NOT

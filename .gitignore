@@ -1,1 +1,7 @@
-.claude/
+.claude/*
+!.claude/settings.json
+.cpcache/
+.clj-kondo
+.lsp
+# Python
+__pycache__/

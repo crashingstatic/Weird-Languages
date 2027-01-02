@@ -1,0 +1,235 @@
+# Mistakes that the tests of aspect 08 must reject. See gates.py.
+
+[[mistake]]
+exercise = "01"
+why = "Looks for digits anywhere in the token."
+old = '''(re-matches #"-?\d+" token)'''
+new = '''(re-find #"-?\d+" token)'''
+
+[[mistake]]
+exercise = "01"
+why = "Takes a minus sign by itself for a number."
+old = '''#"-?\d+"'''
+new = '''#"-?\d*"'''
+
+[[mistake]]
+exercise = "01"
+why = "Forgets negative numbers."
+old = '''#"-?\d+"'''
+new = '''#"\d+"'''
+
+[[mistake]]
+exercise = "02"
+why = "Forgets nil."
+old = ''' (nil? exp)'''
+new = ''''''
+
+[[mistake]]
+exercise = "02"
+why = "Takes everything that isn't a list, so symbols too."
+old = '''(or (number? exp) (string? exp) (boolean? exp) (nil? exp))'''
+new = '''(not (seq? exp))'''
+
+[[mistake]]
+exercise = "03"
+why = "Asks for the value, and not whether the name is there."
+old = '''(contains? @(first env) var-name)'''
+new = '''(get @(first env) var-name)'''
+
+[[mistake]]
+exercise = "03"
+why = "Merges the frames the wrong way round, so the outermost one counts."
+old = '''    (contains? @(first env) var-name)
+    (get @(first env) var-name)'''
+new = '''    (contains? (apply merge (map deref env)) var-name)
+    (get (apply merge (map deref env)) var-name)'''
+
+[[mistake]]
+exercise = "04"
+why = "Copies the outer names into one new frame."
+old = '''(cons (atom (zipmap names values)) env)'''
+new = '''(list (atom (merge (if (seq env) @(first env) {})
+                     (zipmap names values))))'''
+
+[[mistake]]
+exercise = "04"
+why = "Puts the new names into the old environment's own frame."
+old = '''(cons (atom (zipmap names values)) env)'''
+new = '''(if (seq env)
+    (do (swap! (first env) merge (zipmap names values)) env)
+    (list (atom (zipmap names values))))'''
+
+[[mistake]]
+exercise = "04"
+why = "define-var! changes the name where it already exists, even if that's outside."
+old = '''(swap! (first env) assoc var-name value)'''
+new = '''(swap! (or (first (filter #(contains? @% var-name) env)) (first env)) assoc var-name value)'''
+
+[[mistake]]
+exercise = "04"
+why = "define-var! gives back the whole frame."
+old = '''(swap! (first env) assoc var-name value)
+  value)'''
+new = '''(swap! (first env) assoc var-name value))'''
+
+[[mistake]]
+exercise = "05"
+why = "Evaluates both branches, and then chooses."
+old = '''  (if (tiny-eval test env)
+    (tiny-eval then env)
+    (tiny-eval else env))'''
+new = '''  (let [[test then else] (mapv #(tiny-eval % env) [test then else])]
+    (if test then else))'''
+
+[[mistake]]
+exercise = "05"
+why = "Gives the chosen branch back as code."
+old = '''    (tiny-eval then env)
+    (tiny-eval else env))'''
+new = '''    then
+    else)'''
+
+[[mistake]]
+exercise = "05"
+why = "Evaluates what's quoted."
+old = '''  datum)'''
+new = '''  (tiny-eval datum _env))'''
+
+[[mistake]]
+exercise = "06"
+why = "Puts `and` into the table, so its arguments are evaluated first."
+old = '''"not" not})'''
+new = '''"not" not, "and" (fn [& xs] (if (every? identity xs) (if (seq xs) (last xs) true) (first (remove identity xs))))})'''
+also = [['''        (= tag 'and) (eval-and (rest exp) env)
+''', '''''']]
+
+[[mistake]]
+exercise = "06"
+why = "Gives true or false, and not the value."
+old = '''(= tag 'and) (eval-and (rest exp) env)'''
+new = '''(= tag 'and) (every? #(tiny-eval % env) (rest exp))'''
+
+[[mistake]]
+exercise = "06"
+why = "Passes the arguments to the function as one list."
+old = '''(apply (:fn proc) args)'''
+new = '''((:fn proc) args)'''
+
+[[mistake]]
+exercise = "07"
+why = "Puts the parameters into the procedure's own environment, without a new frame."
+old = '''(eval-sequence body (extend-env env params args))'''
+new = '''(do (doseq [[p a] (map vector params args)] (define-var! env p a))
+                    (eval-sequence body env))'''
+
+[[mistake]]
+exercise = "07"
+why = "Takes the procedure's environment for a new one with only the parameters."
+old = '''(eval-sequence body (extend-env env params args))'''
+new = '''(eval-sequence body (extend-env () params args))'''
+
+[[mistake]]
+exercise = "07"
+why = "Runs only the first expression of the body."
+old = '''(eval-sequence body (extend-env env params args))'''
+new = '''(tiny-eval (first body) (extend-env env params args))'''
+
+[[mistake]]
+exercise = "07"
+why = "Calls whatever isn't primitive as if it were compound."
+old = '''    (throw (ex-info (str "Not a procedure: " (pr-str proc)) {:proc proc}))))'''
+new = '''    nil))'''
+
+[[mistake]]
+exercise = "08"
+why = "Makes one lambda inside the other, so a let sees its own earlier names."
+old = '''  `((~'lambda ~(map first bindings) ~@body) ~@(map second bindings)))'''
+new = '''  (if (< (count bindings) 2)
+    `((~'lambda ~(map first bindings) ~@body) ~@(map second bindings))
+    `((~'lambda (~(ffirst bindings)) (~'let ~(rest bindings) ~@body)) ~(second (first bindings)))))'''
+
+[[mistake]]
+exercise = "08"
+why = "Turns let* into one let."
+old = '''(let [[b & more] bindings]
+      `(~'let (~b) (~'let* ~more ~@body)))'''
+new = '''`(~'let ~bindings ~@body)'''
+
+[[mistake]]
+exercise = "08"
+why = "Keeps only one expression of the body."
+old = '''(defn desugar-let* [[_ bindings & body]]'''
+new = '''(defn desugar-let* [[_ bindings & [body-1 :as body]]]'''
+also = [['''(~'let* ~more ~@body)''', '''(~'let* ~more ~body-1)''']]
+
+[[mistake]]
+exercise = "09"
+why = "Repairs only lambda, and not (define (f x) ...)."
+old = '''{:type :compound :params params :body body-exps :env env}'''
+new = '''{:type :compound :params params :body body-exps}'''
+also = [['''(defn- tiny-apply [proc args]''', '''(defn- tiny-apply [proc args env]'''],
+        ['''(extend-env (:env proc) (:params proc) args)''', '''(extend-env (or (:env proc) env) (:params proc) args)'''],
+        ['''(tiny-apply proc args))))''', '''(tiny-apply proc args env))))''']]
+
+[[mistake]]
+exercise = "09"
+why = "Repairs only (define (f x) ...), and not lambda."
+old = '''                         :body (vec (drop 2 exp))
+                         :env env}'''
+new = '''                         :body (vec (drop 2 exp))}'''
+also = [['''(defn- tiny-apply [proc args]''', '''(defn- tiny-apply [proc args env]'''],
+        ['''(extend-env (:env proc) (:params proc) args)''', '''(extend-env (or (:env proc) env) (:params proc) args)'''],
+        ['''(tiny-apply proc args))))''', '''(tiny-apply proc args env))))''']]
+
+[[mistake]]
+exercise = "09"
+why = "Puts the names of the procedure's environment after the caller's, so a name of the caller wins."
+old = '''(defn- tiny-apply [proc args]'''
+new = '''(defn- tiny-apply [proc args env]'''
+also = [['''(extend-env (:env proc) (:params proc) args)''', '''(extend-env (concat env (:env proc)) (:params proc) args)'''],
+        ['''(tiny-apply proc args))))''', '''(tiny-apply proc args env))))''']]
+
+[[mistake]]
+exercise = "09"
+why = "Keeps a copy of the values, so a procedure doesn't see what changes later."
+old = '''{:type :compound :params params :body body-exps :env env}'''
+new = '''{:type :compound :params params :body body-exps :env (doall (map #(atom @%) env))}'''
+
+[[mistake]]
+exercise = "10"
+why = "Reads every line on its own, and forgets the unfinished rest."
+old = '''(concat waiting (tokenize (first lines)))'''
+new = '''(tokenize (first lines))'''
+
+[[mistake]]
+exercise = "10"
+why = "Takes an error in the program for half an expression."
+old = '''(recur (rest lines) left (conj shown (mapv #(tiny-eval % env) exps)))'''
+new = '''(recur (rest lines) left (conj shown (try (mapv #(tiny-eval % env) exps)
+                                                    (catch clojure.lang.ExceptionInfo _ []))))'''
+
+[[mistake]]
+exercise = "10"
+why = "Shows only the last value of a line."
+old = '''(conj shown (mapv #(tiny-eval % env) exps))'''
+new = '''(conj shown (vec (take-last 1 (mapv #(tiny-eval % env) exps))))'''
+
+[[mistake]]
+exercise = "10"
+why = "Makes a new environment for each line."
+old = '''#(tiny-eval % env) exps)'''
+new = '''(let [env (make-global-env)] #(tiny-eval % env)) exps)'''
+
+[[mistake]]
+exercise = "10"
+why = "Evaluates a line again if its last expression wasn't complete."
+old = '''(recur (rest lines) left (conj'''
+new = '''(recur (rest lines)
+                 (if (seq left) (concat waiting (tokenize (first lines))) [])
+                 (conj'''
+
+[[mistake]]
+exercise = "10"
+why = "Stops at a value that's false."
+old = '''(recur more (conj exps exp))'''
+new = '''(if exp (recur more (conj exps exp)) [exps more])'''

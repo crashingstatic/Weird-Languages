@@ -1,0 +1,343 @@
+# Wrong answers that the tests for aspect 04 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "09"
+why = "takes the innermost call, also if it's in Erlang's library"
+old = '''from_erlang(Module) ->
+    case code:which(Module) of
+        preloaded -> true;
+        File when is_list(File) -> lists:prefix(code:lib_dir(), File);
+        _ -> false
+    end.'''
+new = '''from_erlang(_Module) -> false.'''
+
+[[mistake]]
+exercise = "09"
+why = "compares the function, and not the line"
+old = '''{Module, Function, proplists:get_value(line, Where)}'''
+new = '''begin _ = Where, {Module, Function} end'''
+
+[[mistake]]
+exercise = "09"
+why = "compares all of our own calls, so the way to the bug counts"
+old = '''[{Module, Function, _, Where} | _] -> {Module, Function, proplists:get_value(line, Where)};'''
+new = '''[_ | _] = Calls -> [{Module, Function, proplists:get_value(line, Where)} || {Module, Function, _, Where} <- Calls];'''
+
+[[mistake]]
+exercise = "09"
+why = "keeps the arguments"
+old = '''kind(element(1, Reason))'''
+new = '''Reason'''
+
+[[mistake]]
+exercise = "09"
+why = "returns the shortest list first"
+old = '''length(A) >= length(B)'''
+new = '''length(A) =< length(B)'''
+
+[[mistake]]
+exercise = "10"
+why = "cleans up only when time is up"
+old = '''    sweep([self()]),
+    Outcome.'''
+new = '''    Outcome =:= too_long andalso sweep([self()]),
+    Outcome.'''
+
+[[mistake]]
+exercise = "10"
+why = "only finds a process if its parent is still there"
+old = '''lists:member(Leader, Leaders)],'''
+new = '''lists:member(Leader, Leaders), {parent, Parent} <- [process_info(Pid, parent)], is_process_alive(Parent)],'''
+
+[[mistake]]
+exercise = "10"
+why = "kills everyone who's new since it began"
+old = '''lists:member(Leader, Leaders)],'''
+new = '''lists:member(Leader, Leaders) orelse Pid > self()],'''
+
+[[mistake]]
+exercise = "10"
+why = "doesn't count long binaries"
+old = '''include_shared_binaries => true'''
+new = '''include_shared_binaries => false'''
+
+[[mistake]]
+exercise = "10"
+why = "takes bytes for words"
+old = '''Bytes div erlang:system_info(wordsize)'''
+new = '''Bytes'''
+
+[[mistake]]
+exercise = "10"
+why = "doesn't pass on what its group prints"
+old = '''            Leader ! Request,'''
+new = '''            _ = Request,'''
+
+[[mistake]]
+exercise = "10"
+why = "doesn't notice that the caller is gone"
+old = '''    CallerRef = monitor(process, Caller),'''
+new = '''    CallerRef = Caller,'''
+
+[[mistake]]
+exercise = "01"
+why = "takes `kill`, which was sent, for the reason"
+old = '''in_words(killed) -> killed;'''
+new = '''in_words(kill) -> killed;'''
+
+[[mistake]]
+exercise = "01"
+why = "takes every other reason for a crash, and shows all of it"
+old = '''in_words({What, _Stack}) -> {crashed, What}.'''
+new = '''in_words(What) -> {crashed, What}.'''
+
+[[mistake]]
+exercise = "01"
+why = "doesn't know noproc"
+old = '''in_words(noproc) -> already_gone;'''
+new = '''in_words(gone) -> already_gone;'''
+
+[[mistake]]
+exercise = "01"
+why = "goes on watching"
+old = '''never_mind(Ref) -> demonitor(Ref, [flush]).'''
+new = '''never_mind(_Ref) -> ok.'''
+
+[[mistake]]
+exercise = "02"
+why = "links them two by two"
+old = '''pairs([Second | Rest])'''
+new = '''pairs(Rest)'''
+
+[[mistake]]
+exercise = "02"
+why = "links everyone with everyone"
+old = '''[{First, Second} | pairs([Second | Rest])]'''
+new = '''[{First, Other} || Other <- [Second | Rest]] ++ pairs([Second | Rest])'''
+
+[[mistake]]
+exercise = "02"
+why = "ends normally, in a more official way"
+old = '''exit(cake_is_done)'''
+new = '''exit(normal)'''
+
+[[mistake]]
+exercise = "02"
+why = "only returns"
+old = '''exit(cake_is_done)'''
+new = '''cake_is_done'''
+
+[[mistake]]
+exercise = "03"
+why = "uses the value itself as the reason"
+old = '''exit({result, Fun()})'''
+new = '''exit(Fun())'''
+also = [['''meaning({result, Value}) -> {ok, Value};
+meaning({Why, Stack}) when is_list(Stack) -> {crashed, Why};
+meaning(Why) -> {crashed, Why}.''', '''meaning({Why, Stack}) when is_list(Stack) -> {crashed, Why};
+meaning(Value) -> {ok, Value}.''']]
+
+[[mistake]]
+exercise = "03"
+why = "only runs the function, so the value is lost"
+old = '''exit({result, Fun()})'''
+new = '''{result, Fun()}'''
+
+[[mistake]]
+exercise = "03"
+why = "sends the value, and lets the process end as it likes"
+old = '''exit({result, Fun()}) end),
+    receive {'DOWN', Ref, process, Pid, Reason} -> meaning(Reason) end.'''
+new = '''Me ! {result, Fun()} end),
+    receive
+        {'DOWN', Ref, process, Pid, Reason} when Reason =/= normal -> meaning(Reason);
+        {result, Value} -> receive {'DOWN', Ref, _, _, _} -> {ok, Value} end
+    end.'''
+also = [['''run(Fun) ->''', '''run(Fun) ->
+    Me = self(),''']]
+
+[[mistake]]
+exercise = "04"
+why = "catches the crash, and starts over in the same process, so a kill is the end"
+old = '''new(Value) ->
+    spawn(fun() ->
+        process_flag(trap_exit, true),
+        keep(Value, start_owner(Value))
+    end).'''
+new = '''new(Value) -> _ = fun keep/2, spawn(fun() -> again(Value) end).
+again(Value) -> try own_directly(Value) catch _:_ -> again(Value) end.
+own_directly(Value) ->
+    receive
+        {From, Ref, {ask, Fun}} ->
+            try Fun(Value) of Answer -> From ! {Ref, {ok, Answer}} catch _:Why -> From ! {Ref, crashed}, error(Why) end,
+            own_directly(Value);
+        {From, Ref, {change, Fun}} ->
+            try Fun(Value) of New -> From ! {Ref, ok}, own_directly(New) catch _:Why -> From ! {Ref, crashed}, error(Why) end
+    end.'''
+
+[[mistake]]
+exercise = "04"
+why = "only notices a crash while somebody waits for an answer"
+old = '''        {'EXIT', Owner, _Why} -> keep(First, start_owner(First));'''
+new = '''        {'EXIT', Owner, _Why} -> keep(First, Owner);'''
+
+[[mistake]]
+exercise = "04"
+why = "starts the next owner with a monitor only, so it's left behind"
+old = '''start_owner(Value) -> spawn_link(fun() -> own(Value) end).'''
+new = '''start_owner(Value) ->
+    Keeper = self(),
+    Pid = spawn(fun() -> own(Value) end),
+    spawn(fun() -> R = monitor(process, Pid), receive {'DOWN', R, _, _, Why} -> Keeper ! {'EXIT', Pid, Why} end end),
+    Pid.'''
+
+[[mistake]]
+exercise = "04"
+why = "doesn't trap exits, so the keeper dies, too"
+old = '''        process_flag(trap_exit, true),'''
+new = '''        process_flag(trap_exit, false),'''
+
+[[mistake]]
+exercise = "05"
+why = "doesn't forget a holder who has left, and takes any 'DOWN' for the current one"
+old = '''        {leave, Ref} -> demonitor(Death, [flush]);
+        {'DOWN', Death, process, Holder, _} -> gone'''
+new = '''        {leave, Ref} -> _ = Death;
+        {'DOWN', _, process, _, _} -> gone'''
+
+[[mistake]]
+exercise = "05"
+why = "only lets the lock know if nothing goes wrong"
+old = '''    try Fun()
+    after Lock ! {leave, Ref}
+    end.'''
+new = '''    Result = Fun(),
+    Lock ! {leave, Ref},
+    Result.'''
+
+[[mistake]]
+exercise = "05"
+why = "lets everyone in"
+old = '''        {leave, Ref} -> demonitor(Death, [flush]);'''
+new = '''        {leave, Ref} -> demonitor(Death, [flush]);
+        {enter, Next, NextRef} -> Next ! {NextRef, come_in};'''
+
+[[mistake]]
+exercise = "05"
+why = "expires after 100 milliseconds"
+old = '''        {'DOWN', Death, process, Holder, _} -> gone
+    end,'''
+new = '''        {'DOWN', Death, process, Holder, _} -> gone
+    after 100 -> expired
+    end,'''
+
+[[mistake]]
+exercise = "06"
+why = "asks politely"
+old = '''exit(Pid, kill)'''
+new = '''exit(Pid, time_is_up)'''
+also = [['''        receive {'DOWN', Ref, process, Pid, _} -> too_long end''', '''        receive {'DOWN', Ref, process, Pid, _} -> too_long after 500 -> too_long end''']]
+
+[[mistake]]
+exercise = "06"
+why = "leaves the last message in the mailbox"
+old = '''        receive {'DOWN', Ref, process, Pid, _} -> too_long end'''
+new = '''        too_long'''
+
+[[mistake]]
+exercise = "06"
+why = "stops waiting, and doesn't stop the function"
+old = '''        exit(Pid, kill),
+        receive {'DOWN', Ref, process, Pid, _} -> too_long end'''
+new = '''        demonitor(Ref, [flush]),
+        too_long'''
+
+[[mistake]]
+exercise = "07"
+why = "doesn't watch the caller"
+old = '''    CallerRef = monitor(process, Caller),'''
+new = '''    CallerRef = Caller,'''
+
+[[mistake]]
+exercise = "07"
+why = "links the ten to the caller, which doesn't survive that"
+old = '''    Caller = self(),
+    {Leader, Ref} = spawn_monitor(fun() -> exit({results, lead(Caller, Fun, Items)}) end),'''
+new = '''    Caller = self(),
+    {Leader, Ref} = spawn_opt(fun() -> exit({results, lead(Caller, Fun, Items)}) end, [link, monitor]),'''
+
+[[mistake]]
+exercise = "07"
+why = "traps exits in the caller, and gets mail that it doesn't expect"
+old = '''    Caller = self(),
+    {Leader, Ref} = spawn_monitor(fun() -> exit({results, lead(Caller, Fun, Items)}) end),'''
+new = '''    Caller = self(),
+    process_flag(trap_exit, true),
+    {Leader, Ref} = spawn_opt(fun() -> exit({results, lead(Caller, Fun, Items)}) end, [link, monitor]),'''
+
+[[mistake]]
+exercise = "07"
+why = "starts the next one when the last one is done"
+old = '''    Pids = [spawn_link(fun() -> Leader ! {self(), Fun(Item)} end) || Item <- Items],
+    [receive
+         {Pid, Result} -> Result;
+         {'DOWN', CallerRef, process, Caller, _} -> exit(nobody_wants_it)
+     end || Pid <- Pids].'''
+new = '''    [begin
+         Pid = spawn_link(fun() -> Leader ! {self(), Fun(Item)} end),
+         receive
+             {Pid, Result} -> Result;
+             {'DOWN', CallerRef, process, Caller, _} -> exit(nobody_wants_it)
+         end
+     end || Item <- Items].'''
+
+[[mistake]]
+exercise = "07"
+why = "returns the results in the order in which they came"
+old = '''         {Pid, Result} -> Result;'''
+new = '''         {Some, Result} when is_pid(Some) -> Result;'''
+also = [['''     end || Pid <- Pids].''', '''     end || _ <- Pids].''']]
+
+[[mistake]]
+exercise = "08"
+why = "one crash ends all of them, as in 07"
+old = '''    process_flag(trap_exit, true),'''
+new = '''    process_flag(trap_exit, false),'''
+
+[[mistake]]
+exercise = "08"
+why = "only monitors the others, so those that hang are left behind"
+old = '''    process_flag(trap_exit, true),
+    CallerRef = monitor(process, Caller),
+    Pids = [spawn_link(fun() -> exit({answer, Fun()}) end) || Fun <- Funs],'''
+new = '''    Leader = self(),
+    CallerRef = monitor(process, Caller),
+    Pids = [spawn(fun() -> Fun1 = Fun, Leader ! {'EXIT', self(), try {answer, Fun1()} catch _:_ -> crashed end} end) || Fun <- Funs],'''
+
+[[mistake]]
+exercise = "08"
+why = "takes the first one that ends for the first good answer"
+old = '''        {'EXIT', Pid, _} -> wait(lists:delete(Pid, Pids), CallerRef);'''
+new = '''        {'EXIT', _, _} -> nobody;'''
+
+[[mistake]]
+exercise = "08"
+why = "doesn't count the crashes, so it waits forever if all are down"
+old = '''        {'EXIT', Pid, _} -> wait(lists:delete(Pid, Pids), CallerRef);'''
+new = '''        {'EXIT', _, _} -> wait(Pids, CallerRef);'''
+
+[[mistake]]
+exercise = "08"
+why = "doesn't watch the caller"
+old = '''    CallerRef = monitor(process, Caller),'''
+new = '''    CallerRef = Caller,'''
+
+[[mistake]]
+exercise = "08"
+why = "does the leader's work in the caller's process, and gets its mail"
+old = '''    {Leader, Ref} = spawn_monitor(fun() -> exit({over, lead(Caller, Funs)}) end),
+    receive
+        {'DOWN', Ref, process, Leader, {over, Answer}} -> Answer
+    end.'''
+new = '''    lead(Caller, Funs).'''

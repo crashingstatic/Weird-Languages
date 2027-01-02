@@ -1,0 +1,1 @@
+../../../test/A07/Ex06LeastPrivilegeSpec.hs

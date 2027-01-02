@@ -1,0 +1,4 @@
+#!/bin/sh
+# Test an exercise, or a whole aspect. Try: ./check 01/01
+command -v swipl >/dev/null || { echo "'swipl' isn't installed here. Are you in the container? See \"Setting up\" in README.md." >&2; exit 2; }
+exec swipl -f none --stack-limit=128m -g check -t 'halt(2)' "$(dirname "$0")/course/kit.pl" -- "$@"

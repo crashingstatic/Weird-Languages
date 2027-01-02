@@ -1,0 +1,311 @@
+# Mistakes that the tests of aspect 06 must reject. See gates.py.
+
+[[mistake]]
+exercise = "01"
+why = "Keeps the worst score."
+old = '''max n'''
+new = '''min n'''
+
+[[mistake]]
+exercise = "01"
+why = "Always keeps the newest score."
+old = '''(swap! best max n)'''
+new = '''(reset! best n)'''
+
+[[mistake]]
+exercise = "02"
+why = "Changes the ref outside a transaction, like the starter."
+old = '''(dosync
+   (alter account + amount))'''
+new = '''(alter account + amount)'''
+
+[[mistake]]
+exercise = "02"
+why = "Sets the balance to the amount."
+old = '''(alter account + amount)'''
+new = '''(ref-set account amount)'''
+
+[[mistake]]
+exercise = "03"
+why = "Reads the log without waiting for the messages in the queue."
+old = '''(await logger)
+  @logger'''
+new = '''@logger'''
+
+[[mistake]]
+exercise = "03"
+why = "Waits after reading instead of before."
+old = '''(await logger)
+  @logger'''
+new = '''(let [log @logger] (await logger) log)'''
+
+[[mistake]]
+exercise = "04"
+why = "Reads the counter again after the swap!."
+old = '''(swap! counter inc)'''
+new = '''(do (swap! counter inc) @counter)'''
+
+[[mistake]]
+exercise = "04"
+why = "Reads the start of the block before the swap!."
+old = '''(let [end (swap! counter + n)]
+    (range (- (inc end) n) (inc end)))'''
+new = '''(let [start (inc @counter)]
+    (swap! counter + n)
+    (range start (+ start n)))'''
+
+[[mistake]]
+exercise = "04"
+why = "The block starts one too early."
+old = '''(range (- (inc end) n) (inc end))'''
+new = '''(range (- end n) end)'''
+
+[[mistake]]
+exercise = "05"
+why = "Looks first, and takes the money in a second step."
+old = '''(let [[before _after] (swap-vals! account #(if (>= % amount) (- % amount) %))]
+    (>= before amount))'''
+new = '''(if (>= @account amount)
+    (do (swap! account - amount) true)
+    false)'''
+
+[[mistake]]
+exercise = "05"
+why = "Updates in one step, but compares with a balance that it read before."
+old = '''(let [[before _after] (swap-vals! account #(if (>= % amount) (- % amount) %))]
+    (>= before amount))'''
+new = '''(let [before @account
+        after  (swap! account #(if (>= % amount) (- % amount) %))]
+    (not= before after))'''
+
+[[mistake]]
+exercise = "05"
+why = "Refuses to empty the account."
+old = '''#(if (>= % amount) (- % amount) %))]
+    (>= before amount)'''
+new = '''#(if (> % amount) (- % amount) %))]
+    (> before amount)'''
+
+[[mistake]]
+exercise = "06"
+why = "Reads the accounts one after the other, outside a transaction."
+old = '''(dosync (reduce + 0 (map deref accounts)))'''
+new = '''(reduce + 0 (map deref accounts))'''
+
+[[mistake]]
+exercise = "06"
+why = "Two transactions: one takes the money, the other one brings it."
+old = '''(alter from - amount)
+        (alter to + amount)
+        true)
+      false)))'''
+new = '''(alter from - amount)
+        true)
+      false)))'''
+also = [['''(defn transfer [from to amount]
+  (dosync
+    (if''', '''(declare take-from)
+(defn transfer [from to amount]
+  (if (take-from from amount)
+    (do (dosync (alter to + amount)) true)
+    false))
+(defn- take-from [from amount]
+  (dosync
+    (if''']]
+
+[[mistake]]
+exercise = "06"
+why = "Forgets to refuse."
+old = '''(>= @from amount)'''
+new = '''(number? @from)'''
+
+[[mistake]]
+exercise = "07"
+why = "Looks in the cache, calls f, and stores the answer. Threads that arrive together all call f."
+old = '''(let [mine    (delay (apply f args))
+            answers (swap! cache #(if (contains? % args) % (assoc % args mine)))]
+        @(get answers args))'''
+new = '''(if-let [cached (find @cache args)]
+        (val cached)
+        (let [result (apply f args)]
+          (swap! cache assoc args result)
+          result))'''
+
+[[mistake]]
+exercise = "07"
+why = "Calls f inside swap!, which may run its function again."
+old = '''(let [mine    (delay (apply f args))
+            answers (swap! cache #(if (contains? % args) % (assoc % args mine)))]
+        @(get answers args))'''
+new = '''(get (swap! cache #(if (contains? % args) % (assoc % args (apply f args)))) args)'''
+
+[[mistake]]
+exercise = "07"
+why = "One lock around everything, so every question waits for the one before it."
+old = '''(let [mine    (delay (apply f args))
+            answers (swap! cache #(if (contains? % args) % (assoc % args mine)))]
+        @(get answers args))'''
+new = '''(locking cache
+        (when-not (contains? @cache args)
+          (swap! cache assoc args (apply f args)))
+        (get @cache args))'''
+
+[[mistake]]
+exercise = "07"
+why = "Opens its own delay instead of the one in the cache."
+old = '''@(get answers args)'''
+new = '''(do answers @mine)'''
+
+[[mistake]]
+exercise = "07"
+why = "Takes a nil result for a question that it hasn't seen."
+old = '''(let [mine    (delay (apply f args))
+            answers (swap! cache #(if (contains? % args) % (assoc % args mine)))]
+        @(get answers args))'''
+new = '''(locking args
+        (if-some [cached (get @cache args)]
+          cached
+          (let [result (apply f args)]
+            (swap! cache assoc args result)
+            result)))'''
+
+[[mistake]]
+exercise = "08"
+why = "Looks for an item, and gets in line in a second step. An item that comes in between wakes nobody."
+old = '''[before _after] (swap-vals! q (fn [{:keys [items] :as state}]
+                                        (if (seq items)
+                                          (update state :items pop)
+                                          (update state :waiting conj mine))))]
+    (if (seq (:items before))
+      (peek (:items before))
+      @mine)'''
+new = '''[before _after] (swap-vals! q update :items #(if (seq %) (pop %) %))]
+    (if (seq (:items before))
+      (peek (:items before))
+      (do (swap! q update :waiting conj mine)
+          @mine))'''
+
+[[mistake]]
+exercise = "08"
+why = "Gives up on an empty queue."
+old = '''      @mine)'''
+new = '''      nil)'''
+
+[[mistake]]
+exercise = "08"
+why = "Serves whoever came last."
+old = '''(defn make-queue []
+  (atom {:items nothing, :waiting nothing}))'''
+new = '''(defn make-queue []
+  (atom {:items nothing, :waiting ()}))'''
+
+[[mistake]]
+exercise = "08"
+why = "Hands the item over and keeps it in the queue as well."
+old = '''(update state :waiting pop)'''
+new = '''(-> state (update :waiting pop) (update :items conj item))'''
+
+[[mistake]]
+exercise = "08"
+why = "Takes the front item in two steps, so two callers can get the same one."
+old = '''[before _after] (swap-vals! q (fn [{:keys [items] :as state}]'''
+new = '''before @q
+        _ (swap! q (fn [{:keys [items] :as state}]'''
+
+[[mistake]]
+exercise = "08"
+why = "Hands the item to whoever is first in line, and takes them out of the line in a second step."
+old = '''(let [[before _after] (swap-vals! q (fn [{:keys [waiting] :as state}]
+                                        (if (seq waiting)
+                                          (update state :waiting pop)
+                                          (update state :items conj item))))]
+    ;; `deliver` has an effect, so it can't be in the function above, which may run twice.
+    (when-let [caller (peek (:waiting before))]
+      (deliver caller item))
+    nil)'''
+new = '''(if-let [caller (peek (:waiting @q))]
+    (do (deliver caller item)
+        (swap! q update :waiting pop))
+    (swap! q update :items conj item))'''
+
+[[mistake]]
+exercise = "09"
+why = "No agents pass anything on. One loop does all the work."
+old = '''  (when (pos? hops)
+    (let [done (promise)]
+      (send (first agents) take-token ring 0 hops done)
+      @done
+      (apply await agents)))'''
+new = '''  (dotimes [i hops]
+    (swap! (:counter ring) inc)
+    (send (agents (mod i (count agents))) inc))
+  (apply await agents)'''
+
+[[mistake]]
+exercise = "09"
+why = "Returns as soon as the last agent has the token, before that agent's state has changed."
+old = '''      @done
+      (apply await agents)'''
+new = '''      @done'''
+
+[[mistake]]
+exercise = "09"
+why = "Only uses await, which doesn't wait for what the agents send to each other."
+old = '''      @done
+      (apply await agents)'''
+new = '''      (apply await agents)'''
+
+[[mistake]]
+exercise = "09"
+why = "Waits forever if there are no hops."
+old = '''(when (pos? hops)'''
+new = '''(when (or (pos? hops) @(promise))'''
+
+[[mistake]]
+exercise = "10"
+why = "Takes the locks in the order of the arguments, like the starter."
+old = '''(sort-by :id [from to])'''
+new = '''[from to]'''
+
+[[mistake]]
+exercise = "10"
+why = "Never holds both locks, so the money is nowhere for a moment."
+old = '''  (let [[lower higher] (sort-by :id [from to])]
+    (locking lower
+      (locking higher
+        (when (>= (get-balance from) amount)
+          (swap! (:balance from) - amount)
+          (swap! (:balance to) + amount)
+          true)))))'''
+new = '''  (when (locking from
+          (when (>= (get-balance from) amount)
+            (swap! (:balance from) - amount)
+            true))
+    (locking to
+      (swap! (:balance to) + amount)
+      true)))'''
+
+[[mistake]]
+exercise = "10"
+why = "One lock for the whole bank."
+old = '''    (locking lower
+      (locking higher'''
+new = '''    (locking last-id
+      (locking last-id'''
+
+[[mistake]]
+exercise = "10"
+why = "A transaction instead of locks, which is exercise 06 again."
+old = '''(let [[lower higher] (sort-by :id [from to])]
+    (locking lower
+      (locking higher
+        (when (>= (get-balance from) amount)
+          (swap! (:balance from) - amount)
+          (swap! (:balance to) + amount)
+          true))))'''
+new = '''(dosync
+    (when (>= (get-balance from) amount)
+      (alter (:balance from) - amount)
+      (alter (:balance to) + amount)
+      true))'''
+also = [['''(atom initial-balance)''', '''(ref initial-balance)''']]

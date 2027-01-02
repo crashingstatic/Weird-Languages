@@ -1,0 +1,1 @@
+../../../test/A04/Ex03InstancesFromInstancesSpec.hs

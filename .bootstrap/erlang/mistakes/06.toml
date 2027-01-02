@@ -1,0 +1,291 @@
+# Wrong answers that the tests for aspect 06 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "starts the till before the store"
+old = '''child(store, Tell, 5000),
+        child(till, Tell, 5000),'''
+new = '''child(till, Tell, 5000),
+        child(store, Tell, 5000),'''
+
+[[mistake]]
+exercise = "01"
+why = "waits for the music"
+old = '''child(music, Tell, brutal_kill)'''
+new = '''child(music, Tell, 5000)'''
+
+[[mistake]]
+exercise = "01"
+why = "doesn't give the door time for the last customers"
+old = '''child(door, Tell, 5000)'''
+new = '''child(door, Tell, brutal_kill)'''
+
+[[mistake]]
+exercise = "01"
+why = "doesn't give the till time for its sum"
+old = '''child(till, Tell, 5000)'''
+new = '''child(till, Tell, brutal_kill)'''
+
+[[mistake]]
+exercise = "02"
+why = "starts the whole pipeline again, whoever dies"
+old = '''system(pipeline) -> {rest_for_one,'''
+new = '''system(pipeline) -> {one_for_all,'''
+
+[[mistake]]
+exercise = "02"
+why = "has the pipeline in the wrong order"
+old = '''[reader, parser, writer]'''
+new = '''[writer, parser, reader]'''
+
+[[mistake]]
+exercise = "02"
+why = "puts both buses under one supervisor"
+old = '''{one_for_one, [{rest_for_one, [driver1, guests1]}, {rest_for_one, [driver2, guests2]}]}'''
+new = '''{rest_for_one, [driver1, guests1, driver2, guests2]}'''
+
+[[mistake]]
+exercise = "02"
+why = "stops the driver when the guests are gone"
+old = '''{rest_for_one, [driver2, guests2]}'''
+new = '''{one_for_all, [driver2, guests2]}'''
+
+[[mistake]]
+exercise = "03"
+why = "ends with the number alone"
+old = '''exit({shutdown, Files})'''
+new = '''exit(Files)'''
+
+[[mistake]]
+exercise = "03"
+why = "returns the number, and nobody hears it"
+old = '''exit({shutdown, Files})'''
+new = '''{shutdown, Files}'''
+
+[[mistake]]
+exercise = "03"
+why = "starts the web server only after a crash"
+old = '''restart => permanent'''
+new = '''restart => transient'''
+
+[[mistake]]
+exercise = "03"
+why = "starts the backup again when it's done"
+old = '''restart => transient'''
+new = '''restart => permanent'''
+
+[[mistake]]
+exercise = "03"
+why = "asks again for the forecast"
+old = '''restart => temporary'''
+new = '''restart => transient'''
+
+[[mistake]]
+exercise = "04"
+why = "waits for the second inside of the loop"
+old = '''            loop(Clock, maps:remove(Pid, Running));
+        {start_again, Child} ->
+            loop(Clock, start_child(Child, Running));'''
+new = '''            receive {start_again, Child} -> loop(Clock, start_child(Child, maps:remove(Pid, Running))) end;'''
+
+[[mistake]]
+exercise = "04"
+why = "starts again only after a crash"
+old = '''{'EXIT', Pid, _} when is_map_key(Pid, Running) ->'''
+new = '''{'EXIT', Pid, Why} when Why =/= normal, is_map_key(Pid, Running) ->'''
+
+[[mistake]]
+exercise = "04"
+why = "watches them, and leaves them behind when it dies"
+old = '''spawn_link(Fun) => {Name, Fun}'''
+new = '''element(1, spawn_monitor(Fun)) => {Name, Fun}'''
+also = [
+    ["{'EXIT', Pid, _} when", "{'DOWN', _, process, Pid, _} when"],
+    ["receive {'EXIT', Pid, _} -> gone end", "receive {'DOWN', _, process, Pid, _} -> gone end"],
+]
+
+[[mistake]]
+exercise = "04"
+why = "asks them to go, and waits"
+old = '''exit(Pid, kill)'''
+new = '''exit(Pid, shutdown)'''
+
+[[mistake]]
+exercise = "04"
+why = "starts them again at once"
+old = '''clock:remind(Clock, 1000,'''
+new = '''clock:remind(Clock, 0,'''
+
+[[mistake]]
+exercise = "05"
+why = "starts both again, whoever dies"
+old = '''#{strategy => rest_for_one}'''
+new = '''#{strategy => one_for_all}'''
+
+[[mistake]]
+exercise = "05"
+why = "starts everybody again when nobody counts the visitors"
+old = '''#{strategy => one_for_one}'''
+new = '''#{strategy => one_for_all}'''
+
+[[mistake]]
+exercise = "05"
+why = "asks the stock each time"
+old = '''shown(Thing) -> ask(screen, {shown, Thing}).'''
+new = '''shown(Thing) -> map_get(Thing, ask(stock, follow)).'''
+
+[[mistake]]
+exercise = "05"
+why = "has a screen that nobody tells about the sales"
+old = '''            stock(Numbers, [From]);'''
+new = '''            stock(Numbers, []);'''
+
+[[mistake]]
+exercise = "06"
+why = "counts all crashes, also those of last year"
+old = '''[Now | [T || T <- Recent, Now - T < 60000]]'''
+new = '''[Now | Recent]'''
+
+[[mistake]]
+exercise = "06"
+why = "looks only at the last five seconds"
+old = '''Now - T < 60000'''
+new = '''Now - T < 5000'''
+
+[[mistake]]
+exercise = "06"
+why = "gives up after the second one"
+old = '''length(Ends) > 5'''
+new = '''length(Ends) > 1'''
+
+[[mistake]]
+exercise = "06"
+why = "is done when the function is"
+old = '''        {'EXIT', Pid, Why} ->'''
+new = '''        {'EXIT', Pid, normal} -> ok;
+        {'EXIT', Pid, Why} ->'''
+
+[[mistake]]
+exercise = "06"
+why = "goes on when somebody above is gone"
+old = '''            exit(Pid, kill),
+            exit(Why)'''
+new = '''            exit(Pid, kill), receive {'EXIT', Pid, _} -> ok end, _ = Why,
+            keep(Clock, Fun, Recent)'''
+
+[[mistake]]
+exercise = "07"
+why = "connects again for each donation"
+old = '''Counter ! {self(), Ask(Connection, Donation)} end,
+    teller(Connection, Ask).'''
+new = '''Counter ! {self(), Ask(Connection, Donation)} end.'''
+
+[[mistake]]
+exercise = "07"
+why = "waits for the bank, and nobody can see the total"
+old = '''            keep(NewTeller, Teller, Total, Waiting ++ [{From, Donation}]);'''
+new = '''            receive {Teller, _} = A -> self() ! A; {'EXIT', Teller, _} = E -> self() ! E end,
+            keep(NewTeller, Teller, Total, Waiting ++ [{From, Donation}]);'''
+
+[[mistake]]
+exercise = "07"
+why = "forgets those who were next in the queue"
+old = '''            [Next ! {amount, self(), Donation} || {_, Donation} <- Others],
+            keep(NewTeller, Next, Total, Others)'''
+new = '''            _ = Others,
+            keep(NewTeller, Next, Total, [])'''
+
+[[mistake]]
+exercise = "07"
+why = "begins with 0 after a crash"
+old = '''keep(NewTeller, Next, Total, Others)'''
+new = '''keep(NewTeller, Next, 0 * Total, Others)'''
+
+[[mistake]]
+exercise = "08"
+why = "blames a file for a single crash"
+old = '''alone(Scan, File, Limits, 3)'''
+new = '''alone(Scan, File, Limits, 1)'''
+
+[[mistake]]
+exercise = "08"
+why = "takes one file away each time"
+old = '''lists:split(length(Files) div 2, Files)'''
+new = '''lists:split(1, Files)'''
+
+[[mistake]]
+exercise = "08"
+why = "blames all files if they're too much together"
+old = '''        {ok, Verdicts} -> {Verdicts, []};
+        _ ->
+            %% Whatever'''
+new = '''        {ok, Verdicts} -> {Verdicts, []};
+        too_big -> {[], [{File, too_big} || File <- Files]};
+        _ ->
+            %% Whatever'''
+
+[[mistake]]
+exercise = "08"
+why = "has the verdicts in the wrong order"
+old = '''Verdicts1 ++ Verdicts2'''
+new = '''Verdicts2 ++ Verdicts1'''
+
+[[mistake]]
+exercise = "09"
+why = "goes on writing after the broken end"
+old = '''    {ok, _} = file:position(Journal, byte_size(Bytes) - byte_size(Rest)),
+    ok = file:truncate(Journal),'''
+new = '''    _ = Rest,
+    {ok, _} = file:position(Journal, eof),'''
+
+[[mistake]]
+exercise = "09"
+why = "writes over the broken end, and leaves the rest of it"
+old = '''    ok = file:truncate(Journal),
+'''
+new = ''''''
+
+[[mistake]]
+exercise = "09"
+why = "believes eight zeros"
+old = '''checksum(Length, Value) -> erlang:crc32(<<Length:32, Value/binary>>).'''
+new = '''checksum(_, Value) -> erlang:crc32(Value).'''
+
+[[mistake]]
+exercise = "09"
+why = "checks only the length"
+old = '''erlang:crc32(<<Length:32, Value/binary>>)'''
+new = '''Length + byte_size(Value) * 0 + 1'''
+
+[[mistake]]
+exercise = "09"
+why = "says ok before anything is in the file"
+old = '''[read, write, binary]'''
+new = '''[read, write, binary, {delayed_write, 65536, 2000}]'''
+also = [["ok = file:datasync(Journal)", "ok"]]
+
+[[mistake]]
+exercise = "10"
+why = "never tries it without a kill"
+old = '''test(System, 0)'''
+new = '''test(System, 1)'''
+
+[[mistake]]
+exercise = "10"
+why = "thinks that a system that hangs is fine"
+old = '''        _ -> {broken, Victim}'''
+new = '''        too_long -> holds;
+        _ -> {broken, Victim}'''
+
+[[mistake]]
+exercise = "10"
+why = "kills everybody from that step on"
+old = '''when Steps + 1 =:= Victim'''
+new = '''when Steps + 1 >= Victim, Victim > 0'''
+
+[[mistake]]
+exercise = "10"
+why = "tries only every second step"
+old = '''test(System, Victim + 1)'''
+new = '''test(System, Victim + 2)'''

@@ -1,0 +1,1 @@
+../../../src/A03/Ex05GenerateThenStop.hs

@@ -21,6 +21,12 @@ explain what a function is, what immutability is in the abstract, or why
 testing is good. **Do** explain what the *Clojure* take on these things is
 and how it differs from what the student already knows.
 
+**Students do the modules in order: Clojure, Haskell, Prolog, Erlang.** What an
+earlier module taught counts as known, and text may refer to it. Each module's
+tools still work on their own. `COURSE_MAP.md` has the rules for references,
+what students can do when they reach each module, and where the modules meet.
+Read it before you write or change any text that students see.
+
 Tone in PROBLEM.md and aspect READMEs: direct, technical, slightly opinionated.
 Short sentences. Concrete examples over hand-waving. Assume the reader will
 be annoyed by filler.
@@ -30,9 +36,11 @@ be annoyed by filler.
 ```
 paradigms-course/
 ├── README.md                       # course-level orientation
+├── CLAUDE.md                       # short guide for agents
+├── BOOTSTRAP.md                    # one-time human setup
+├── VERIFICATION_CHECKLIST.md       # human gate after each aspect/phase
 ├── .bootstrap/                     # spec, briefs, skills, prompts (source of truth)
 │   ├── COURSE_AUTHORING_SPEC.md
-│   ├── VERIFICATION_CHECKLIST.md
 │   ├── skills/{paradigm-course-spec,exercise-author,clojure-testing}/
 │   ├── clojure/{ASPECTS.md,CAPSTONE.md}
 │   └── agent-prompts/PHASE-{1,2,3,4}-*.md
@@ -45,13 +53,23 @@ paradigms-course/
         │   ├── Dockerfile
         │   ├── devcontainer.json
         │   └── smoke-test.sh
+        ├── src/                        # ** Clojure-specific — see note below **
+        │   └── clojure_course/
+        │       └── <aspect_slug>/
+        │           ├── ex_01_<slug>.clj    # starter files
+        │           └── ...
+        ├── test/
+        │   └── clojure_course/
+        │       └── <aspect_slug>/
+        │           ├── ex_01_<slug>_test.clj
+        │           └── ...
         ├── 01-functional-foundations/
         │   ├── README.md
         │   └── exercises/
         │       ├── 01-<slug>/
         │       │   ├── PROBLEM.md
-        │       │   ├── starter.clj
-        │       │   ├── test.clj
+        │       │   ├── starter.clj         # link into src/
+        │       │   ├── test.clj            # link into test/
         │       │   └── .solutions/
         │       │       └── solution.clj
         │       ├── 02-<slug>/
@@ -76,6 +94,42 @@ Aspect directories use `NN-kebab-slug`. Exercise directories use
 The capstone is `capstone/` (no slug suffix) and is structurally different
 from aspects — it is one project, not 10 exercises.
 
+### Language-specific file layout: Clojure
+
+Clojure requires source filenames to match the last segment of the namespace
+they declare, and namespace segments map to directory paths (with hyphens
+replaced by underscores). This means generic names like `starter.clj` and
+`test.clj` cannot be used — the file must be named after the exercise
+namespace (e.g., `ex_01_hello_values.clj`).
+
+Because of this constraint, Clojure starter and test files live in centralized
+`src/` and `test/` trees under the language root, following standard Clojure
+project conventions:
+
+```
+languages/clojure/
+├── src/clojure_course/<aspect_slug>/ex_NN_<slug>.clj       # starters
+├── test/clojure_course/<aspect_slug>/ex_NN_<slug>_test.clj # tests
+└── NN-<aspect>/exercises/NN-<slug>/
+    ├── PROBLEM.md
+    ├── starter.clj -> ../../../src/clojure_course/<aspect_slug>/ex_NN_<slug>.clj
+    ├── test.clj    -> ../../../test/clojure_course/<aspect_slug>/ex_NN_<slug>_test.clj
+    └── .solutions/solution.clj
+```
+
+In the exercise directory, `starter.clj` and `test.clj` are **links** to the real
+files, so the student has everything for one exercise in one place. Writing to
+`starter.clj` therefore changes the file in `src/`. Each `PROBLEM.md` also gives
+the path of the real starter.
+
+In aspects 05–08 the solution file is named after the starter
+(`.solutions/ex_NN_<slug>.clj`) instead of `solution.clj`. Use
+`.solutions/*.clj` in commands that must work for every aspect.
+
+**Other languages should follow the original layout** with `starter.<ext>` and
+`test.<ext>` inside the exercise directory, unless they have similar
+namespace-to-filesystem constraints that make this impossible.
+
 ## 3. Scaffolding tiers
 
 Every aspect's 10 exercises are split into three tiers. Help decreases
@@ -83,7 +137,7 @@ monotonically across tiers and across aspects.
 
 | Tier | Exercises | Help level |
 |---|---|---|
-| **T1** | 01–03 | Fill-in-the-blank with explanatory comments next to each blank |
+| **T1** | 01–03 | Fill-in-the-blank, or a few lines to repair. Comments say what the program must do, not what goes in the blank |
 | **T2** | 04–07 | Function signature + docstring provided, body empty (or stub) |
 | **T3** | 08–10 | PROBLEM.md describes behavior; student picks signatures and decomposition |
 
@@ -99,6 +153,21 @@ Special cases:
   previous one's code. The starter for exercise N is the solution to
   exercise N-1 plus stubs for the new feature.
 
+### Puzzles, not exposition
+
+**Every exercise is a programming puzzle, including the fill-in ones.** The student has to
+find something out: an idea, a representation, or why the obvious answer is wrong.
+
+- Show notation, since nobody can guess it. Don't show the idea.
+- If a technique has a name, give the student something to **search for**, and not a recipe:
+  "Search for: fixed-point iteration."
+- A hint points in a direction. If the hints, read in order, are the algorithm, cut them.
+- "What you're learning" names the topic. It doesn't answer the question that comes next.
+- A blank needs thought. If the comment beside it, or the line above it, says what goes in, or
+  if the student only copies a value or a formula, it isn't a puzzle.
+- The explanation comes after the tests pass.
+- Something the student has already built, in this module or an earlier one, isn't a puzzle again.
+
 If you ever feel the need to add MORE help to a later exercise than an
 earlier one, the exercises are in the wrong order. Renumber them.
 
@@ -112,7 +181,7 @@ Required sections in this order:
 # Exercise NN: <Title>
 
 ## What you're learning
-<one paragraph: the concept this exercise teaches and how it builds on prior exercises>
+<one paragraph: the topic, and how it builds on prior exercises. Don't give the idea away>
 
 ## The problem
 <concrete description of what the function(s) should do — inputs, outputs, edge cases>
@@ -130,18 +199,21 @@ in T3 exercises — without it the test won't find their code. Example:
 <omit this section if there are no constraints>
 
 ## Hints
-<2-4 bullets, optional, decreasing in number as exercises progress>
+<2-4 bullets, optional, decreasing in number as exercises progress. Prefer "Search for: ...">
 <T1 exercises usually have hints; T3 exercises usually have none>
 
 ## Run the tests
 The exact shell command to run this exercise's test from the language root.
 ```
 
-### `starter.clj`
+### Starter file (`starter.clj` or language-specific equivalent)
 
 A runnable file with a namespace declaration matching the exercise path.
-Contains the function skeletons. For T1 fill-in-the-blank exercises, blanks
-are marked `___` (three underscores) with adjacent comments. Example:
+Contains the function skeletons. In Clojure, this file lives at
+`src/clojure_course/<aspect>/<ex_NN_slug>.clj` instead of in the exercise
+directory (see "Language-specific file layout" above). For T1
+fill-in-the-blank exercises, blanks are marked `___` (three underscores) with
+adjacent comments. Example:
 
 ```clojure
 (ns clojure-course.functional-foundations.ex-01-hello-values)
@@ -170,18 +242,23 @@ empty or a sentinel:
 For T3 exercises, the namespace is present and a comment lists the
 public functions to implement, but the student writes the signatures.
 
-### `test.clj`
+### Test file (`test.clj` or language-specific equivalent)
 
 Uses `clojure.test`. Loads the starter namespace and exercises its public
-API. **Tests verify behavior, not source.** Do not parse the student's
+API. In Clojure, this file lives at
+`test/clojure_course/<aspect>/<ex_NN_slug>_test.clj` (see "Language-specific
+file layout" above). **Tests verify behavior, not source.** Do not parse the student's
 source file, do not check for the presence of specific function calls, do
 not lint, do not `slurp`/`read-string` the starter. Just call the functions
 and assert on results.
 
 ```clojure
 (ns clojure-course.functional-foundations.ex-05-newton-sqrt-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.test-timeout :refer [timeout-after]]
             [clojure-course.functional-foundations.ex-05-newton-sqrt :as sut]))
+
+(use-fixtures :each (timeout-after 10000))
 
 (deftest sqrt-test
   (testing "exact squares"
@@ -191,8 +268,8 @@ and assert on results.
     (is (< (Math/abs (- (sut/sqrt 2) 1.41421356)) 1e-6))))
 ```
 
-Tests must time out cleanly on infinite loops. The `clojure-testing` skill
-covers idioms.
+Tests must time out cleanly on infinite loops. Every Clojure test file does this
+with the shared `timeout-after` fixture; the `clojure-testing` skill covers it.
 
 ### `.solutions/solution.clj`
 
@@ -212,13 +289,13 @@ Required sections in this order:
 <2-3 sentences>
 
 ## Why it matters
-<2-4 sentences contrasting with the C-family toolkit the student arrives with>
+<2-4 sentences contrasting with what the student arrives with: C-family languages, and the earlier modules>
 
 ## SICP mapping
 <which SICP chapters this aspect tracks, or "Clojure-specific" if none>
 
 ## Prerequisites
-<which earlier aspects must be completed first>
+<which earlier aspects must be completed first. For aspect 01: the modules before this one>
 
 ## Vocabulary introduced
 <the Clojure-specific symbols, special forms, and concepts this aspect adds>
@@ -245,32 +322,54 @@ explicit tier markers in exercise titles).
 For every exercise, the agent MUST follow this loop in this order:
 
 1. Write `PROBLEM.md`.
-2. Write `starter.clj`.
+2. Write the starter file (`starter.clj` or language-specific equivalent).
 3. Write `.solutions/solution.clj`.
-4. Write `test.clj`.
+4. Write the test file (`test.clj` or language-specific equivalent).
 5. **Run** the test against the solution. Confirm it passes.
 6. **Run** the test against the unmodified starter. Confirm it fails.
-7. If either gate fails, fix and re-run from step 5.
-8. Only then mark the exercise done.
+7. **Run** the test against a wrong answer. Put the mistake the exercise warns
+   about, or the most likely one, into a copy of the solution. Confirm it fails.
+   Do this for every separate mistake that `PROBLEM.md` mentions.
+8. If any gate fails, fix and re-run from step 5.
+9. Only then mark the exercise done.
 
 This catches the most common failure mode: tests that pass trivially (test
 imports the wrong namespace, asserts something always true) and tests that
 fail for the wrong reason (starter has a syntax error so the test "fails"
-before even running). The `exercise-author` skill bakes this loop in and
+before even running). Step 7 matters because step 6 proves little by itself: a
+starter that throws fails almost any test, even one that would accept a wrong
+answer.
+
+Step 7 was added after the Clojure module was written, so its exercises have not
+all been checked this way. Do it for any exercise you add or change.
+
+The `exercise-author` skill bakes this loop in and
 the `VERIFICATION_CHECKLIST.md` re-checks it.
 
 The agent must capture the actual test output (pass on solution, fail on
-starter) in their working notes so the human can spot-check.
+starter, fail on each mistake) in their working notes so the human can spot-check.
 
-A typical mechanic for swapping starter and solution during the gate:
+A typical mechanic for swapping starter and solution during the gate.
+In Clojure, the starter file is in `src/` (not the exercise directory), so
+adjust the paths accordingly. The test runner flag is `-n` (not `--focus`).
 
 ```bash
-cp .solutions/solution.clj /tmp/sol.clj
-cp starter.clj /tmp/starter.bak.clj
-cp /tmp/sol.clj starter.clj
-clojure -M:test --focus '<test-namespace>'   # → must PASS
-cp /tmp/starter.bak.clj starter.clj
-clojure -M:test --focus '<test-namespace>'   # → must FAIL
+# Generic (languages where the starter lives in the exercise directory):
+cp starter.<ext> /tmp/starter.bak
+cp .solutions/solution.<ext> starter.<ext>
+<run this exercise's test>                   # → must PASS
+cp /tmp/starter.bak starter.<ext>
+<run this exercise's test>                   # → must FAIL
+
+# Clojure (starter lives in src/ tree). Run from languages/clojure/:
+STARTER=src/clojure_course/<aspect>/ex_NN_<slug>.clj
+SOLUTION=NN-<aspect>/exercises/NN-<slug>/.solutions/solution.clj
+cp "$STARTER" /tmp/starter.bak.clj
+cp "$SOLUTION" "$STARTER"
+clojure -M:test -n '<test-namespace>'        # → must PASS
+cp /tmp/starter.bak.clj "$STARTER"
+clojure -M:test -n '<test-namespace>'        # → must FAIL
+# Then repeat with a copy of the solution that contains a mistake: must FAIL
 ```
 
 ## 7. Idiomaticity rule
@@ -359,13 +458,14 @@ An aspect is done when:
 - All 10 `.solutions/solution.clj` files exist, are idiomatic, and pass
   their respective tests.
 - All 10 `test.clj` files exist and (a) pass against the solution, (b) fail
-  against the unmodified starter.
+  against the unmodified starter, (c) fail against the mistakes the exercise
+  warns about.
 - The aspect `README.md` exists and follows the format in section 5
   (including the "When you're done" section).
 - The aspect's exercises form a monotonically-decreasing scaffolding ladder
   per section 3 (T1 → T2 → T3, and no inversions).
-- The agent has captured the test output (pass on solution, fail on starter)
-  in their working notes for the human's spot check.
+- The agent has captured the test output for all three gates in their working
+  notes for the human's spot check.
 - The agent has run the self-review steps from PHASE-2 task 3.
 
 The human then runs the **Per-aspect checklist** in `VERIFICATION_CHECKLIST.md`

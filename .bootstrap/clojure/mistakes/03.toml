@@ -1,0 +1,119 @@
+[[mistake]]
+exercise = "01"
+why = "the accumulator starts at 0"
+old = "acc 1]"
+new = "acc 0]"
+
+[[mistake]]
+exercise = "01"
+why = "multiplies by the next i, and not by this one"
+old = "(*' acc i)"
+new = "(*' acc (dec i))"
+
+[[mistake]]
+exercise = "01"
+why = "not a loop: every multiplication waits"
+old = '''  (loop [i   n
+         acc 1]
+    (if (<= i 1)
+      acc
+      (recur (dec i) (*' acc i)))))'''
+new = '''  (if (<= n 1)
+    1
+    (*' n (factorial (dec n)))))'''
+
+[[mistake]]
+exercise = "02"
+why = "moves the minus into the accumulator as it is"
+old = "(+ acc (* sign (first remaining)))"
+new = "(- (first remaining) acc)"
+
+[[mistake]]
+exercise = "02"
+why = "the sign never changes"
+old = "(- sign)"
+new = "sign"
+
+[[mistake]]
+exercise = "03"
+why = "adds the digits up"
+old = "(* 10 acc)"
+new = "acc"
+
+[[mistake]]
+exercise = "03"
+why = "multiplies after adding"
+old = "(+ (* 10 acc) (first remaining))"
+new = "(* 10 (+ acc (first remaining)))"
+
+[[mistake]]
+exercise = "04"
+why = "collects in a vector, which keeps the order"
+old = "acc       ()]"
+new = "acc       []]"
+
+[[mistake]]
+exercise = "05"
+why = "only looks at a run when the next one starts"
+old = "(max best run)"
+new = "(if (= x previous) best (max best run))"
+
+[[mistake]]
+exercise = "05"
+why = "takes a nil at the start for a second nil"
+old = "run       0"
+new = "run       1"
+
+[[mistake]]
+exercise = "06"
+why = "takes nil for the end of the sequence"
+old = "(empty? remaining)"
+new = "(nil? (first remaining))"
+
+[[mistake]]
+exercise = "06"
+why = "counts the sequence first"
+old = "(when (neg? n)"
+new = "(when (or (neg? n) (>= n (count xs)))"
+
+[[mistake]]
+exercise = "07"
+why = "looks at one level only"
+old = "(map tree-sum tree)"
+new = "(filter number? tree)"
+
+[[mistake]]
+exercise = "08"
+why = "plain recursion, as in exercise 07"
+old = '''  (loop [todo (list coll)
+         n    0]
+    (if (empty? todo)
+      n
+      (let [x    (first todo)
+            more (rest todo)]
+        (cond
+          (sequential? x) (recur (into more x) n)
+          (= target x)    (recur more (inc n))
+          :else           (recur more n))))))'''
+new = '''  (cond
+    (sequential? coll) (reduce + 0 (map #(count-occurrences target %) coll))
+    (= target coll)    1
+    :else              0))'''
+
+[[mistake]]
+exercise = "08"
+why = "forgets what comes after a branch"
+old = "(into more x)"
+new = "(into () x)"
+
+[[mistake]]
+exercise = "09"
+why = "drops nil"
+old = "(list x)"
+new = "(when (some? x) (list x))"
+
+[[mistake]]
+exercise = "10"
+why = "sells more than the money covers"
+old = "(>= (:balance state) (:price item-info))"
+new = "true"

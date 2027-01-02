@@ -1,0 +1,1 @@
+../../../src/A06/Ex04StateFromScratch.hs

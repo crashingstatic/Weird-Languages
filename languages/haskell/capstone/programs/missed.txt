@@ -1,0 +1,7 @@
+input a;
+b = a * a;
+b = b * b;
+b = b * b;
+if (0 < b) {
+  assert(a != 100);
+}

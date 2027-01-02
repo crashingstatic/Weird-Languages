@@ -1,0 +1,6 @@
+#!/bin/sh
+# Test an exercise, or a whole aspect. Try: ./check 01/01
+command -v erl >/dev/null || { echo "'erl' isn't installed here. Are you in the container? See \"Setting up\" in README.md." >&2; exit 2; }
+COURSE="$(cd "$(dirname "$0")" && pwd)" ERL_CRASH_DUMP_SECONDS=0 exec erl -boot no_dot_erlang -noinput +pc unicode -eval '
+    {ok, kit, Code} = compile:file(os:getenv("COURSE") ++ "/course/kit", [binary, report]),
+    {module, kit} = code:load_binary(kit, "kit.erl", Code), kit:check().' -extra "$@"

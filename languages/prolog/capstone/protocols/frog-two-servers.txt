@@ -1,0 +1,8 @@
+# Wide-mouthed frog, 1989, in its simplified textbook form.
+# The server replaces old timestamps with new ones.
+A -> S: A, {now, B, Kab}k(A,S)
+S -> B: {now, A, Kab}k(B,S)
+
+window 5
+servers 2
+recent Kab for B within 10
