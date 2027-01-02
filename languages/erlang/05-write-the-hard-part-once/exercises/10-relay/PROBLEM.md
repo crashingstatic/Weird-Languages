@@ -57,8 +57,6 @@ start(Check, Commands)   % the port number of a new relay
 
 Search for: `gen_tcp`, active and passive sockets, and the option `safe`.
 
-**Later aspects try to break this one, and repair it.**
-
 ## Run the tests
 
 From `languages/erlang/`:

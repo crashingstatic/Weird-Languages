@@ -59,7 +59,12 @@ calm(Rounds, Pids) ->
         andalso started() =:= Pids,
     case Calm of true -> calm(Rounds - 1, Pids); false -> timer:sleep(1), calm() end.
 started() -> [Pid || Pid <- processes(), Pid > self()].
-waits(Pid) -> lists:member(process_info(Pid, status), [{status, waiting}, undefined]).
+waits(Pid) ->
+    case process_info(Pid, [status, current_function]) of
+        [{status, waiting}, {current_function, {code_server, call, _}}] -> false;    % a module is being loaded for it
+        [{status, Status}, _] -> Status =:= waiting;
+        undefined -> true
+    end.
 %% If somebody is linked to a dead process, they haven't heard of its death yet.
 known_to(Pid) ->
     case process_info(Pid, [links, monitors]) of

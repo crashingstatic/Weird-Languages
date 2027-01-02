@@ -1,12 +1,12 @@
 # Erlang Aspects
 
-**Status: the human has approved the aspects. Aspect 01 is built in `languages/erlang/`, and waits
-for review. Its first three exercises changed after that, when the order of the modules was fixed. Aspects 02–08 are still a plan, and the capstone is a sketch.**
+**Status: built in `languages/erlang/`, all 8 aspects with 80 exercises. The human approved the plan, and
+hasn't checked the built exercises yet. The capstone is still a sketch.** Where this text and an exercise differ,
+the exercise is right.
 
-This is the brief for the Erlang module: what it teaches, why Erlang, and 80 exercises in order.
-Claims marked ✔ were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` and
-`habits2.erl` for the exercises, `storm.erl` and `carry.erl` for the capstone, and `platform.erl`
-for the rest. Everything else is still only an idea.
+This is the brief for the Erlang module: what it teaches, why Erlang, and 80 exercises in order. Claims marked ✔
+were tried in Erlang/OTP 29.2.1, with the code in `prototype/`: `habits.erl` and `habits2.erl` for the exercises,
+`storm.erl` and `carry.erl` for the capstone, and `platform.erl` for the rest.
 
 ---
 
@@ -168,17 +168,17 @@ BREAK            └── 08 bad network ◄── 06 kill everything ◄──
 | Core piece | Built in | Used by |
 |------------|----------|---------|
 | The state is what the events make of it (an idea, and not a module) | 01/09 | 06/09, 07/10, capstone |
-| `read_a_header`, `frames`: read and write messages, in pieces of any size | 01/07, 01/10 | 03/10, 05/10, 06/09 |
+| `read_a_header`, `frames`: read and write messages, in pieces of any size | 01/07, 01/10 | 03/10, 05/10 |
 | `crawl`: work that creates more work | 02/10 | 07/09 |
-| `clock`: time that the test controls | 03/06 | 03/07, 06, 07/05, 08, capstone |
-| `same_bug`, `cage` | 04/09–10 | 06/08, 07/09, capstone |
+| `clock`: time that the test controls | 03/06 | 03/07, 06/04, 06/06, 07/05, capstone |
+| `same_bug`, `cage` | 04/09–10 | 05/09, 06/08, 06/10, 07/09, capstone |
 | `luck`, `shrink`: repeatable random calls, smaller failures | 05/08–09 | 07/10, 08/09, capstone |
 | `bad_network`: finds the order of arrivals that breaks a promise | 08/09 | 08/10, capstone |
-| `relay` | 05/10 | 06/10, 07/07, capstone |
+| `relay` | 05/10 | capstone |
 | `journal`: state that survives a kill at any byte | 06/09 | capstone |
-| `monkey`: kill everything once | 06/10 | 08/09, capstone |
+| `monkey`: kill everything once | 06/10 | capstone |
 | `crew`: a pool of workers. Erlang has a module `pool` already | 07/09 | capstone |
-| `once`, `epoch`, `two_of_three` | 08/04, 08/06, 08/08 | 08/10, capstone |
+| `once`, `epoch`, `two_of_three` | 08/04, 08/06, 08/08 | capstone |
 
 **Their interfaces are fixed**, so that later exercises can rely on them. The folder has the module's
 name, and the title in `PROBLEM.md` has the story: `06-clock` is "An Hour in a Millisecond". All
@@ -197,7 +197,7 @@ times are whole milliseconds.
 | 06/09 `journal` | `open(File)`: `{Entries, Journal}`. `write(Journal, Entry)`: `ok`, once it's on the disk. `close(Journal)` |
 | 06/10 `monkey` | `test(System)`: `holds`, or `{broken, Step}` for the first step at which a kill breaks the promise |
 | 07/09 `crew` | `run(Work, Jobs, #{workers => N, time => Ms, memory => Bytes, tries => N})`: `[{Job, {ok, Value}}` or `{Job, {gave_up, Why}}]`, in the order of the jobs |
-| 07/10 `recorder` | `start(Pid)`, `story(Recorder)`: the messages that `Pid` was sent, oldest first |
+| 07/10 `recorder` | `start(Pid)`, `story(Recorder)`: the messages that `Pid` was sent, oldest first. `shortest(Recorder, Server)`: the few that crash it in the same way, or `no` |
 | 08/04 `once` | `start(Send, State, Handle)`: a server that does each request once. `ask(Send, Server, Question)`: asks again until an answer comes. Everything between them goes through `Send(To, Message)`, which may lose or double it |
 | 08/06 `epoch` | Plain functions. `office()`, `become_boss(Office)`: `{Permit, Office}`. `store()`, `write(Permit, Value, Store)`: `{ok, Store}` or `{not_boss, Store}`, `read(Store)` |
 | 08/08 `two_of_three` | `start(Send)`: a copy. `write(Send, Copies, Value)`: `ok`, once two have it. `read(Send, Copies)` |
@@ -425,8 +425,8 @@ it without any. And what you add to the general half, every server gets.
    which gives out each number once, and returned ones first.
 2. **[T1] wrap-anything** — A function that takes the callbacks of *any* server, and gives back a
    server that also counts its calls.
-3. **[T1] leaderboard** — A real `gen_server` that hangs for five seconds and dies. Find out why,
-   and fix one callback.
+3. **[T1] leaderboard** — A real `gen_server` with two small bugs. One call hangs for five seconds,
+   and the other one kills the server, because it asks itself.
 4. **[T2] death-notice** — Write `call`, which asks and waits. If the server dies meanwhile, the
    caller must know at once.
 5. **[T2] back-to-before [payoff]** — If a callback crashes, the server goes on with the state
@@ -483,11 +483,11 @@ intensity, permanent, transient, temporary, error kernel.
 7. **[T2] survivors [payoff]** — A counter that may crash at any time, and a count that may not
    get lost. Put them in different processes.
 8. **[T3] poison-job** — One of 100 jobs kills every worker that touches it. *Uses 04/10.*
-9. **[T3] cut-anywhere [core]** — Keep the state in a file, as a log. The power may fail in the
-   middle of any byte. *Uses 01/09–10.*
-10. **[T3] kill-everything [core] [payoff] [contrast]** — Write a monkey: it kills each process of
-    a system once, at each step, and checks what the system promised. Then find which of five
-    systems breaks its promise, and make the relay pass. *Uses 05/10.*
+9. **[T3] journal [core]** — Keep the state in a file, as a log. The power may fail in the
+   middle of any byte. *Goes on from 01/09–10.*
+10. **[T3] monkey [core] [payoff] [contrast]** — It kills each process of a system once, at each
+    step, and checks what the system promised. Which of six systems break their promise? *Uses
+    04/10.*
 
 **Search for:** 04 `process_flag(trap_exit, true)` · 05 `rest_for_one` · 06 restart intensity · 07
 error kernel · 08 poison message, dead letter queue · 09 write-ahead log, CRC, torn write · 10
@@ -527,13 +527,13 @@ current code.
    you answer first when it's over? *Uses 03/06.*
 6. **[T2] find-the-sick-one [payoff]** — A system with 1,000 processes, which you can't change.
    One leaks, one is stuck, and two wait for each other.
-7. **[T2] change-the-engine [payoff]** — Give the running relay a new version whose state has
-   another shape. Nobody gets disconnected. *Uses 05/10.*
+7. **[T2] change-the-engine [payoff]** — Give running servers a new version whose state has
+   another shape. Nobody gets disconnected.
 8. **[T3] watch-from-outside** — What did this request cause? Find out which functions it reached,
    without changing the program, for two requests at the same time.
 9. **[T3] crew [core]** — Workers that fetch their jobs. Some jobs never end, and some kill the
    worker. *Uses 02/10, 04/10.*
-10. **[T3] flight-recorder [core]** — Record what a server is told. After a crash, play it back
+10. **[T3] recorder [core]** — Record what a server is told. After a crash, play it back
     without the server, and shrink it to the few messages that matter. *Uses 01/09, 05/08–09.*
 
 **Search for:** 04 pull instead of push · 05 load shedding, CoDel · 06 `process_info`,
@@ -571,7 +571,6 @@ merge.
    how the other finds out.
 4. **[T2] once [core]** — You sent a payment, and no answer came. Do you send it again?
 5. **[T2] bad-line** — Messages get lost, doubled and mixed up. Deliver each one once, in order.
-   *Uses 03/06.*
 6. **[T2] epoch [core]** — The boss is silent, so a new one takes over. Then the old one
    wakes up.
 7. **[T2] apart-and-together [payoff] [contrast]** — Two halves of a network count visitors on
@@ -740,7 +739,8 @@ what it does.
 
 **Tools for tests.** `course/lab.erl` has what most tests need: `at_once`, `rush` (all the first
 messages are there before any is answered), `frozen`, gates, `within`, `gone`, `received` (counts
-messages), and `machines`, which starts more nodes in 0.2 seconds. Import them in `test.erl`. They
+messages), `calm` (returns when nobody moves any more), and `machines`, which starts more nodes in 0.2
+seconds, with `cut`, `heal` and `unplug` for what happens to them. Import them in `test.erl`. They
 work in `./ask` too, and so do the test's own helpers, so that a student can type a question as it's
 shown.
 
@@ -757,6 +757,10 @@ the time limit first. ✔
 the test moves it. Until then, a test may wait for something, but never conclude anything from
 *how long* it took, unless the difference is a second or more. The same mistake made the
 capstone's prototype hang, until time only passed when somebody was waiting for it. ✔
+
+**Don't wait once per item.** Two tests called `wait_until` 500 times in a row, and failed in 7 of 20 runs on a
+busy machine. ✔ Start everything, and call `calm` once. The gates run each solution once and don't see this, so
+repeat each solution 20 times while other programs keep all cores busy.
 
 **Make the worst moment happen, don't wait for it.** 1,000 clients may or may not hit a race. Two
 tools hit it every time. ✔ Put a process in between, which holds back the first messages until all
