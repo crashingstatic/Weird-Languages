@@ -15,8 +15,9 @@ agents: the spec, a brief for each language, skills and prompts.
 - **v4, Erlang: built, without its capstone.** All 8 aspects (80 exercises) and the student
   devcontainer exist. The human hasn't checked aspects 02–08 yet. The capstone, a system that stays
   up while its machines fail, is a sketch in `erlang/ASPECTS.md`. It needs its own `CAPSTONE.md` first.
-- **Bug hunt: a proposal.** `BUG_HUNT.md` describes optional material for all four modules: security
-  holes that are unique to each language. Don't build it before the human has decided about it.
+- **Bug hunt: on hold.** `BUG_HUNT.md` is a design for optional material: security holes that are
+  unique to each language, in one service per language. The human has approved the format, and wants
+  to build it once all languages have been fleshed out. Don't start before the human says so.
 
 ## What's in here
 
@@ -51,8 +52,8 @@ agents: the spec, a brief for each language, skills and prompts.
 │   ├── gates.py                        # checks each exercise's solution, starter, old way and mistakes
 │   ├── mistakes/                       # wrong answers the tests must reject
 │   └── prototype/                      # the code behind the ✔ marks; the capstone's part is still needed
-├── BUG_HUNT.md                         # a proposal: security holes that are unique to each language
-├── bug-hunt/                           # its prototypes and experiments
+├── BUG_HUNT.md                         # on hold: security holes that are unique to each language
+├── bug-hunt/                           # its experiments
 └── agent-prompts/                      # written for Clojure; kept as a record
     ├── PHASE-1-scaffolding.md
     ├── PHASE-2-aspect-authoring.md

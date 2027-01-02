@@ -1,122 +1,151 @@
-# Bug Hunt: a proposal
+# Bug Hunt
 
-**Status: a design with two prototypes. Nothing here is in front of students yet.** The human decides about the
-format first.
+**Status: on hold. Don't build it yet.** The human has decided on the format, and wants to come back to this once
+all languages have been fleshed out, with their capstones. Until then, this is a design with experiments, and
+nothing is in front of students.
+
+**Decided:**
+
+- **One service for each language,** and not the same one everywhere. Each is the kind of program that the
+  language is really used for.
+- **All holes from the tables:** 9 for Clojure, 10 for Haskell, 9 for Prolog and 9 for Erlang.
+- **Students find each hole, prove it, and repair it.**
 
 Every language makes some mistakes impossible, and others easy. This is about the second kind: security holes
 that a careful programmer puts into a Clojure, Haskell, Prolog or Erlang program *because* of what the
 language is like. Injection into SQL, a missing check, or `../` in a path are in every language, so they
 aren't in here.
 
-## The idea: one service, four languages
-
-There's one small service, **Notes and Coins**, and one page that says what it does and what it promises. Each
-module gets its own version of it: 80 to 150 lines, written the way people write in that language, and full of
-that language's own holes. The requests are the same lines of text everywhere:
-
-```
-login ann tulip        pay bob 5          block eve
-read 1                 write 3 ann,bob lunch at one
-```
-
-So nothing distracts from the language. Whoever has found eight holes in the Clojure version finds none of them in
-the Haskell version, and eight others there. That comparison is the point.
-
-**What the service promises, in all four:**
-
-1. You're only who you can prove to be.
-2. A note is for its owner, its readers, and root.
-3. The sum of all coins never changes. Nobody spends what they don't have.
-4. Whoever is blocked can do nothing.
-5. No request runs code on the server.
-6. No request keeps the others waiting, or ends the service.
-7. Passwords don't show up in answers or in the log.
-
 ## What a student does
 
-For each hole, three steps. Only the number of holes is given.
+They get a program of 150 to 250 lines, written the way people write in that language, and one page that says what
+it does and what it promises. They're told how many holes there are. For each one:
 
 1. **Find it.** Read the program. No hints about where, or which promise.
 2. **Prove it.** Write the requests that break a promise, one per line, into `attacks/1.txt`. The checker plays
-   them, and says which promise broke. It doesn't trust the service for that: it compares sums, notes and the
-   log itself. Two attacks that use the same hole count once.
+   them against the original service, and says which promise broke. It doesn't trust the service for that: it
+   compares sums, documents, processes and the log itself.
 3. **Repair it.** Change the service. The checker plays all attacks again, its own included, and a set of
-   ordinary sessions, which must still work.
+   ordinary sessions, which must still work. So nobody can repair a hole by removing the feature.
 
-How does the checker know that two attacks use the same hole? The reference has one small patch per hole. An attack
-belongs to the hole whose patch stops it. The same patches prove that every hole is real, and that it can be
+The holes can be found in any order, and each counts on its own. This fits the rules of the course: it's a puzzle,
+tests check behavior, and nobody searches the student's source. It's also what a researcher does: a finding
+without a proof doesn't count.
+
+**How does the checker know that two attacks use the same hole?** The reference has one small patch per hole. An
+attack belongs to the hole whose patch stops it. If it takes two patches, the attack uses two holes, and the
+checker says so and asks for a simpler one. The same patches prove that every hole is real, and that it can be
 repaired alone.
 
-This fits the rules of the course: it's a puzzle, tests check behavior, and nobody searches the student's source.
-It's also what a researcher does: a finding without a proof doesn't count.
+**Some attacks need more than one client.** In the file, each line says who sends it, and `repeat 1000` plays the
+lines again and again, with all clients at the same time:
 
-**Where it goes:** `languages/<language>/bug-hunt/`, next to the capstone, and after aspect 08. It's optional,
-and nothing else depends on it. Each module stands alone, so each has its own copy of the one-page spec and of the
-ordinary sessions. At the end of each hunt, `after.md` has one question: *which of these could happen in the other
-languages that you know, and what would prevent it there?*
+```
+ann    cd private/
+ann2   get wages.txt
+```
 
-## The holes
+**Where it goes:** `languages/<language>/bug-hunt/`, next to the capstone, and after it. It's optional, and
+nothing else depends on it. At the end, `after.md` goes through all holes, and asks one question: *which of these
+could happen in the other languages that you know, and what would prevent it there?* It's also where the
+comparison is made that used to be the reason for a common service.
 
-Everything in these tables was tried in the versions that the course uses: Clojure 1.12, GHC 9.10.3, SWI-Prolog 11.0.4
-and OTP 29.2.1. "Prototype" means that the whole attack runs against a working service in `bug-hunt/`. The
-others were tried alone, in `bug-hunt/clojure/candidates.clj` and `bug-hunt/haskell/`.
+## The four services
 
-### Clojure: data that's code, `nil` that means yes, and values that aren't there yet
+All holes in these tables were tried in the versions that the course uses: Clojure 1.12, GHC 9.10.3, SWI-Prolog
+11.0.4 and OTP 29.2.1. Most were tried alone. **The services themselves exist only on paper.** The column "Where"
+says which part of the service has the hole. Each one has to sit in a line that makes sense, and that works in
+ordinary use.
 
-| Hole | What happens | Promise |
-|------|--------------|---------|
-| `read-string` for a request | `#=(java.lang.System/getProperty "user.dir")` runs while it's being *read* | 5 |
-| `(contains? readers id)`, and `readers` is a vector | It asks for an index. Reader 0 is always in, and 501 never | 2 |
-| `(every? granted (:needs note))` | `:needs` is missing or spelled differently, so it's `nil`. Every element of nothing is granted | 2 |
-| `(binding [*user* ann] (filter visible? notes))` | The lazy list is looked at after `binding` is over, with somebody else's rights | 2 |
-| `swap!` with a function that pays | With 8 threads, it ran 7000 to 8000 times for 4000 changes. Each repeat pays again | 3 |
-| A macro that uses its argument twice | The check sees `/srv/a`, and the use gets `/etc/shadow` | 2 |
-| `{:pre [(pos? n)]}` as the check for a payment | Gone if the program is compiled with `*assert*` off. Then `-5` is paid | 3 |
-| `(try (map parse xs) (catch ...))` | The error comes later, outside of `try` | 6 |
-| `(merge account changes)` | `{:role :admin}` comes in with the new address | 1 |
+### Clojure: the Reading Room
 
-### Haskell: checks that nobody computes, and types that say less than you think
+An archive. Members read and search documents, fetch files, order printed copies with their credits, and edit their
+profile. Each request is a map, such as `{:do :read, :id 501}`. Everything is plain data: that's how Clojure
+services are written.
 
-| Hole | What happens | Promise |
-|------|--------------|---------|
-| `Payment (checked n) note` | Nobody looks at the amount, so `checked` never runs. "paid" | 3 |
-| `try (pure (read line))` | `try` sees no error, since nothing has been computed. It comes later, in another place | 6 |
-| A derived `Read` for requests | Six pairs of parentheses take 0.2 s, and each pair makes it 7 to 8 times slower. 12 took more than 5 s | 6 |
-| A module that hides the constructor, and exports the field | `e { text = "anything" }` changes a checked value, with no constructor in sight | 1, 3 |
-| `deriving Read` for a checked type | `read` makes one without the check | 1, 3 |
-| `fromIntegral` between number types | 4294967301 becomes 5, and 300 becomes 44. The check saw the large one | 3 |
-| `read "NaN"` as an amount | `n > 100` is false, and so is `n <= 100`. In a `Map`, it can be stored and never found | 3 |
-| `forkIO` for the log | An exception ends that thread only. The service goes on without a log | 7 |
-| `modifyIORef counter (+ 1)` for each request | 3 million requests later, 600 MB of sums that nobody has computed | 6 |
-| `deriving Show` for an account | The password is in the log | 7 |
+**It promises:** (A) You only have the rights that somebody gave you. (B) Only those who may read a document see
+it. (C) Each copy is printed once and paid for once, and no credits appear from nowhere. (D) No request runs code.
+(E) Everybody gets an answer, whatever others send.
 
-### Prolog: every question may also be an answer
+| Hole | What happens | Where | Breaks |
+|------|--------------|-------|--------|
+| `read-string` for a request | `#=(java.lang.System/getProperty "user.dir")` runs while it's being *read* | Reading a request | D |
+| `(contains? readers id)`, and `readers` is a vector | It asks for an index. Member 0 is always in, and 501 never | Who may read | B |
+| `(every? granted (:needs doc))` | `:needs` is missing or spelled differently, so it's `nil`. Every element of nothing is granted | Documents that need a clearance | B |
+| `(binding [*member* ann] (filter visible? docs))` | The lazy list is looked at after `binding` is over, with somebody else's rights | Search | B |
+| `swap!` with a function that sends the order to the printer | With 8 threads, the function ran 7000 to 8000 times for 4000 changes. Each repeat prints another copy | Ordering a copy | C |
+| A macro that uses its argument twice | The argument has the current folder in it. The check sees `shelf/`, and the use gets `private/`, because the same member has changed it in a second connection. One try in five worked | Fetching a file | B |
+| `{:pre [(pos? n)]}` as the check for a gift of credits | Gone if the program is compiled with `*assert*` off, as in production. Then `-5` is given | Giving credits away | C |
+| `(try (map parse lines) (catch ...))` | The error comes later, outside of `try` | Ordering from a list | E |
+| `(merge member changes)` | `{:role :admin}` comes in with the new address | Editing a profile | A |
 
-| Hole | What happens | Promise |
-|------|--------------|---------|
-| `account(Name, Password, _)` with terms from the client | `login root P`: a variable matches every password. *Prototype* | 1 |
-| A cut that relies on an open answer | `rights(X, none) :- blocked(X), !.` is skipped if somebody asks `rights(root, all)`. *Prototype* | 4 |
-| A grammar that can go back | Somebody has 15 coins and pays 50. 50 is too much, so it reads `5` and a comment. *Prototype* | 3 |
-| `retract`, and then something fails | Backtracking undoes everything, except this. Pay somebody who doesn't exist, and the coins are gone. *Prototype* | 3 |
-| A list of forbidden goals | The goal is put together later, from `sh` and `ell`. At the time of the check, it's a variable. *Prototype* | 5 |
-| `read Id` with a variable | The service looks for a note that the client may read. That may be right, or a leak. *Prototype* | 2 |
-| `memberchk(admin, Roles)` with a list from outside | `[guest\|_]` has room for an admin. The check puts one in | 1, 2 |
-| `X #> 5` as a check | No number, and still yes. Even `X #> Y, Y #> X` says yes | 3 |
-| `assertz` of a term from outside | It was supposed to be a fact, and is a rule | 5 |
+### Haskell: the Clearing House
 
-### Erlang: everything can be compared, and a crash is an event
+It moves money between banks. Orders are checked, can be changed, saved and loaded, and are paid in several
+currencies. An audit log has each payment. The types look as if nothing could go wrong: that's why people choose
+Haskell for this.
 
-| Hole | What happens | Promise |
-|------|--------------|---------|
-| `Level >= 5`, and the level is missing | `undefined >= 5` is true. So is `"17" >= 18`. Every atom and every text is more than every number. *Prototype* | 2 |
-| A guard that crashes | `when N > map_get(Client, Coins)` is false for someone unknown. Nobody pays 1000 coins to Eve. *Prototype* | 3 |
-| `list_to_atom(Word)` | Atoms are never removed. After 1,048,576 of them, the whole system ends. 2 seconds were enough. *Prototype* | 6 |
-| Crash as an answer to bad input | `pay ann x` four times, and the supervisor gives up. The service is gone for everybody. *Prototype* | 6 |
-| The crash report | One bad number, and the state is in the log, with all passwords. *Prototype* | 7 |
-| A late answer without a reference | `true` for Ann's login comes after the timeout, and is taken as the answer about root. Tried in 03/05, with prices | 1 |
-| `binary_to_term(Bytes, [safe])` | Safe is only about atoms. A function gets through, and runs when somebody calls it | 5 |
-| `case catch f() of {'EXIT', _} -> ...` | A value from outside can look like a crash, and a `throw` like an answer | 1 |
-| A size guard for a binary, and a list comes | `when byte_size(T) > 1000 -> too_long` lets every list through | 6 |
+**It promises:** (A) No payment is below 1 or above the limit, and no money appears or vanishes. (B) Every payment is
+in the audit log. (C) The next client is answered within a second, also after a year. (D) No password shows up in an
+answer or in the log.
+
+| Hole | What happens | Where | Breaks |
+|------|--------------|-------|--------|
+| `Payment (checked n) note` | Nobody looks at the amount before it's booked, so `checked` never runs. "paid" | Taking an order | A |
+| `try (pure (read line))` | `try` sees no error, since nothing has been computed. It comes later, in another place | Reading a request | C |
+| A derived `Read` for requests | Six pairs of parentheses take 0.2 s, and each pair makes it 7 to 8 times slower. 12 took more than 5 s | Reading a request | C |
+| A module that hides the constructor, and exports the field | `order { amount = n }` changes a checked value, with no constructor in sight | Changing an order | A |
+| `deriving Read` for a checked type | `read` makes one without the check | Loading saved orders | A |
+| `fromIntegral` between number types | 4294967301 becomes 5, and 300 becomes 44. The check saw the large one | Sending an order to a bank | A |
+| `read "NaN"` as an amount | `n > 100` is false, and so is `n <= 100`. In a `Map`, it can be stored and never found | Foreign currencies | A |
+| `forkIO` for the log | An exception ends that thread only. The service goes on without a log | The audit log | B |
+| `modifyIORef counter (+ 1)` for each request | 3 million requests later, 600 MB of sums that nobody has computed | Statistics | C |
+| `deriving Show` for an account | The password is in the log | Logging a failed login | D |
+
+### Prolog: the Booking Desk
+
+Rooms, bookings, and hours that each group may still use. People ask questions with holes in them: which room is free
+on Friday, who has booked the hall, which rooms have more than 20 seats. That's what Prolog is good at, so terms
+with variables from a client are a feature here, and not a mistake in itself. Members can also save a search, and
+post wishes for the schedule.
+
+**It promises:** (A) You're only who you can prove to be, and only in the groups that you belong to. (B) A private
+booking is only shown to those who take part. (C) Nobody books more hours than they have, and no hours get lost. (D)
+No request runs code. (E) Whoever is blocked can do nothing.
+
+| Hole | What happens | Where | Breaks |
+|------|--------------|-------|--------|
+| `account(Name, Password, _)` with terms from the client | `login root P`: a variable matches every password | Login | A |
+| A cut that relies on an open answer | `rights(X, none) :- blocked(X), !.` is skipped if somebody asks `rights(root, all)` | Checking rights | E |
+| A grammar that can go back | Somebody has 15 hours and books 50. 50 is too much, so it reads `5` and a comment. It says yes, and the hall is taken for a booking that nobody meant | Reading a booking | C |
+| `retract`, and then something fails | Backtracking undoes everything, except this. Give hours to a group that doesn't exist, and they're gone | Passing hours on | C |
+| A list of forbidden goals | The goal is put together later, from `sh` and `ell`. At the time of the check, it's a variable | Saved searches | D |
+| `show Id` with a variable | The question has a hole where the service expected a number. It goes through all bookings until one fits | Showing a booking | B |
+| `memberchk(admin, Groups)` with a list from outside | `[guest\|_]` has room for an admin. The check puts one in | The member's card | A |
+| `Hours #> 0` as a check | No number, and still yes. Even `X #> Y, Y #> X` says yes | Booking "at least two hours" | C |
+| `assertz` of a term from outside | It was supposed to be a fact, and is a rule | Wishes for the schedule | D |
+
+### Erlang: the Switchboard
+
+A telephone exchange. It puts calls through, charges them to a prepaid credit, lets supervisors listen in, and passes
+on text messages. It asks a slow directory on another machine who somebody is. A call may crash, and the exchange
+goes on: that's what Erlang was made for.
+
+**It promises:** (A) You're only who you can prove to be. (B) Only those with a level of 5 or more can listen in. (C)
+Nobody talks for more than their credit, and the sum of all credit stays the same. (D) No request runs code. (E) The
+exchange goes on for everybody, whatever one client sends. (F) No password shows up in an answer or in the log.
+
+| Hole | What happens | Where | Breaks |
+|------|--------------|-------|--------|
+| `Level >= 5`, and the level is missing | `undefined >= 5` is true. So is `"17" >= 18`. Every atom and every text is more than every number | Listening in | B |
+| A guard that crashes | `when N > map_get(Client, Credit)` is false for someone unknown. Nobody gives 1000 to Eve | Passing credit on | C |
+| `list_to_atom(Word)` | Atoms are never removed. After 1,048,576 of them, the whole system ends. 2,000,000 tries took 3 seconds | Reading a command | E |
+| Crash as an answer to bad input | `give ann x` four times, and the supervisor gives up. The exchange is gone for everybody | The supervisor | E |
+| The crash report | One bad number, and the state is in the log, with all passwords | The supervisor's log | F |
+| A late answer without a reference | `true` for Ann's login comes after the timeout, and is taken as the answer about root. Tried in 03/05, with prices | Asking the directory | A |
+| `binary_to_term(Bytes, [safe])` | Safe is only about atoms. A function gets through, and runs when somebody calls it | Settings of a phone | D |
+| `case catch f() of {'EXIT', _} -> ...` | A value from outside can look like a crash, and a `throw` like an answer | Asking the directory | A |
+| A size guard for a binary, and a list comes | `when byte_size(T) > 1000 -> too_long` lets every list through | Text messages | E |
 
 **These have happened.** Worth a link in `after.md`:
 
@@ -128,26 +157,26 @@ others were tried alone, in `bug-hunt/clojure/candidates.clj` and `bug-hunt/hask
   published case for the holes in the table
 - Prolog: [code execution on a Pengines server](https://limmen.github.io/pengine-rce-exploit) without its sandbox
 
-## What the prototypes show
+## What the experiments show
 
-- **The holes don't look like holes.** In the Prolog version, all six are in lines that a reviewer would pass.
-- **The same service works in two languages that have little in common**, and not one hole is shared.
-- **Proofs are short:** one to five requests each.
+`bug-hunt/` has the experiments: each Clojure and Haskell hole alone, and the first design, a service called
+"Notes and Coins", in Prolog and in Erlang. Six of Prolog's holes and five of Erlang's have been attacked in a running
+service there. That service is replaced by the four above, but its attacks can be reused.
 
-What they don't show yet: the checker with its patches, and whether students find the holes. In the Prolog
-version, the condition language for `find` is a bit forced. It needs a better reason to exist.
+- **The holes don't look like holes.** They're in lines that a reviewer would pass.
+- **Most proofs are short:** one to five requests. `swap!` and the macro need two clients at once, and the atoms and
+  Haskell's counter need millions of requests. The checker needs a smaller limit for those two.
+- **A hole has to work in ordinary use.** A first version of the macro hole read a line from the client twice, and so
+  every ordinary request failed. Nobody would overlook that.
 
-## Open questions for the human
+**Not tried yet:** the checker with its patches, the four services, and whether students find the holes.
 
-1. Is one service in four languages right, or would you rather have many tiny programs with one hole each? I
-   recommend the service: reading real code is half of the skill. Tiny programs give the answer away.
-2. Eight holes per language, or all that are in the tables?
-3. Should the student repair the holes too, or is the proof enough? I recommend both. Several repairs are
-   harder than the attack.
+## When it's time to build it
 
-## If it gets built
+For each language: the page with the promises, the service, one patch per hole, attacks, ordinary sessions, the checker,
+`after.md`, and gates: each reference attack breaks its promise, each patch stops exactly its own attacks, and the
+fully repaired version passes all ordinary sessions. Build one language first, and stop for the human's check.
+Prolog is a good start: holes in the questions are natural there, and six attacks exist.
 
-Per language: the spec page, the service, one patch per hole, attacks, ordinary sessions, the checker, `after.md`,
-and gates: each reference attack breaks its promise, each patch stops exactly its own attacks, and the fully repaired
-version passes all ordinary sessions. Start with Prolog or Erlang, since their prototypes exist, and stop for a
-check before the others.
+If another language joins the course before that, collect its holes while you build its module, try each of them, and
+add a table and a service here.
