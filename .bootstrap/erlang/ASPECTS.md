@@ -173,8 +173,9 @@ BREAK            └── 08 bad network ◄── 06 kill everything ◄──
 | `clock`: time that the test controls | 03/06 | 03/07, 06, 07/05, 08, capstone |
 | `same_bug`, `cage` | 04/09–10 | 06/08, 07/09, capstone |
 | `luck`, `shrink`: repeatable random calls, smaller failures | 05/08–09 | 07/10, 08/09, capstone |
-| `relay` | 05/10 | 06/10, 07/07, 08/10, capstone |
-| `journal`: state that survives a kill at any byte | 06/09 | 08/10, capstone |
+| `bad_network`: finds the order of arrivals that breaks a promise | 08/09 | 08/10, capstone |
+| `relay` | 05/10 | 06/10, 07/07, capstone |
+| `journal`: state that survives a kill at any byte | 06/09 | capstone |
 | `monkey`: kill everything once | 06/10 | 08/09, capstone |
 | `crew`: a pool of workers. Erlang has a module `pool` already | 07/09 | capstone |
 | `once`, `epoch`, `two_of_three` | 08/04, 08/06, 08/08 | 08/10, capstone |
@@ -197,7 +198,11 @@ times are whole milliseconds.
 | 06/10 `monkey` | `test(System)`: `holds`, or `{broken, Step}` for the first step at which a kill breaks the promise |
 | 07/09 `crew` | `run(Work, Jobs, #{workers => N, time => Ms, memory => Bytes, tries => N})`: `[{Job, {ok, Value}}` or `{Job, {gave_up, Why}}]`, in the order of the jobs |
 | 07/10 `recorder` | `start(Pid)`, `story(Recorder)`: the messages that `Pid` was sent, oldest first |
-| 08/04 `once`, 08/06 `epoch`, 08/08 `two_of_three`, 08/09 `bad_network` | Decided when they're built |
+| 08/04 `once` | `start(Send, State, Handle)`: a server that does each request once. `ask(Send, Server, Question)`: asks again until an answer comes. Everything between them goes through `Send(To, Message)`, which may lose or double it |
+| 08/06 `epoch` | Plain functions. `office()`, `become_boss(Office)`: `{Permit, Office}`. `store()`, `write(Permit, Value, Store)`: `{ok, Store}` or `{not_boss, Store}`, `read(Store)` |
+| 08/08 `two_of_three` | `start(Send)`: a copy. `write(Send, Copies, Value)`: `ok`, once two have it. `read(Send, Copies)` |
+| 08/09 `bad_network` | `find(#{nodes, sent, handle, promise})`: `holds`, or `{broken, Arrivals}`, each of which is necessary. Nodes are states, `handle(Name, Message, State)` is `{Messages, NewState}`, and no process is involved |
+| 08/10 `spare_machine` | `main()`, `spare()` and `handle(Name, Message, State)`, in the form that `bad_network` takes |
 
 **A server in this course** is a pair, from aspect 05 on: a state, and `Handle(Question, State)`, which
 returns `{Answer, NewState}`.
@@ -286,18 +291,18 @@ change.
    itself with. One number isn't enough.
 3. **[T1] pass-it-on** — Ann asks Bob, and only Cat knows. Ann must get her answer from Cat, and
    Bob may not wait for it.
-4. **[T2] one-owner [payoff]** — An account that never goes below zero, with many clients.
-5. **[T2] send-the-change [contrast]** — Don't fetch the value, change it and send it back. Send
+4. **[T2] two-cash-machines [payoff]** — An account that never goes below zero, with many clients.
+5. **[T2] one-ticket-each [contrast]** — Don't fetch the value, change it and send it back. Send
    the *function*.
-6. **[T2] answer-later** — One question takes long. Whoever answers doesn't have to be whoever was
+6. **[T2] the-long-report** — One question takes long. Whoever answers doesn't have to be whoever was
    asked.
-7. **[T2] process-per-thing [payoff]** — 1,000 small games, each with its own rules. One of them
+7. **[T2] a-thousand-games [payoff]** — 1,000 small games, each with its own rules. One of them
    never finishes its move.
 8. **[T3] make-them-wait** — A queue with room for a few items. To make someone wait, you just
    don't answer yet.
 9. **[T3] two-walks-at-once** — You're given two walks that call a function for each leaf, and
    can't be paused. Do they meet the same leaves in the same order?
-10. **[T3] are-we-done [core]** — Workers take jobs, and each job can create more. When is it
+10. **[T3] crawl [core]** — Workers take jobs, and each job can create more. When is it
     over?
 
 **Search for:** 04 check-then-act race · 05 `swap!`, compare-and-swap · 06 `spawn`, asynchronous
@@ -335,7 +340,7 @@ time enters, and with it answers that are late, endless or never come.
 4. **[T2] all-at-once** — Ask ten processes, and return the answers in the order of the questions.
 5. **[T2] late-answer** — You gave up waiting. Then the answer comes, just when you've asked
    something else.
-6. **[T2] an-hour-in-a-millisecond [core]** — Write a clock: a process that others ask to be woken
+6. **[T2] clock [core]** — Write a clock: a process that others ask to be woken
    up. Then a test can send an hour.
 7. **[T2] whole-deadline [payoff]** — Read a request within 10 seconds. Explains Slowloris, an
    attack that blocks web servers by sending one byte at a time. *Uses 06.*
@@ -420,7 +425,7 @@ it without any. And what you add to the general half, every server gets.
    which gives out each number once, and returned ones first.
 2. **[T1] wrap-anything** — A function that takes the callbacks of *any* server, and gives back a
    server that also counts its calls.
-3. **[T1] calls-itself** — A real `gen_server` that hangs for five seconds and dies. Find out why,
+3. **[T1] leaderboard** — A real `gen_server` that hangs for five seconds and dies. Find out why,
    and fix one callback.
 4. **[T2] death-notice** — Write `call`, which asks and waits. If the server dies meanwhile, the
    caller must know at once.
@@ -430,10 +435,10 @@ it without any. And what you add to the general half, every server gets.
 6. **[T2] swap-the-rules [payoff]** — Give a running server other callbacks. It keeps its state.
 7. **[T2] not-now [payoff]** — A door with states, and events that come too early. Put them off
    until they make sense.
-8. **[T3] no-process-needed [core] [contrast]** — Find a bug in a server that takes three calls to
+8. **[T3] luck [core] [contrast]** — Find a bug in a server that takes three calls to
    show, with random calls and without starting it. Run 17 must be the same today, tomorrow, and
    without the 16 before it.
-9. **[T3] smaller-failure [core]** — A run of 40 calls fails. Find the few that matter.
+9. **[T3] shrink [core]** — A run of 40 calls fails. Find the few that matter.
 10. **[T3] relay [core]** — The server for the conversation in 03/10, over TCP. Explains why
     `binary_to_term`, the easy way to turn bytes into values, isn't for bytes from strangers.
     *Uses 03/10.*
@@ -564,10 +569,10 @@ merge.
    alive, dead, or can't tell. ✔
 3. **[T1] only-one** — Two nodes start the same service at the same moment. One may win. Fill in
    how the other finds out.
-4. **[T2] did-it-happen [core]** — You sent a payment, and no answer came. Do you send it again?
+4. **[T2] once [core]** — You sent a payment, and no answer came. Do you send it again?
 5. **[T2] bad-line** — Messages get lost, doubled and mixed up. Deliver each one once, in order.
    *Uses 03/06.*
-6. **[T2] two-bosses [core]** — The boss is silent, so a new one takes over. Then the old one
+6. **[T2] epoch [core]** — The boss is silent, so a new one takes over. Then the old one
    wakes up.
 7. **[T2] apart-and-together [payoff] [contrast]** — Two halves of a network count visitors on
    their own, and meet again. Nobody may be counted twice or forgotten.
@@ -576,8 +581,8 @@ merge.
    confirmed.
 9. **[T3] bad-network [core]** — Five nodes and a network, all in one process, with repeatable
    luck. Find the delays and splits that break three well-known mistakes. *Uses 05/08–09.*
-10. **[T3] spare-machine [core]** — The relay keeps its log on a second node, which takes over.
-    Your own bad network tests it. *Uses 05/10, 06/09.*
+10. **[T3] spare-machine [core]** — A chat's log is kept on a second machine, which takes over.
+    Your own bad network tests it. *Uses 08/09.*
 
 **Search for:** 04 idempotency key · 05 sliding window, acknowledgment · 06 fencing token · 07
 CRDT, grow-only counter · 08 quorum · 09 network partition, Jepsen · 10 log shipping, synchronous

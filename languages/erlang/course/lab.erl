@@ -1,7 +1,7 @@
 -module(lab).
 %% Tools for the tests. They work in ./ask as well, so you can type a question as you see it. Most of
 %% them make something happen at the worst possible moment, because waiting for that takes too long.
--export([at_once/1, rush/2, frozen/2, gate/0, open/1, wait/1, wait_until/1, within/2, gone/1, received/2]).
+-export([at_once/1, rush/2, frozen/2, gate/0, open/1, wait/1, wait_until/1, within/2, gone/1, calm/0, received/2]).
 -export([machines/1, unplug/1, cut/1, heal/1, cut/2, heal/2, traffic/1]).
 
 %% at_once(Funs): runs each fun in a process of its own, all at the same time. The results are in the
@@ -46,6 +46,29 @@ within(Ms, Fun) ->
 gone(Pid) -> soon(fun() -> not is_process_alive(Pid) end).
 soon(Fun) -> soon(Fun, erlang:monotonic_time(millisecond) + 1000).
 soon(Fun, End) -> Fun() orelse (erlang:monotonic_time(millisecond) < End andalso begin timer:sleep(1), soon(Fun, End) end).
+
+%% calm(): returns when every process that this question has started waits for something, and no news of a
+%% death is on its way. So you can look at what happened, without guessing how long it takes.
+calm() ->
+    Pids = still(20),
+    case lists:all(fun is_process_alive/1, lists:append([known_to(Pid) || Pid <- Pids])) of
+        true -> still(20), ok;
+        false -> timer:sleep(1), calm()
+    end.
+%% Looks at them again and again, until all of them were waiting this many times in a row.
+still(Times) -> still(Times, Times).
+still(0, _) -> [Pid || Pid <- processes(), Pid > self()];
+still(N, Times) ->
+    case lists:all(fun(Pid) -> lists:member(process_info(Pid, status), [{status, waiting}, undefined]) end, still(0, Times)) of
+        true -> still(N - 1, Times);
+        false -> timer:sleep(1), still(Times, Times)
+    end.
+%% If somebody is linked to a dead process, they haven't heard of its death yet.
+known_to(Pid) ->
+    case process_info(Pid, [links, monitors]) of
+        [{links, Links}, {monitors, Monitors}] -> [P || P <- Links ++ [M || {process, M} <- Monitors], is_pid(P)];
+        undefined -> []
+    end.
 
 %% received(Pid, Fun): how many messages does Pid get while Fun runs?
 received(Pid, Fun) ->

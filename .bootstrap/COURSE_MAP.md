@@ -103,10 +103,10 @@ The same problem, or the same idea, in more than one module. Each later one must
 | Accumulators, and when you need none | 03/01–05 | 01/03, 01/06, 03/07 | 03/05, 05/06, 07/09 | |
 | Fibonacci | 01/09 | 03/02 | | |
 | Newton's method | 01/05 | 03/05 | | |
-| A function that remembers data | 01/02, 04/04, 08/07, 08/09 | | | |
+| A function that remembers data | 01/02, 04/04, 08/07, 08/09 | | | 02/01–02 |
 | Several answers in one pass | 02/10 | 04/07 | | |
 | Runs of equal items | 03/05 | 01/08, 05/01 | 03/08, 06/04 | |
-| A queue | 06/08 | | 03/07 | |
+| A queue | 06/08 | | 03/07 | 02/08 |
 | Sorting, stated as a law | | 05/04 | 04/04 | |
 | **Data and types** | | | | |
 | Trees: walk, map, fold | 03/07–09, 04/08 | 02/07, 04/05–06, 06/05 | | |
@@ -117,17 +117,17 @@ The same problem, or the same idea, in more than one module. Each later one must
 | A value that may be missing | 04/01–02, 04/07, 05/02, 08/03 | 01/09, 06/02 | 02/04 | 01/05 |
 | Only one way to build a value | 04/04, 04/05 | 02/06, 08/08 | | |
 | States that exclude each other | 07/09 | 02/01, 02/04, 08/03 | | 01/03, 01/08 |
-| State as the sum of what happened | 02/10, 03/10 | 02/09, 05/08 | | 01/09 |
+| State as the sum of what happened | 02/10, 03/10 | 02/09, 05/08 | | 01/09, 08/07 |
 | Types and programs | | 01/07 | 02/08, 07/09 | |
 | Using a value before it exists | | 03/08 | 02/04, 03/06 | |
 | Ranges of numbers | 04/09 | 03/10, 04/09, capstone 4 | 06/01–02, 06/06 | |
 | **Time and threads** | | | | |
 | Transactions | 06/02, 06/06 | 08/06–07 | | 01/06 |
-| What's undone after a failure | 06/06 | 07/03, 07/09 | | |
-| Races | 06/04, 06/05, 06/08 | 08/09 | 03/10, 08/07 | |
-| Locks and their order | 06/10 | | | 03/09 |
-| Waiting without polling | 06/08 | 08/06–07, 08/09 | | 02 |
-| When is the work over? | 06/09 | 08/09 | | |
+| What's undone after a failure | 06/06 | 07/03, 07/09 | | 04/04 |
+| Races | 06/04, 06/05, 06/08 | 08/09 | 03/10, 08/07 | 02/04–05, 08/03 |
+| Locks and their order | 06/10 | | | 03/09, 04/05 |
+| Waiting without polling | 06/08 | 08/06–07, 08/09 | | 02/08, 03 |
+| When is the work over? | 06/09 | 08/09 | | 02/10 |
 | Work that's put off | 06/07, 07/04 | 03 | 07/10, capstone 4 | |
 | Remembering results | 06/07 | 03/06, 03/08 | 08/01, 08/04 | |
 | **Languages** | | | | |
@@ -142,7 +142,7 @@ The same problem, or the same idea, in more than one module. Each later one must
 | Precedence, and grouping from the left | 07/05 | 04/08, 06/09 | 05/06, 08/02 | |
 | Print and parse agree | 05/07 | 04/08, 06/10 | 05/05 | 01/10 |
 | Which code ran, and which mattered | | 07/09 | 07/06 | |
-| Code that you don't trust | | 07/06 | 07/07 | |
+| Code that you don't trust | | 07/06 | 07/07 | 04/10 |
 | **Search and proof** | | | | |
 | Facts, rules, and "until nothing new appears" | capstone | | 01, 04/10, 08/01, 08/03, 08/06 | |
 | Patterns with variables | capstone | | 02 | 01/01–02 |
@@ -153,6 +153,6 @@ The same problem, or the same idea, in more than one module. Each later one must
 | Solving for the inputs of a check | | 03/10, capstone 4–6 | 06/07, 06/08 | |
 | A third answer: unsure, undefined, still waiting | | 03/10, capstone 4 | 07/10, 08/05 | |
 | "Not" needs a search that's finished | | | 04/05, 08/03, 08/05 | |
-| Random tests, or every small case | | 05, 06/10, 07/08, capstone 7 | 08/07, 08/09, capstone 8 | |
+| Random tests, or every small case | | 05, 06/10, 07/08, capstone 7 | 08/07, 08/09, capstone 8 | 08/09 |
 | Making programs | | 05/09 | 04/09, 07/09 | |
 | Finding bugs by reading a program, or by running it | capstone | capstone | | |

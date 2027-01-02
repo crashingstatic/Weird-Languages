@@ -1,0 +1,2 @@
+-module(two_of_three).
+-export([start/1, write/3, read/2]).

@@ -1,0 +1,2 @@
+-module(bad_network).
+-export([find/1]).

@@ -1,0 +1,247 @@
+# Wrong answers that the tests for aspect 08 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "fetches the text, and counts here"
+old = '''lists:sum([on(M, fun() -> length(split(persistent_term:get(text))) end) || M <- Machines])'''
+new = '''lists:sum([length(split(on(M, fun() -> persistent_term:get(text) end))) || M <- Machines])'''
+
+[[mistake]]
+exercise = "01"
+why = "asks for the name of this machine"
+old = '''most(Machines) ->
+    {_, Machine} = lists:max([on(M, fun() -> {length(split(persistent_term:get(text))), node()} end) || M <- Machines]),'''
+new = '''most(Machines) ->
+    Here = node(),
+    {_, Machine} = lists:max([on(M, fun() -> {length(split(persistent_term:get(text))), Here} end) || M <- Machines]),'''
+
+[[mistake]]
+exercise = "01"
+why = "takes everyone's favorite words along"
+old = '''        length([W || W <- split(persistent_term:get(text)), W =:= Word])'''
+new = '''        length([W || W <- split(persistent_term:get(text)), W =:= Word, map_size(Favorites) > 0])'''
+
+[[mistake]]
+exercise = "02"
+why = "believes that a cut connection means death"
+old = '''noconnection} -> cant_tell'''
+new = '''noconnection} -> dead'''
+
+[[mistake]]
+exercise = "02"
+why = "believes that no answer means death"
+old = '''demonitor(Ref, [flush]), cant_tell'''
+new = '''demonitor(Ref, [flush]), dead'''
+
+[[mistake]]
+exercise = "02"
+why = "never believes that anybody is dead"
+old = '''{'DOWN', Ref, _, _, _} -> dead'''
+new = '''{'DOWN', Ref, _, _, _} -> cant_tell'''
+
+[[mistake]]
+exercise = "02"
+why = "replaces it if it can't tell"
+old = '''        dead -> Start();
+        _ -> Pid'''
+new = '''        alive -> Pid;
+        _ -> Start()'''
+
+[[mistake]]
+exercise = "03"
+why = "registers the name on its own machine only"
+old = '''case global:register_name(Name, self()) of'''
+new = '''case try register(Name, self()), yes catch error:_ -> no end of'''
+
+[[mistake]]
+exercise = "03"
+why = "starts to work although it has lost"
+old = '''{already, global:whereis_name(Name)}}'''
+new = '''{already, global:whereis_name(Name)}}, Work()'''
+
+[[mistake]]
+exercise = "03"
+why = "says that it was faster itself"
+old = '''{already, global:whereis_name(Name)}'''
+new = '''{already, self()}'''
+
+[[mistake]]
+exercise = "04"
+why = "asks a new question each time"
+old = '''    after 20 -> ask(Send, Server, Question, Id) end.'''
+new = '''    after 20 -> ask(Send, Server, Question) end.'''
+
+[[mistake]]
+exercise = "04"
+why = "remembers only the last question"
+old = '''Answers#{Id => Answer})'''
+new = '''#{Id => Answer})'''
+
+[[mistake]]
+exercise = "04"
+why = "does it once, but keeps quiet when it's asked again"
+old = '''            Send(From, {answer, Id, maps:get(Id, Answers)}),
+'''
+new = ''''''
+
+[[mistake]]
+exercise = "04"
+why = "recognizes a question by what it says"
+old = '''ask(Send, Server, Question) -> ask(Send, Server, Question, make_ref()).'''
+new = '''ask(Send, Server, Question) -> ask(Send, Server, Question, {self(), Question}).'''
+
+[[mistake]]
+exercise = "05"
+why = "doesn't confirm what it knows already"
+old = '''when N < Next -> {[], [{got, N}], {Next, Early}}'''
+new = '''when N < Next -> {[], [], {Next, Early}}'''
+
+[[mistake]]
+exercise = "05"
+why = "throws away what comes too early, and confirms it"
+old = '''arrived({N, Message}, {Next, Early}) ->
+'''
+new = '''arrived({N, _}, {Next, Early}) when N > Next -> {[], [{got, N}], {Next, Early}};
+arrived({N, Message}, {Next, Early}) ->
+'''
+
+[[mistake]]
+exercise = "05"
+why = "hands out whatever arrives, in that order"
+old = '''        error -> {[], {Next, Early}}'''
+new = '''        error -> {maps:values(Early), {Next, #{}}}'''
+
+[[mistake]]
+exercise = "05"
+why = "sends everything again with each tick"
+old = '''Sent =:= never orelse Now - Sent > 30'''
+new = '''Sent =:= never orelse Now - Sent > 0'''
+
+[[mistake]]
+exercise = "06"
+why = "lets anybody in who has a permit"
+old = '''when Permit < Highest -> {not_boss, Store}'''
+new = '''when Permit < 1, Highest > 0 -> {not_boss, Store}'''
+
+[[mistake]]
+exercise = "06"
+why = "says not_boss, and writes it down anyway"
+old = '''write(Permit, _, {Highest, _} = Store) when Permit < Highest -> {not_boss, Store};'''
+new = '''write(Permit, Value, {Highest, _}) when Permit < Highest -> {not_boss, {Highest, Value}};'''
+
+[[mistake]]
+exercise = "06"
+why = "allows one value per boss"
+old = '''when Permit < Highest'''
+new = '''when Permit =< Highest'''
+
+[[mistake]]
+exercise = "07"
+why = "one number per door, which also falls"
+old = '''leave(Door, Count) -> add(Door, {0, 1}, Count).'''
+new = '''leave(Door, Count) -> add(Door, {-1, 0}, Count).'''
+
+[[mistake]]
+exercise = "07"
+why = "adds up what both know about a door"
+old = '''{max(I1, I2), max(O1, O2)}'''
+new = '''{I1 + I2, O1 + O2}'''
+
+[[mistake]]
+exercise = "07"
+why = "believes that the second one is newer"
+old = '''maps:merge_with(fun(_, {I1, O1}, {I2, O2}) -> {max(I1, I2), max(O1, O2)} end, Count1, Count2)'''
+new = '''maps:merge(Count1, Count2)'''
+
+[[mistake]]
+exercise = "08"
+why = "a reader keeps to itself what it has seen"
+old = '''    store(Send, Copies, Newest),
+'''
+new = ''''''
+
+[[mistake]]
+exercise = "08"
+why = "a copy takes an older version"
+old = '''when V > Version'''
+new = '''when V >= 0'''
+
+[[mistake]]
+exercise = "08"
+why = "two answers from the same copy are enough"
+old = '''Answers#{Copy => Answer}'''
+new = '''Answers#{make_ref() => Answer}'''
+
+[[mistake]]
+exercise = "08"
+why = "one copy is enough"
+old = '''when map_size(Answers) =:= 2'''
+new = '''when map_size(Answers) =:= 1'''
+
+[[mistake]]
+exercise = "08"
+why = "waits for all three"
+old = '''when map_size(Answers) =:= 2'''
+new = '''when map_size(Answers) =:= 3'''
+
+[[mistake]]
+exercise = "09"
+why = "gives up after eight arrivals"
+old = '''lists:seq(1, 1000), 60)'''
+new = '''lists:seq(1, 1000), 8)'''
+
+[[mistake]]
+exercise = "09"
+why = "nothing arrives twice"
+old = '''    {Nodes#{To := NewState}, lists:umerge(lists:usort(New), Sent)}.'''
+new = '''    {Nodes#{To := NewState}, lists:umerge(lists:usort(New), case Sent of [_, _ | _] -> lists:delete({To, Message}, Sent); _ -> Sent end)}.'''
+
+[[mistake]]
+exercise = "09"
+why = "returns everything that happened"
+old = '''{broken, shrink:smaller(fun(Some) -> breaks(System, Some) end, Arrivals)}'''
+new = '''{broken, Arrivals}'''
+
+[[mistake]]
+exercise = "09"
+why = "lets something arrive that nobody has sent"
+old = '''                false -> breaks(System, Later, Nodes, Sent)'''
+new = '''                false -> {NewNodes, NewSent} = arrives(System, Arrival, Nodes, Sent), breaks(System, Later, NewNodes, NewSent)'''
+
+[[mistake]]
+exercise = "10"
+why = "main reads its own log aloud"
+old = '''handle(main, Question, #{log'''
+new = '''handle(main, {log, _, _} = Question, #{log := Log} = S) -> {Answer, _} = answer(Question, Log), {[Answer], S};
+handle(main, Question, #{log'''
+
+[[mistake]]
+exercise = "10"
+why = "spare takes copies after it has taken over"
+old = '''#{in_charge := false, copy := Last} = S) when'''
+new = '''#{copy := Last} = S) when'''
+
+[[mistake]]
+exercise = "10"
+why = "spare takes an older copy"
+old = '''when N >= Last ->'''
+new = '''when N >= Last; N > 0 ->'''
+
+[[mistake]]
+exercise = "10"
+why = "spare is in charge, and still confirms what main sends"
+old = '''handle(spare, {copy, _, _}, S) -> {[], S};'''
+new = '''handle(spare, {copy, N, _}, S) -> {[{main, {copied, N}}], S};'''
+
+[[mistake]]
+exercise = "10"
+why = "main answers with lines that aren't confirmed yet"
+old = '''[Answer || {_, Answer} <- Ready]'''
+new = '''[case Answer of {C, {log, Id, _}} -> {C, {log, Id, [L || {_, L} <- maps:get(log, S)]}}; _ -> Answer end || {_, Answer} <- Ready]'''
+
+[[mistake]]
+exercise = "10"
+why = "writes a line down each time it arrives"
+old = '''        true -> Log;'''
+new = '''        true -> Log ++ [{{Client, Id}, Line}];'''

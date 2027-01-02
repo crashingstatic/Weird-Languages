@@ -1,0 +1,259 @@
+# Wrong answers that the tests for aspect 05 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "gives out the one that came back last, and not the lowest"
+old = "lists:sort([N | Back])"
+new = "[N | Back]"
+
+[[mistake]]
+exercise = "01"
+why = "accepts a number that it never gave out"
+old = "N < Next andalso not lists:member(N, Back)"
+new = "not lists:member(N, Back)"
+
+[[mistake]]
+exercise = "01"
+why = "accepts the same number twice"
+old = "N < Next andalso not lists:member(N, Back)"
+new = "N < Next"
+
+[[mistake]]
+exercise = "01"
+why = "gives a returned number out again and again"
+old = "{Lowest, {Next, Back}}"
+new = "{Lowest, {Next, [Lowest | Back]}}"
+
+[[mistake]]
+exercise = "02"
+why = "counts the question for the count"
+old = "fun (calls, {N, Inside}) -> {N, {N, Inside}};"
+new = "fun (calls, {N, Inside}) -> {N, {N + 1, Inside}};"
+
+[[mistake]]
+exercise = "02"
+why = "can only undo once"
+old = "{ok, {Last, Before}}"
+new = "{ok, {Last, [Last | Before]}}"
+
+[[mistake]]
+exercise = "02"
+why = "undoes a question that didn't change anything"
+old = "                 {Answer, Now} -> {Answer, {Now, Before}};\n"
+new = ""
+
+[[mistake]]
+exercise = "02"
+why = "crashes if there's nothing to take back"
+old = "fun (undo, {Now, []}) -> {ok, {Now, []}};\n         (undo,"
+new = "fun (undo,"
+
+[[mistake]]
+exercise = "03"
+why = "only forget is repaired"
+old = "[{Name, _} | _] = sorted(Wins)"
+new = "[{Name, _} | _] = table(self())"
+
+[[mistake]]
+exercise = "03"
+why = "only leader is repaired"
+old = "{reply, ok, maps:remove(Name, Wins)}"
+new = "{noreply, maps:remove(Name, Wins)}"
+
+[[mistake]]
+exercise = "03"
+why = "answers, but nobody is removed"
+old = "handle_call({forget, Name}, _From, Wins) ->\n    {reply, ok, maps:remove(Name, Wins)}."
+new = "handle_call({forget, _Name}, _From, Wins) ->\n    {reply, ok, Wins}."
+
+[[mistake]]
+exercise = "04"
+why = "leaves the death notice in the mailbox"
+old = "{Ref, Answer} -> demonitor(Ref, [flush]), Answer;"
+new = "{Ref, Answer} -> Answer;"
+
+[[mistake]]
+exercise = "04"
+why = "only looks whether it's alive before it asks"
+old = '''    Ref = monitor(process, Server),
+    Server ! {self(), Ref, Question},
+    receive
+        {Ref, Answer} -> demonitor(Ref, [flush]), Answer;
+        {'DOWN', Ref, _, _, Why} -> {died, Why}
+    end.'''
+new = '''    case is_process_alive(Server) of
+        false -> {died, noproc};
+        true ->
+            Ref = make_ref(),
+            Server ! {self(), Ref, Question},
+            receive {Ref, Answer} -> Answer end
+    end.'''
+
+[[mistake]]
+exercise = "04"
+why = "a link, which takes the caller down too"
+old = "    Ref = monitor(process, Server),\n"
+new = "    Ref = monitor(process, Server), link(Server),\n"
+
+[[mistake]]
+exercise = "05"
+why = "only catches errors, and not exit or throw"
+old = "                Class:Reason:Stack ->\n"
+new = "                error:Reason:Stack ->\n"
+also = [["Who ! {Ref, {crashed, Class, Reason, Stack}},", "Who ! {Ref, {crashed, error, Reason, Stack}},"]]
+
+[[mistake]]
+exercise = "05"
+why = "goes on inside of the try, which never ends"
+old = '''            try {_, _} = Handle(Question, State) of
+                {Answer, NewState} ->
+                    Who ! {Ref, {ok, Answer}},
+                    loop(NewState, Handle)
+'''
+new = '''            try
+                {Answer, NewState} = Handle(Question, State),
+                Who ! {Ref, {ok, Answer}},
+                loop(NewState, Handle)
+'''
+
+[[mistake]]
+exercise = "05"
+why = "dies if Handle returns something else than a pair"
+old = "try {_, _} = Handle(Question, State) of"
+new = "try Handle(Question, State) of"
+
+[[mistake]]
+exercise = "05"
+why = "returns the error as if it were an answer"
+old = "erlang:raise(Class, Reason, Stack);"
+new = "{error, {Class, Reason, Stack}};"
+
+[[mistake]]
+exercise = "06"
+why = "the new rules get the old state"
+old = "{ok, {Convert(State), Handle}}."
+new = "_ = Convert, {ok, {State, Handle}}."
+
+[[mistake]]
+exercise = "06"
+why = "fetches the state, converts it, and puts it back. Questions in between are forgotten"
+old = "    ok = back_to_before:ask(Server, {swap, Handle, Convert}),\n"
+new = "    State = back_to_before:ask(Server, state),\n    ok = back_to_before:ask(Server, {set, {Convert(State), Handle}}),\n"
+also = [["follow({swap, Handle, Convert}, {State, _}) ->\n    {ok, {Convert(State), Handle}}.", "follow(state, {State, Handle}) -> {State, {State, Handle}};\nfollow({set, New}, _) -> {ok, New}."]]
+
+[[mistake]]
+exercise = "06"
+why = "takes the server's own question for a swap"
+old = "ask(Server, Question) -> back_to_before:ask(Server, {ask, Question})."
+new = "ask(Server, Question) -> back_to_before:ask(Server, Question)."
+also = [['''follow({ask, Question}, {State, Handle}) ->
+    {Answer, NewState} = Handle(Question, State),
+    {Answer, {NewState, Handle}};
+follow({swap, Handle, Convert}, {State, _}) ->
+    {ok, {Convert(State), Handle}}.''', '''follow({swap, Handle, Convert}, {State, _}) ->
+    {ok, {Convert(State), Handle}};
+follow(Question, {State, Handle}) ->
+    {Answer, NewState} = Handle(Question, State),
+    {Answer, {NewState, Handle}}.''']]
+
+[[mistake]]
+exercise = "07"
+why = "whatever comes too early is lost"
+old = "not_now(cast, _, _) -> {keep_state_and_data, [postpone]}."
+new = "not_now(cast, _, _) -> keep_state_and_data."
+
+[[mistake]]
+exercise = "07"
+why = "only answers while the door is open"
+old = "not_now({call, From}, inside, Inside) -> {keep_state_and_data, [{reply, From, lists:reverse(Inside)}]};\nnot_now(cast, _, _) ->"
+new = "not_now(_, _, _) ->"
+also = [["open(cast, close, Inside) ->", "open({call, From}, inside, Inside) -> {keep_state_and_data, [{reply, From, lists:reverse(Inside)}]};\nopen(cast, close, Inside) ->"]]
+
+[[mistake]]
+exercise = "07"
+why = "unlocking a door that isn't locked does nothing"
+old = "shut(cast, lock, Inside) ->"
+new = "shut(cast, unlock, Inside) -> {keep_state, Inside};\nshut(cast, lock, Inside) ->"
+
+[[mistake]]
+exercise = "07"
+why = "the last one who went in comes first"
+old = "lists:reverse(Inside)"
+new = "Inside"
+
+[[mistake]]
+exercise = "08"
+why = "all runs are the same"
+old = "rand:seed_s(exsss, Run)"
+new = "rand:seed_s(exsss, 42)"
+
+[[mistake]]
+exercise = "08"
+why = "a run is different each time"
+old = "rand:seed_s(exsss, Run)"
+new = "rand:seed_s(exsss)"
+
+[[mistake]]
+exercise = "08"
+why = "never picks the last choice"
+old = "N = length(Choices)"
+new = "N = length(Choices) - 1"
+
+[[mistake]]
+exercise = "08"
+why = "only errors count as a crash"
+old = "        _:Reason:Stack -> {Reason, Stack}"
+new = "        error:Reason:Stack -> {Reason, Stack}"
+
+[[mistake]]
+exercise = "09"
+why = "another bug is good enough"
+old = "Report -> same_bug:bug(Report) =:= Bug"
+new = "Report -> is_tuple(Report) andalso is_tuple(Bug)"
+
+[[mistake]]
+exercise = "09"
+why = "the message has to be the same, too"
+old = "Report -> same_bug:bug(Report) =:= Bug"
+new = "{Reason, _} -> Reason =:= Bug"
+also = [["Bug = same_bug:bug(Fails(Calls))", "{Bug, _} = Fails(Calls)"]]
+
+[[mistake]]
+exercise = "09"
+why = "only one round with single calls"
+old = "Calls when Size =:= 1 -> Calls;"
+new = "Fewer when Size =:= 1 -> Fewer;"
+
+[[mistake]]
+exercise = "09"
+why = "stops when it can't leave out a large piece"
+old = "Calls when Size =:= 1 -> Calls;"
+new = "Calls -> Calls;"
+
+[[mistake]]
+exercise = "10"
+why = "whoever talks hears themselves"
+old = "[Client ! {hear, Text} || Client <- Clients, Client =/= Who]"
+new = "_ = Who, [Client ! {hear, Text} || Client <- Clients]"
+
+[[mistake]]
+exercise = "10"
+why = "forgets what came together with the password"
+old = "chat(Packets, Receiver, {Name, Send, Room, Commands});"
+new = "_ = Packets, chat([], Receiver, {Name, Send, Room, Commands});"
+
+[[mistake]]
+exercise = "10"
+why = "a client who crashes takes the room down"
+old = "monitor(process, Client),"
+new = "link(Client),"
+
+[[mistake]]
+exercise = "10"
+why = "greets one client after the other"
+old = '''    Owner = spawn(fun() -> receive it_is_yours -> Client(Socket) end end),
+    ok = gen_tcp:controlling_process(Socket, Owner),
+    Owner ! it_is_yours,
+'''
+new = "    Client(Socket),\n"
