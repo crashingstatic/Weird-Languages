@@ -1,0 +1,303 @@
+# Wrong answers that the tests for aspect 03 must reject. ../gates.py puts each one into a copy of
+# the solution: `old` occurs there exactly once, and `new` replaces it.
+
+[[mistake]]
+exercise = "01"
+why = "takes any wheels, also those for another order"
+old = '''{wheels, Number, Inches}'''
+new = '''{wheels, _, Inches}'''
+
+[[mistake]]
+exercise = "01"
+why = "takes any frame for a certain order"
+old = '''build(Number) ->
+    receive {frame, Number, Frame} -> finish(Number, Frame) end.'''
+new = '''build(Number) ->
+    receive {frame, _, Frame} -> finish(Number, Frame) end.'''
+
+[[mistake]]
+exercise = "01"
+why = "takes the next part, and claims that it's the right one"
+old = '''Wheels = receive {wheels, Number, Inches} -> Inches end'''
+new = '''Wheels = receive Part -> {wheels, Number, Inches} = Part, Inches end'''
+
+[[mistake]]
+exercise = "01"
+why = "throws away what it can't use now"
+old = '''Saddle = receive {saddle, Number, Kind} -> Kind end'''
+new = '''Saddle = (fun Look() -> receive {saddle, Number, Kind} -> Kind; _ -> Look() end end)()'''
+
+[[mistake]]
+exercise = "02"
+why = "waits a little, to be sure"
+old = '''        0 -> Last'''
+new = '''        1 -> Last'''
+
+[[mistake]]
+exercise = "02"
+why = "takes the oldest one"
+old = '''        {temperature, Degrees} -> newest(Degrees)
+    after'''
+new = '''        {temperature, Degrees} -> Degrees
+    after'''
+
+[[mistake]]
+exercise = "02"
+why = "takes the highest one"
+old = '''        {temperature, Degrees} -> newest(Degrees)
+    after'''
+new = '''        {temperature, Degrees} -> newest(max(Degrees, Last))
+    after'''
+
+[[mistake]]
+exercise = "02"
+why = "throws the button's message away"
+old = '''        {temperature, Degrees} -> newest(Degrees)
+    after'''
+new = '''        {temperature, Degrees} -> newest(Degrees);
+        _ -> newest(Last)
+    after'''
+
+[[mistake]]
+exercise = "02"
+why = "next returns the first that comes"
+old = '''    receive {temperature, Degrees} -> newest(Degrees) end.'''
+new = '''    receive {temperature, Degrees} -> Degrees end.'''
+
+[[mistake]]
+exercise = "03"
+why = "uses the city as a label"
+old = '''Ref = make_ref(),'''
+new = '''Ref = City,'''
+
+[[mistake]]
+exercise = "03"
+why = "uses the asker as a label"
+old = '''Ref = make_ref(),'''
+new = '''Ref = self(),'''
+
+[[mistake]]
+exercise = "03"
+why = "uses the service as a label, so the same one can't be asked twice"
+old = '''Ref = make_ref(),'''
+new = '''Ref = Service,'''
+
+[[mistake]]
+exercise = "03"
+why = "takes the next answer, whatever its label"
+old = '''answer(Ref) ->
+    receive {Ref, Degrees}'''
+new = '''answer(_) ->
+    receive {_, Degrees}'''
+
+[[mistake]]
+exercise = "04"
+why = "takes the results as they come"
+old = '''[receive {Ref, Result} -> Result end || Ref <- Refs]'''
+new = '''[receive {Ref, Result} when is_reference(Ref) -> Result end || _ <- Refs]'''
+
+[[mistake]]
+exercise = "04"
+why = "takes whatever comes next"
+old = '''[receive {Ref, Result} -> Result end || Ref <- Refs]'''
+new = '''[receive {_, Result} -> Result end || _ <- Refs]'''
+
+[[mistake]]
+exercise = "04"
+why = "waits for each before it starts the next"
+old = '''    Refs = [start(Fun) || Fun <- Funs],
+    [receive {Ref, Result} -> Result end || Ref <- Refs].'''
+new = '''    [begin Ref = start(Fun), receive {Ref, Result} -> Result end end || Fun <- Funs].'''
+
+[[mistake]]
+exercise = "04"
+why = "calls the function before it starts the process"
+old = '''    spawn(fun() -> Me ! {Ref, Fun()} end),'''
+new = '''    Result = Fun(),
+    spawn(fun() -> Me ! {Ref, Result} end),'''
+
+[[mistake]]
+exercise = "05"
+why = "asks by itself, and takes the next answer that comes"
+old = '''    spawn(fun() -> Me ! {Ref, wait_for(Server, Question, Ms)} end),
+    receive {Ref, Result} -> Result end.'''
+new = '''    Me ! Ref, receive Ref -> ok end,
+    wait_for(Server, Question, Ms).'''
+
+[[mistake]]
+exercise = "05"
+why = "cleans up before the next question, and there's none"
+old = '''    Me = self(),
+    Ref = make_ref(),
+    spawn(fun() -> Me ! {Ref, wait_for(Server, Question, Ms)} end),
+    receive {Ref, Result} -> Result end.'''
+new = '''    receive {answer, _} -> ok after 0 -> ok end,
+    wait_for(Server, Question, Ms).'''
+
+[[mistake]]
+exercise = "05"
+why = "doesn't give up"
+old = '''after Ms ->'''
+new = '''after 10000 + Ms ->'''
+
+[[mistake]]
+exercise = "05"
+why = "cleans up by throwing away all mail"
+old = '''    receive {Ref, Result} -> Result end.'''
+new = '''    receive {Ref, Result} -> (fun Drop() -> receive _ -> Drop() after 0 -> ok end end)(), Result end.'''
+
+[[mistake]]
+exercise = "06"
+why = "sends the messages in the order of the questions"
+old = '''lists:keysort(1, Reminders ++ [{Now + Ms, Ref, From, Message}])'''
+new = '''Reminders ++ [{Now + Ms, Ref, From, Message}]'''
+also = [["lists:splitwith(", "lists:partition("]]
+
+[[mistake]]
+exercise = "06"
+why = "puts the newest first, if two are for the same moment"
+old = '''lists:keysort(1, Reminders ++ [{Now + Ms, Ref, From, Message}])'''
+new = '''lists:keysort(1, [{Now + Ms, Ref, From, Message} | Reminders])'''
+
+[[mistake]]
+exercise = "06"
+why = "counts from 0, and not from now"
+old = '''{Now + Ms, Ref, From, Message}'''
+new = '''{Ms, Ref, From, Message}'''
+
+[[mistake]]
+exercise = "06"
+why = "is a millisecond late"
+old = '''When =< Now + Ms'''
+new = '''When < Now + Ms'''
+
+[[mistake]]
+exercise = "06"
+why = "cancels by message, and so both of them"
+old = '''lists:keydelete(Reference, 2, Reminders)'''
+new = '''case lists:keyfind(Reference, 2, Reminders) of
+                {_, _, _, Same} -> [R || {_, _, _, M} = R <- Reminders, M =/= Same];
+                false -> Reminders
+            end'''
+
+[[mistake]]
+exercise = "07"
+why = "never cancels the reminder"
+old = '''    clock:cancel(Clock, Reminder),
+    receive Alarm -> ok after 0 -> ok end,    % it may have come just before we canceled it'''
+new = '''    is_reference(Reminder),'''
+
+[[mistake]]
+exercise = "07"
+why = "uses the same message for each request, and never cancels it"
+old = '''    clock:cancel(Clock, Reminder),
+    receive Alarm -> ok after 0 -> ok end,    % it may have come just before we canceled it'''
+new = '''    is_reference(Reminder),'''
+also = [["Alarm = make_ref(),", "Alarm = too_late,"]]
+
+[[mistake]]
+exercise = "07"
+why = "forgets that the reminder may be there already"
+old = '''    receive Alarm -> ok after 0 -> ok end,    % it may have come just before we canceled it
+'''
+new = ""
+
+[[mistake]]
+exercise = "07"
+why = "returns the lines backward"
+old = '''{ok, lists:reverse(Lines)}'''
+new = '''{ok, Lines}'''
+
+[[mistake]]
+exercise = "08"
+why = "looks for a stop first, but forgets that urgent jobs are first, too"
+old = '''        receive {urgent, _} = Urgent -> Urgent
+        after 0 ->
+            receive Any -> Any end
+        end'''
+new = '''        receive Any -> Any end'''
+
+[[mistake]]
+exercise = "08"
+why = "prefers urgent jobs to a stop"
+old = '''    receive {stop, _, _} = Stop -> Stop
+    after 0 ->
+        receive {urgent, _} = Urgent -> Urgent'''
+new = '''    receive {urgent, _} = Urgent -> Urgent
+    after 0 ->
+        receive {stop, _, _} = Stop -> Stop'''
+
+[[mistake]]
+exercise = "08"
+why = "returns what's left in the order in which it came"
+old = '''    receive {urgent, Job} -> [Job | left_over()]
+    after 0 ->
+        receive {ordinary, Job} -> [Job | left_over()]
+        after 0 -> []
+        end
+    end.'''
+new = '''    receive {_, Job} -> [Job | left_over()] after 0 -> [] end.'''
+
+[[mistake]]
+exercise = "08"
+why = "looks again and again, and then gives up too early"
+old = '''            receive Any -> Any end'''
+new = '''            receive Any -> Any after 20 -> exit(nothing_to_do) end'''
+
+[[mistake]]
+exercise = "09"
+why = "takes the money only when it has arrived, so it can be spent twice"
+old = '''loop(Balance - Amount, Away + Amount, Limit);'''
+new = '''loop(Balance, Away, Limit);'''
+also = [["loop(Balance, Away - Amount, Limit);", "loop(Balance - Amount, Away, Limit);"], ["loop(Balance + Amount, Away - Amount, Limit)", "loop(Balance, Away, Limit)"]]
+
+[[mistake]]
+exercise = "09"
+why = "doesn't keep the place free for money that may come back"
+old = '''when Balance + Away + Amount =< Limit'''
+new = '''when Balance + Amount =< Limit'''
+
+[[mistake]]
+exercise = "09"
+why = "answers before Bob has decided"
+old = '''            To ! {offer, self(), Client, Amount},'''
+new = '''            answer(Client, ok),
+            To ! {offer, self(), {self(), x}, Amount},'''
+
+[[mistake]]
+exercise = "09"
+why = "never takes the money back"
+old = '''loop(Balance + Amount, Away - Amount, Limit)'''
+new = '''loop(Balance, Away - Amount, Limit)'''
+
+[[mistake]]
+exercise = "10"
+why = "takes one message for one answer"
+old = '''hear({[], Receiver}) -> receive {bytes, Bytes} -> hear(frames:feed(Bytes, Receiver)) end.'''
+new = '''hear({[], Receiver}) -> receive {bytes, <<1, 1, _:16, Text/binary>>} -> {Text, {[], Receiver}} end.'''
+
+[[mistake]]
+exercise = "10"
+why = "begins with a new receiver for each answer"
+old = '''    {Password, {Packets, Receiver}} = hear(More),'''
+new = '''    {_, _} = More,
+    {Password, {Packets, Receiver}} = hear({[], frames:new()}),'''
+
+[[mistake]]
+exercise = "10"
+why = "forgets what came after the password"
+old = '''{welcome, Name, Packets, Receiver};'''
+new = '''is_list(Packets), {welcome, Name, [], Receiver};'''
+
+[[mistake]]
+exercise = "10"
+why = "reads other processes' messages, and drops them"
+old = '''receive {bytes, Bytes} -> hear(frames:feed(Bytes, Receiver)) end.'''
+new = '''receive {bytes, Bytes} -> hear(frames:feed(Bytes, Receiver)); _ -> hear({[], Receiver}) end.'''
+
+[[mistake]]
+exercise = "10"
+why = "skips packets of another type"
+old = '''hear({[], Receiver}) ->'''
+new = '''hear({[_ | Packets], Receiver}) -> hear({Packets, Receiver});
+hear({[], Receiver}) ->'''
