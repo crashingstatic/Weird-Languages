@@ -73,18 +73,16 @@ file(E, _) -> folder(E) ++ "/starter.erl".
 
 %% ---------------------------------------------------------------- loading
 
-%% Compiles and loads an exercise, and the earlier ones that it mentions. The answer says what's
-%% unfinished: #{{1, 4} => {[Line with a blank], [{Name, Arity} that isn't written]}}
-load(E, O) -> load([E], O, #{}).
-load([], _, Done) -> Done;
-load([E | Es], O, Done) when is_map_key(E, Done) -> load(Es, O, Done);
-load([E | Es], O, Done) ->
+%% Compiles and loads an exercise, and the earlier ones that it uses, or that its test uses. The answer
+%% says what's unfinished: #{{1, 4} => {[Line with a blank], [{Name, Arity} that isn't written]}}
+load(E, TestForms, O) -> load_all([E | used(E, TestForms)], O, #{}).
+load_all([], _, Done) -> Done;
+load_all([E | Es], O, Done) when is_map_key(E, Done) -> load_all(Es, O, Done);
+load_all([E | Es], O, Done) ->
     {Forms, Blanks, Unwritten} = read(file(E, O)),
     Own = module_of(folder(E)),
-    Mentioned = mentioned(Forms),
-    Others = [X || X := F <- exercises(), X =/= E, lists:member(module_of(F), Mentioned)],
     compile(file(E, O), Own, Forms, E =:= maps:get(target, O) andalso Blanks =:= [] andalso Unwritten =:= []),
-    load(Others ++ Es, O, Done#{E => {Blanks, Unwritten}}).
+    load_all(used(E, Forms) ++ Es, O, Done#{E => {Blanks, Unwritten}}).
 
 %% ?___ is a macro that nobody defines, so to plain Erlang, a blank is an error. Here it's an atom,
 %% and a clause with a blank in it becomes one that says so when it's reached.
@@ -123,23 +121,33 @@ blank(T) when is_tuple(T) -> blank(tuple_to_list(T));
 blank([X | Xs]) -> case blank(X) of none -> blank(Xs); Line -> Line end;
 blank(_) -> none.
 
-%% All atoms in a form
-mentioned(T) -> lists:usort(atoms(T)).
-atoms(A) when is_atom(A) -> [A];
-atoms(T) when is_tuple(T) -> atoms(tuple_to_list(T));
-atoms([X | Xs]) -> atoms(X) ++ atoms(Xs);
-atoms(_) -> [].
+%% The earlier exercises that a file uses, which means that it calls or imports their functions
+used(E, Forms) -> Modules = lists:usort(modules(Forms)), [X || X := F <- exercises(), X < E, lists:member(module_of(F), Modules)].
+modules({remote, _, {atom, _, M}, F}) -> [M | modules(F)];
+modules({attribute, _, import, {M, _}}) -> [M];
+modules({'fun', _, {function, {atom, _, M}, _, _}}) -> [M];
+modules(T) when is_tuple(T) -> modules(tuple_to_list(T));
+modules([X | Xs]) -> modules(X) ++ modules(Xs);
+modules(_) -> [].
 
-compile(File, Module, Forms, Warn) ->
-    case compile:forms(Forms, [binary, return, {source, File}]) of
+compile(File, Module, Forms, Warn) -> compile(File, Module, Forms, Warn, []).
+compile(File, Module, Forms, Warn, More) ->
+    case compile:forms(Forms, [binary, return, {source, File} | More]) of
         {ok, Module, Code, Ws} ->
             [show_problems(File, "Warning: ", Problems) || Warn, {_, Problems} <- Ws],
-            {module, Module} = code:load_binary(Module, File, Code);
+            {module, Module} = code:load_binary(Module, File, Code),
+            persistent_term:put(course_modules, [{Module, File, Code} | lists:keydelete(Module, 1, persistent_term:get(course_modules, []))]);
         {ok, Other, _, _} ->
             stop("~ts: the first line must be -module(~ts). It says ~ts.", [File, Module, Other]);
         {error, Es, _} ->
             [show_problems(File, "", Problems) || {_, Problems} <- Es], cant_read()
     end.
+
+%% The test's own functions are exported, so that they work in ./ask
+load_test(Test, Forms) ->
+    Lab = os:getenv("COURSE") ++ "/course/lab.erl",
+    {LabForms, _, _} = read(Lab), compile(Lab, lab, LabForms, false),
+    compile(Test, test, Forms, false, [export_all, nowarn_export_all]).
 
 cant_read() -> stop("Erlang couldn't compile the file. Fix the first error above, and run this again.", []).
 
@@ -159,8 +167,9 @@ show_problems(File, Prefix, Problems) ->
 check_one(#{target := E, brief := Brief} = O) ->
     Folder = folder(E), Test = Folder ++ "/test.erl",
     Brief orelse say("~n~ts/~ts~n~n", [string:slice(number(E), 0, 2), filename:basename(Folder)]),
-    Unfinished = load(E, O),
-    {Forms, _, _} = read(Test), compile(Test, test, Forms, false),
+    {Forms, _, _} = read(Test),
+    Unfinished = load(E, Forms, O),
+    load_test(Test, Forms),
     say_unfinished(E, Unfinished),
     erlang:system_flag(max_heap_size, #{size => ?WORDS, kill => true, error_logger => false, include_shared_binaries => true}),
     logger:set_primary_config(level, none),
@@ -324,19 +333,24 @@ ask() ->
 reload() ->
     #{target := E} = O = persistent_term:get(kit),
     try
-        Unfinished = load(E, O), M = module_of(folder(E)),
-        Functions = [FA || {F, _} = FA <- M:module_info(exports), F =/= module_info],
-        shortcuts(M, Functions),
+        Test = folder(E) ++ "/test.erl", {Forms, _, _} = read(Test),
+        Unfinished = load(E, Forms, O), load_test(Test, Forms),
+        M = module_of(folder(E)), Functions = functions(M),
+        shortcuts([{M, Functions}, {test, functions(test) -- [{questions, 0}]}, {lab, functions(lab)}]),
         say("~nLoaded ~ts~ts~n", [number(E), [[sep(I), name(FA)] || {I, FA} <- lists:enumerate(Functions)]]),
         say_unfinished(E, Unfinished),
-        say("End each line with a dot. Type reload(). to load your changes, and q(). to leave.~n", [])
-    catch throw:{stop, Text} -> shortcuts(none, []), say("~ts~nThen type reload().~n", [Text]) end.
+        say("End each line with a dot. Type reload(). to load your changes, and q(). to leave.~nYou can also type the tests' questions, just as ./check shows them.~n", [])
+    catch throw:{stop, Text} -> shortcuts([]), say("~ts~nThen type reload().~n", [Text]) end.
 
 sep(1) -> ": ";
 sep(_) -> ", ".
 
-shortcuts(M, FAs) ->
+functions(M) -> [FA || {F, _} = FA <- M:module_info(exports), F =/= module_info].
+
+%% If two modules have a function of the same name, the first one counts.
+shortcuts(Modules) ->
+    Names = maps:from_list(lists:reverse([{FA, M} || {M, FAs} <- Modules, FA <- FAs])),
     Call = fun(To, F, A) -> Vars = [{var, 1, list_to_atom("X" ++ integer_to_list(I))} || I <- lists:seq(1, A)],
         {function, 1, F, A, [{clause, 1, Vars, [], [{call, 1, {remote, 1, {atom, 1, To}, {atom, 1, F}}, Vars}]}]} end,
-    {ok, _, Code} = compile:forms([{attribute, 1, module, user_default}, {attribute, 1, export, [{reload, 0} | FAs]}, Call(?MODULE, reload, 0) | [Call(M, F, A) || {F, A} <- FAs]]),
+    {ok, _, Code} = compile:forms([{attribute, 1, module, user_default}, {attribute, 1, export, [{reload, 0} | maps:keys(Names)]}, Call(?MODULE, reload, 0) | [Call(M, F, A) || {F, A} := M <- Names]]),
     {module, _} = code:load_binary(user_default, "user_default", Code), ok.

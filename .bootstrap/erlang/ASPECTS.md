@@ -174,10 +174,33 @@ BREAK            └── 08 bad network ◄── 06 kill everything ◄──
 | `same_bug`, `cage` | 04/09–10 | 06/08, 07/09, capstone |
 | `luck`, `shrink`: repeatable random calls, smaller failures | 05/08–09 | 07/10, 08/09, capstone |
 | `relay` | 05/10 | 06/10, 07/07, 08/10, capstone |
-| `log`: state that survives a kill at any byte | 06/09 | 08/10, capstone |
+| `journal`: state that survives a kill at any byte | 06/09 | 08/10, capstone |
 | `monkey`: kill everything once | 06/10 | 08/09, capstone |
-| `pool` | 07/09 | capstone |
+| `crew`: a pool of workers. Erlang has a module `pool` already | 07/09 | capstone |
 | `once`, `epoch`, `two_of_three` | 08/04, 08/06, 08/08 | 08/10, capstone |
+
+**Their interfaces are fixed**, so that later exercises can rely on them. The folder has the module's
+name, and the title in `PROBLEM.md` has the story: `06-clock` is "An Hour in a Millisecond". All
+times are whole milliseconds.
+
+| Module | Functions |
+|--------|-----------|
+| 02/10 `crawl` | `crawl(Work, Items, N)`: with N workers. `Work(Item)` is `{Result, MoreItems}`. Returns the results, in any order |
+| 03/06 `clock` | `start()`, `now(Clock)`, `remind(Clock, Ms, Message)`: returns a reference, and sends `Message` to the caller later, `cancel(Clock, Ref)`, `pass(Clock, Ms)`: lets time pass, and returns when everyone who's due has been sent their message, in order |
+| 03/10 `conversation` | `greet(Send, Check)`: runs in the calling process, which gets `{bytes, Bytes}` messages. `Send(Bytes)` sends to the client. `Check(Name, Password)` is a boolean. Returns `{welcome, Name, Packets, Receiver}`, with whatever came too early, or `goodbye` |
+| 04/09 `same_bug` | `bug({Reason, Stack})`: the same term for the same bug. `groups(Reports)`: lists of reports, the longest first |
+| 04/10 `cage` | `run(Fun, #{time => Ms, memory => Bytes})`: `{ok, Value}`, `{crashed, {Reason, Stack}}`, `too_long` or `too_big` |
+| 05/08 `luck` | `calls(Run, Choices, Length)`: the random calls of run number `Run`. `find(Server, Choices, Runs)`: `{Run, Calls}` of the first run that crashes, or `none`. `fails(Server, Calls)`: `{Reason, Stack}`, or `no` |
+| 05/09 `shrink` | `smaller(Fails, Calls)`: a shorter list for which `Fails(Calls)` is still the same bug |
+| 05/10 `relay` | `start(Check, Commands)`: the port number. `Commands` is a map from `"/time"` to `fun(Name) -> Text end` |
+| 06/09 `journal` | `open(File)`: `{Entries, Journal}`. `write(Journal, Entry)`: `ok`, once it's on the disk. `close(Journal)` |
+| 06/10 `monkey` | `test(System)`: `holds`, or `{broken, Step}` for the first step at which a kill breaks the promise |
+| 07/09 `crew` | `run(Work, Jobs, #{workers => N, time => Ms, memory => Bytes, tries => N})`: `[{Job, {ok, Value}}` or `{Job, {gave_up, Why}}]`, in the order of the jobs |
+| 07/10 `recorder` | `start(Pid)`, `story(Recorder)`: the messages that `Pid` was sent, oldest first |
+| 08/04 `once`, 08/06 `epoch`, 08/08 `two_of_three`, 08/09 `bad_network` | Decided when they're built |
+
+**A server in this course** is a pair, from aspect 05 on: a state, and `Handle(Question, State)`, which
+returns `{Answer, NewState}`.
 
 The three rules from the other modules apply here too: core pieces come late in each aspect, later
 exercises use the student's own code, and `--use-solutions` swaps in the reference versions.
@@ -503,7 +526,7 @@ current code.
    another shape. Nobody gets disconnected. *Uses 05/10.*
 8. **[T3] watch-from-outside** — What did this request cause? Find out which functions it reached,
    without changing the program, for two requests at the same time.
-9. **[T3] pool [core]** — Workers that fetch their jobs. Some jobs never end, and some kill the
+9. **[T3] crew [core]** — Workers that fetch their jobs. Some jobs never end, and some kill the
    worker. *Uses 02/10, 04/10.*
 10. **[T3] flight-recorder [core]** — Record what a server is told. After a crash, play it back
     without the server, and shrink it to the few messages that matter. *Uses 01/09, 05/08–09.*
@@ -709,6 +732,12 @@ it as one would type it in `./ask`. `Expected` is a value, or `crash`, or `{cras
 crash whose message shows that term. A blank or a missing function never counts as a crash. Any
 other function in `test.erl` is a helper that the student doesn't see, so give it a name that says
 what it does.
+
+**Tools for tests.** `course/lab.erl` has what most tests need: `at_once`, `rush` (all the first
+messages are there before any is answered), `frozen`, gates, `within`, `gone`, `received` (counts
+messages), and `machines`, which starts more nodes in 0.2 seconds. Import them in `test.erl`. They
+work in `./ask` too, and so do the test's own helpers, so that a student can type a question as it's
+shown.
 
 **Limits.** The kit runs each question in its own process, and kills it after 5 seconds. That
 works for endless loops, and for processes that ignore exit signals. ✔ Each process has a limit of

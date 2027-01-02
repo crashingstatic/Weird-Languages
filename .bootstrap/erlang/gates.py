@@ -68,7 +68,7 @@ def main():
 
         def starter_gate(target=target, file=folder / "starter.erl"):
             status, output = check(target, file, "--brief")
-            return status == 1, output
+            return status == 1 and "\n  FAIL  " in "\n" + output, output
 
         def old_gate(target=target, file=folder / ".solutions/old-way.erl"):
             status, output = check(target, file)
@@ -94,7 +94,7 @@ def main():
             def mistake_gate(target=target, path=path):
                 status, output = check(target, path, "--brief")
                 failed = re.findall(r"^  FAIL  (.*)$", output, re.M)
-                return status == 1, output, "caught by: " + "".join(failed)
+                return status == 1 and bool(failed), output, "caught by: " + "".join(failed)
 
             jobs.append((folder.name, f"rejects: {mistake['why']}", mistake_gate))
 
